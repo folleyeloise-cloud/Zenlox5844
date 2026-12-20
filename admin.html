@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZENLOX ADMIN</title>
+<style>
+body {
+  background: black;
+  color: #00ff41;
+  font-family: monospace;
+  text-align: center;
+  padding: 25px;
+}
+input, button {
+  background: #111;
+  color: #00ff41;
+  border: 1px solid #00ff41;
+  padding: 15px;
+  margin: 8px;
+  border-radius: 6px;
+}
+</style>
+</head>
+<body>
+<h1>ZENLOX</h1>
+<h2>ADMIN PANEL</h2>
+
+<div id="login">
+<h3>ACCESS LOCKED</h3>
+<input id="email" type="email" placeholder="Email">
+<br>
+<input id="password" type="password" placeholder="Mot de passe">
+<br>
+<button id="connect">CONNEXION</button>
+</div>
+
+<p id="status"></p>
+
+<div id="panel" hidden>
+<h2>ACCESS GRANTED</h2>
+<h3>ADMINISTRATEUR</h3>
+<input id="secret" type="number" placeholder="Code secret">
+<br>
+<button id="save">MODIFIER LE CODE</button>
+<br>
+<button id="logout">DECONNEXION</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyDYKqjbSptrdZCjqlSIeq7qX_b7feb0Osk",
+  authDomain: "zenlox.firebaseapp.com",
+  projectId: "zenlox",
+  databaseURL: "https://zenlox-default-rtdb.europe-west1.firebasedatabase.app",
+  appId: "1:146360129626:web:61afce60cc57d997316063"
+});
+
+const auth = getAuth(app);
+const db = getDatabase(app);
+const adminUID = "ZNrhsLcpmnS1xrsHVgxKPDnH2M43";
+const el = id => document.getElementById(id);
+
+el("connect").onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(
+      auth, el("email").value,
+      el("password").value
+    );
+  } catch {
+    el("status").textContent = "ACCESS DENIED";
+  }
+};
+
+onAuthStateChanged(auth, async user => {
+  const admin = user?.uid === adminUID;
+  el("panel").hidden = !admin;
+  el("login").hidden = admin;
+  if (user && !admin) {
+    await signOut(auth);
+    el("status").textContent = "ACCESS DENIED";
+  } else {
+    el("status").textContent = "";
+  }
+});
+
+el("save").onclick = async () => {
+  const value = Number(el("secret").value);
+  if (!el("secret").value ||
+      !Number.isInteger(value) ||
+      value < 0 || value > 9999) {
+    el("status").textContent = "Code invalide";
+    return;
+  }
+  try {
+    await set(ref(db, "game/secret"), value);
+    el("status").textContent = "CODE MODIFIE";
+  } catch {
+    el("status").textContent = "Erreur Firebase";
+  }
+};
+
+el("logout").onclick = () => signOut(auth);
+</script>
+</body>
+</html>
