@@ -1,0 +1,54 @@
+ <!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZENLOX - Brute Force</title>
+<style>
+body {
+  background: #000;
+  color: #00ff41;
+  font-family: monospace;
+  text-align: center;
+  padding: 30px;
+}
+input, button {
+  background: #111;
+  color: #00ff41;
+  border: 1px solid #00ff41;
+  padding: 15px;
+  font-size: 20px;
+  margin: 10px;
+}
+input { width: 150px; }
+</style>
+</head>
+<body>
+<h1>ZENLOX</h1>
+<h2>BRUTE FORCE GAME</h2>
+<p>Trouve le code secret à 4 chiffres.</p>
+<input id="code" type="number" placeholder="0000">
+<br>
+<button onclick="tester()">TESTER</button>
+<h2 id="resultat">ACCESS LOCKED</h2>
+<p id="score">Tentatives : 0</p>
+<button onclick="location.reload()">REJOUER</button>
+<script>
+let secret = Math.floor(Math.random()*10000);
+let essais = 0;
+function tester() {
+  let champ = document.getElementById("code");
+  let code = Number(champ.value);
+  if (!champ.value || code < 0 || code > 9999 || !Number.isInteger(code)) {
+    return;
+  }
+  essais++;
+  document.getElementById("score").textContent =
+    "Tentatives : " + essais;
+  document.getElementById("resultat").textContent =
+    code === secret ? "ACCESS GRANTED !" :
+    code < secret ? "TROP BAS" : "TROP HAUT";
+}
+</script>
+</body>
+</html>
