@@ -39,17 +39,5 @@ let essais = 0;
 function tester() {
   let champ = document.getElementById("code");
   let code = Number(champ.value);
-  if (!champ.value || code < 0 || code > 9999 || !Number.isInteger(code)) {
-    return;
-  }
-  essais++;
-  document.getElementById("score").textContent =
-    "Tentatives : " + essais;
-  document.getElementById("resultat").textContent =
-    code === secret ? "ACCESS GRANTED !" :
-    code < secret ? "TROP BAS" : "TROP HAUT";
-}
-</script>
-</body>
-</html>
+  if (!champ.v>
 
