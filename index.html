@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZENLOX V2</title>
+<title>ZENLOX 3D WORLD</title>
 <style>
 body {
   background: black;
@@ -30,13 +30,20 @@ input { width: 150px; }
 </head>
 <body>
 
-<h1>ZENLOX</h1>
+<h1>ZENLOX 3D WORLD</h1>
 <p>SYSTEM V2.0</p>
 
 <button onclick="jouer()">🎮 JOUER</button>
 <button onclick="location.href='admin.html'">👑 ADMIN</button>
 
-<div id="jeu" hidden>
+<section><h2>🥚 Steal an Egg</h2><p id="wallet"></p><p id="eggs"></p><button onclick="eggBuy()">Acheter un œuf (20)</button><button onclick="eggSteal()">Voler un œuf au bot</button><button onclick="eggCollect()">Collecter</button><p id="eggMsg"></p></section><script>
+let eggState;try{eggState=JSON.parse(localStorage.getItem('zenEgg'))||{coins:100,eggs:[]}}catch{eggState={coins:100,eggs:[]}}
+function eggRender(){document.getElementById('wallet').textContent=eggState.coins+' ZenCoins';document.getElementById('eggs').textContent='Base : '+(eggState.eggs.join(', ')||'vide');localStorage.setItem('zenEgg',JSON.stringify(eggState))}
+function eggRandom(){let n=Math.random();return n<.05?'💎 Légendaire':n<.25?'✨ Rare':'🥚 Commun'}
+function eggBuy(){if(eggState.coins<20)return;eggState.coins-=20;eggState.eggs.push(eggRandom());eggRender()}
+let lastSteal=0;function eggSteal(){if(Date.now()-lastSteal<5000)return;lastSteal=Date.now();let ok=Math.random()<.5;if(ok)eggState.eggs.push(eggRandom());document.getElementById('eggMsg').textContent=ok?'Vol réussi !':'Le bot a protégé sa base !';eggRender()}
+let lastCollect=0;function eggCollect(){if(Date.now()-lastCollect<5000)return;lastCollect=Date.now();eggState.coins+=eggState.eggs.reduce((s,e)=>s+(e.includes('Légendaire')?15:e.includes('Rare')?5:1),0);eggRender()}eggRender();
+</script><div id="jeu" hidden>
 <h2>BRUTE FORCE GAME</h2>
 <p>Trouve le code secret à 4 chiffres.</p>
 <input id="code" type="number" placeholder="0000">
