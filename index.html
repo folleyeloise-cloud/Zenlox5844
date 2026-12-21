@@ -4,36 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZENLOX 3D WORLD</title>
-<style>
-body {
-  background: black;
-  color: #00ff41;
-  font-family: monospace;
-  text-align: center;
-  padding: 30px;
-}
-h1 {
-  font-size: 45px;
-  text-shadow: 0 0 15px #00ff41;
-}
-button, input {
-  background: #111;
-  color: #00ff41;
-  border: 1px solid #00ff41;
-  border-radius: 8px;
-  padding: 15px;
-  font-size: 20px;
-  margin: 10px;
-}
-input { width: 150px; }
-</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f5f7ff;font:16px system-ui;padding:20px;max-width:1100px;margin:auto}h1{font-size:clamp(28px,6vw,48px);margin:12px 0}h2{font-size:22px}button,input,select{font:inherit;color:white;background:#25334e;border:1px solid #53627d;border-radius:12px;padding:12px;margin:4px}button{cursor:pointer}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}small{color:#a7b9d6}section,#jeu,details{background:#151e32;border:1px solid #34415b;border-radius:18px;padding:18px;margin:18px 0}.hero{background:linear-gradient(120deg,#233e72,#44276b);padding:24px;border-radius:20px}.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.maps a{display:flex;flex-direction:column;justify-content:end;min-height:145px;border-radius:16px;padding:15px;text-decoration:none;color:white;background:linear-gradient(145deg,#344d70,#172339);border:1px solid #687c99;font-weight:bold}.maps a span{font-size:38px;margin-bottom:16px}.maps a:nth-child(2){background:linear-gradient(145deg,#7e4969,#263b42)}.maps a:nth-child(3){background:linear-gradient(145deg,#575d44,#202629)}.maps a:nth-child(4){background:linear-gradient(145deg,#167b89,#244456)}.maps a:nth-child(5){background:linear-gradient(145deg,#702c87,#252454)}.primary{display:inline-block;background:#e1e9ff;color:#15213c;padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:bold}summary{cursor:pointer}#wallet{color:#ffdc79;font-weight:bold}</style>
 </head>
 <body>
 
-<h1>ZENLOX 3D WORLD</h1>
-<p>SYSTEM V2.0</p>
+<header><strong>ZENLOX</strong><small>WORLD · ALPHA</small></header><div class="hero"><small>EXPLORE · JOUE · COLLECTIONNE</small><h1>ZENLOX 3D WORLD</h1><p>Choisis ton univers et pars à l’aventure.</p><a class="primary" href="tokyo.html">▶ Jouer à Tokyo</a></div><h2>Explorer les mondes</h2><div class="maps"><a href="tokyo.html"><span>🌆</span>Tokyo City</a><a href="worlds.html?map=village"><span>🌸</span>Japan Village</a><a href="worlds.html?map=zombie"><span>🧟</span>Zombie City</a><a href="worlds.html?map=island"><span>🏝️</span>Paradise Island</a><a href="worlds.html?map=cyber"><span>🌃</span>Cyber City</a></div><details><summary>⚙️ Paramètres graphiques</summary><label>Résolution <select id="homeQuality"><option value="low">Faible</option><option value="medium">Moyenne</option><option value="high">Haute</option><option value="ultra">Ultra</option></select></label></details><script>const q=document.getElementById("homeQuality");try{q.value=localStorage.getItem("zenResolution")||"high";q.onchange=()=>localStorage.setItem("zenResolution",q.value)}catch{}</script>
 
-<button onclick="jouer()">🎮 JOUER</button>
+<button onclick="jouer()">🔐 Jeu du code secret</button>
 <button onclick="location.href='admin.html'">👑 ADMIN</button>
 
 <section><h2>🥚 Steal an Egg</h2><p id="wallet"></p><p id="eggs"></p><button onclick="eggBuy()">Acheter un œuf (20)</button><button onclick="eggSteal()">Voler un œuf au bot</button><button onclick="eggCollect()">Collecter</button><p id="eggMsg"></p></section><script>
@@ -43,7 +20,7 @@ function eggRandom(){let n=Math.random();return n<.05?'💎 Légendaire':n<.25?'
 function eggBuy(){if(eggState.coins<20)return;eggState.coins-=20;eggState.eggs.push(eggRandom());eggRender()}
 let lastSteal=0;function eggSteal(){if(Date.now()-lastSteal<5000)return;lastSteal=Date.now();let ok=Math.random()<.5;if(ok)eggState.eggs.push(eggRandom());document.getElementById('eggMsg').textContent=ok?'Vol réussi !':'Le bot a protégé sa base !';eggRender()}
 let lastCollect=0;function eggCollect(){if(Date.now()-lastCollect<5000)return;lastCollect=Date.now();eggState.coins+=eggState.eggs.reduce((s,e)=>s+(e.includes('Légendaire')?15:e.includes('Rare')?5:1),0);eggRender()}eggRender();
-</script><button onclick="location.href='tokyo.html'">🌆 TOKYO 3D</button><button onclick="location.href='worlds.html?map=village'">Japan Village</button><button onclick="location.href='worlds.html?map=zombie'">Zombie City</button><button onclick="location.href='worlds.html?map=island'">Paradise Island</button><button onclick="location.href='worlds.html?map=cyber'">Cyber City</button><div id="jeu" hidden>
+</script><div id="jeu" hidden>
 <h2>BRUTE FORCE GAME</h2>
 <p>Trouve le code secret à 4 chiffres.</p>
 <input id="code" type="number" placeholder="0000">
