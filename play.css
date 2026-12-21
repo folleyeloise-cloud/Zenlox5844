@@ -386,3 +386,159 @@ body .hint {
     max-height: 98dvh;
   }
 }
+/* Navigation for the large exploration worlds. */
+body:has(#cityMap) #worldInfo {
+  max-width: calc(100vw - 120px);
+}
+#cityMap {
+  position: fixed;
+  z-index: 5;
+  right: 10px;
+  top: max(61px, calc(env(safe-area-inset-top) + 52px));
+  width: 92px;
+  height: 108px;
+  padding: 0;
+  border: 2px solid #e6fff588;
+  border-radius: 17px;
+  overflow: hidden;
+  background: #11222fee;
+  box-shadow: 0 3px 9px #0e223643;
+  font: 700 12px system-ui;
+  color: #f4fffe;
+}
+#cityMap canvas {
+  width: 100%;
+  height: auto;
+}
+#cityMap span {
+  display: block;
+  line-height: 17px;
+}
+.mapGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+#atlas {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #557181;
+}
+#stops {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#zenMenu #stops button {
+  font-size: 13px;
+  text-align: left;
+  padding: 7px;
+  line-height: 1.26;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 500px), (max-width: 355px) {
+  #cityMap {
+    width: 68px;
+    height: 81px;
+    font-size: 11px;
+    top: 56px;
+  }
+  body:has(#cityMap) #worldInfo {
+    max-width: calc(100vw - 96px);
+  }
+}
+#missionInfo {
+  position: fixed;
+  left: 10px;
+  top: max(104px, calc(env(safe-area-inset-top) + 99px));
+  z-index: 5;
+  width: fit-content;
+  max-width: min(385px, calc(100vw - 120px));
+  padding: 9px 12px;
+  color: white;
+  background: #0b1c2bef;
+  border-radius: 12px;
+  line-height: 1.38;
+  box-shadow: 0 4px 12px #0e24351d;
+  pointer-events: none;
+}
+#missionInfo strong {
+  color: #b4ffdc;
+  font-size: 13px;
+  display: block;
+}
+#missionInfo small {
+  font-size: 12px;
+  display: block;
+}
+#modeTools {
+  position: fixed;
+  z-index: 9;
+  right: 110px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-direction: column-reverse;
+  width: min(114px, calc(100vw - 268px));
+}
+#modeTools button {
+  background: #112331ec;
+  color: #fff;
+  padding: 6px;
+  border-radius: 16px;
+  min-height: 46px;
+  font-weight: 770;
+  border: 1px solid #ffffff3d;
+  font-size: 13px;
+  touch-action: none;
+  line-height: 1.15;
+}
+#modeTools #use {
+  background: #ffc365;
+  color: #2c2313;
+  min-height: 65px;
+  font-size: 14px;
+}
+#modeTools #use.held {
+  background: #ffe5a7;
+  transform: scale(0.94);
+}
+#modeTools button:active {
+  transform: scale(0.94);
+}
+#zenMenu .modeItems {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+#zenMenu .modeItems button[aria-pressed='true'] {
+  border-color: #5ce8af;
+  background: #1a5449;
+}
+@media (max-width: 355px) {
+  #modeTools {
+    right: 96px;
+    width: calc(100vw - 210px);
+  }
+  #missionInfo {
+    top: 97px;
+    max-width: calc(100vw - 95px);
+  }
+}
+@media (max-height: 500px) {
+  #missionInfo {
+    top: 94px;
+    max-width: 54vw;
+    padding: 6px 9px;
+  }
+  #modeTools {
+    bottom: 12px;
+    right: 110px;
+    width: 110px;
+  }
+  #modeTools #use {
+    min-height: 54px;
+  }
+}

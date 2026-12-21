@@ -217,12 +217,12 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="play.css?v=25" />
+    <link rel="stylesheet" href="play.css?v=26" />
   </head>
   <body>
     <div class="hud">
-      <div class="glass"><a class="home" href="index.html">← ZENLOX</a><small>SKY CIRCUIT</small></div>
-      <div class="glass"><small>CHECKPOINT</small><b id="stage">0 / 3</b></div>
+      <div class="glass"><a class="home" href="index.html?v=26">← ZENLOX</a><small>SKY CIRCUIT</small></div>
+      <div class="glass"><small>CHECKPOINT</small><b id="stage">0 / 39</b></div>
       <div class="glass"><small>TEMPS</small><b id="timer">0.0 s</b></div>
       <label class="glass quality"
         >Résolution
@@ -244,17 +244,17 @@
     <div class="center" id="loading">
       <h2>Sky Circuit</h2>
       <p id="loadText">Chargement du monde 3D…</p>
-      <a href="index.html">Retour à l'accueil</a>
+      <a href="index.html?v=26">Retour à l'accueil</a>
     </div>
     <div class="center" id="finish" hidden>
       <h1>Parcours terminé !</h1>
       <p id="result"></p>
-      <button id="again">Rejouer</button><a href="index.html">Accueil</a>
+      <button id="again">Rejouer</button><a href="index.html?v=26">Accueil</a>
     </div>
     <script src="zen-profile.js?v=25"></script>
-    <script src="zen-kit.js?v=25"></script>
+    <script src="zen-kit.js?v=26"></script>
     <script src="course.js?v=25"></script>
-    <script src="play.js?v=25"></script>
+    <script src="play.js?v=26"></script>
     <script>
       window.addEventListener('error', (e) => {
         if (!document.getElementById('loading').hidden)
@@ -262,15 +262,25 @@
       });
     </script>
     <script type="module">
-      import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+      const T = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
+        .catch(() => import('https://unpkg.com/three@0.160.0/build/three.module.js'))
+        .catch(error => {
+          document.getElementById('loadText').textContent = 'Chargement 3D impossible. Vérifie ta connexion puis réessaie.';
+          throw error;
+        });
       const $ = (id) => document.getElementById(id),
         Z = window.ZenProfile,
         profile = Z.get();
       const C = window.ZenCourse,
         code = new URLSearchParams(location.hash.slice(1)).get('track'),
         custom = C.decode(code),
-        theme = C.themes[custom ? +code[0] : 0],
-        title = custom ? 'Création · ' + theme[0] : 'Sky Circuit';
+        params = new URLSearchParams(location.search),
+        isObby = !custom && params.get('obby') === '1',
+        level = [1, 2, 3].includes(+params.get('level')) ? +params.get('level') : 1,
+        difficulties = ['Facile', 'Normal', 'Difficile'],
+        theme = C.themes[custom ? +code[0] : isObby ? level-1 : 0],
+        title = custom ? 'Création · ' + theme[0] : isObby ? 'Obby · ' + difficulties[level-1] : 'Sky Circuit';
+      document.querySelector('#loading h2').textContent = title;
       document.title = title + ' | ZENLOX';
       if (custom) {
         document.querySelector('#loading h2').textContent = title;
@@ -324,12 +334,49 @@
         { x: 0, z: -49, y: 2.7, w: 6, d: 4.5, cp: 3 },
         { x: 0, z: -55, y: 3, w: 5, d: 4 },
         { x: 1.5, z: -60.4, y: 3.2, w: 4, d: 4.2 },
-        { x: 0, z: -66.3, y: 3.4, w: 7, d: 5.5, goal: true },
+        { x: 0, z: -66.3, y: 3.4, w: 7, d: 5.5, cp: 4 },
+        { x: -2.5, z: -71.8, y: 3.8, w: 4.2, d: 4.1 },
+        { x: -5, z: -77.2, y: 4.15, w: 4, d: 4 },
+        { x: -7.5, z: -82.6, y: 4.45, w: 5.7, d: 4.8, cp: 5 },
+        { x: -5, z: -88, y: 4.1, w: 3.7, d: 4 },
+        { x: -2.5, z: -93.5, y: 3.85, w: 4.25, d: 4 },
+        { x: 0, z: -99, y: 3.6, w: 5.6, d: 4.5, cp: 6 },
+        { x: 3, z: -104.3, y: 4, w: 4, d: 4 },
+        { x: 6, z: -109.6, y: 4.35, w: 3.7, d: 4 },
+        { x: 6, z: -115, y: 4.6, w: 5.6, d: 4.6, cp: 7 },
+        { x: 3, z: -120.4, y: 4.95, w: 4, d: 4 },
+        { x: 0, z: -125.8, y: 5.25, w: 4, d: 4 },
+        { x: 0, z: -131.7, y: 5.55, w: 7, d: 5.5, goal: true },
       ];
+      if (!custom) {
+        const first=platforms.at(-1)
+        first.goal=false
+        first.cp=8
+        // Every segment ends with a wide, level landing for the next checkpoint.
+        for(let i=1;i<=160;i++){
+          const goal=i===160, save=i%5===0&&!goal
+          const x=6*Math.sin(i*Math.PI/10)+1.2*Math.sin(i*Math.PI/5)
+          const y=first.y+2.4*Math.sin(i*Math.PI/24)+.65*Math.sin(i*Math.PI/8)
+          platforms.push({x:goal?0:x,y,z:goal?-1000:first.z-(1000+first.z)*i/160,w:goal?8:save?5.8:4.15+.45*Math.cos(i),d:goal?6:save?4.7:4.1,cp:save?8+i/5:undefined,goal})
+        }
+      }
+      if (isObby) {
+        platforms.forEach((v, i) => {
+          if (!i) return;
+          const progress = i / (platforms.length - 1);
+          v.x = [2.4, 5.5, 8][level-1] * Math.sin(progress * Math.PI * 16);
+          v.y = [0.9, 1.8, 2.7][level-1] * Math.sin(progress * Math.PI * 7);
+          if (!v.goal && !v.cp) {
+            v.w = [5.7, 4.2, 3.15][level-1];
+            v.d = [4.95, 4, 3.4][level-1];
+          }
+        });
+      }
       const checkpoints = platforms.filter((p) => p.cp).length;
       const rings = [];
       platforms.forEach((p, i) => {
-        const accent = p.goal ? '#edbd52' : p.cp ? '#8fdfb6' : i % 2 ? theme[3] : theme[4];
+        const palette=custom||isObby?theme:C.themes[Math.floor(i/30)%3];
+        const accent = p.goal ? '#edbd52' : p.cp ? '#8fdfb6' : i % 2 ? palette[3] : palette[4];
         box(p.w, 0.32, p.d, p.x, p.y - 0.16, p.z, accent);
         box(p.w * 0.91, 0.06, p.d * 0.86, p.x, p.y - 0.035, p.z, theme[5]);
         const rock = mesh(
@@ -368,7 +415,7 @@
       }
       const cloudGeo = new T.SphereGeometry(1, 12, 8),
         cloudMat = new T.MeshBasicMaterial({ color: theme[6] });
-      for (let i = 0; i < 32; i++) {
+      for (let i = 0; i < (custom?32:168); i++) {
         const x = (rand() - 0.5) * 95,
           z = -rand() * Math.max(110, platforms.length * 6) + 15,
           y = -9 + rand() * 5;
@@ -379,7 +426,7 @@
           scene.add(m);
         }
       }
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < (custom?10:112); i++) {
         let x = (i % 2 ? 1 : -1) * (14 + rand() * 24),
           z = -i * 9,
           y = -3 - rand() * 5;
@@ -530,7 +577,7 @@
           back = 0;
         const assisted = play.assisted || play.power.speed !== 1 || play.power.jump !== 1;
         if (!assisted && !play.localGame) {
-          const key = C.best(custom ? code : '');
+          const key = custom ? C.best(code) : isObby ? 'zenObbyKm' + level : 'zenSkyKmBest';
           try {
             const v = Number(localStorage.getItem(key));
             if (v > 0) best = v;
@@ -566,7 +613,7 @@
       const play = ZenPlay(T, scene, player, {
         sky: true,
         title,
-        match: custom ? code : 'sky',
+        match: custom ? code : isObby ? 'obby-' + level : 'sky-km',
         restart,
         clear() {
           keys = {};
@@ -574,6 +621,18 @@
           drag = null;
         },
       });
+      if (isObby) {
+        const button = document.createElement('button');
+        button.id = 'difficulty';
+        button.style.cssText = 'position:fixed;right:10px;top:max(61px,calc(env(safe-area-inset-top) + 52px));z-index:5;min-height:40px;padding:8px 13px;border:0;border-radius:12px;background:#a0f4ca;color:#101626;font-weight:800;cursor:pointer';
+        button.textContent = 'Difficulté';
+        button.onclick = () => play.open(
+          '<p>1 km · 184 sauts · 39 points de reprise. Changer de difficulté relance le parcours.</p>' +
+          difficulties.map((name, i) => '<a class="' + (i+1===level ? 'accept' : '') + '" href="sky.html?obby=1&level=' + (i+1) + '&v=26">' + name + ' · ' + ['Plateformes larges', 'Virages et dénivelé', 'Passages étroits'][i] + '</a>').join(''),
+          'Obby · Difficulté'
+        );
+        document.body.append(button);
+      }
       $('again').onclick = restart;
       restart();
       const clock = new T.Clock();
@@ -641,6 +700,7 @@
           $('timer').textContent = elapsed.toFixed(1) + ' s';
         }
         const pp = player.position;
+        if(!custom)$('stage').textContent=(finished?1000:Math.min(999,Math.max(0,Math.round(-pp.z))))+' / 1 000 m · '+checkpoint+'/'+checkpoints;
         const desired = new T.Vector3(
           pp.x + Math.sin(yaw) * 8.8 * Math.cos(pitch),
           pp.y + 1.15 + 8.8 * Math.sin(pitch),

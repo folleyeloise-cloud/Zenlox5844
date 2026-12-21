@@ -17,7 +17,9 @@ const alias = (s) =>
   ' ' +
   s.slice(-3);
 const safePos = (xyz) =>
-  Array.isArray(xyz) && xyz.length === 4 && xyz.every((v) => Number.isFinite(v) && Math.abs(v) < 250);
+  Array.isArray(xyz) &&
+  xyz.length === 4 &&
+  xyz.every((v, i) => Number.isFinite(v) && Math.abs(v) <= [510, 120, 1010, 7][i]);
 function loadPeer() {
   if (window.Peer) return Promise.resolve();
   return new Promise((ok, fail) => {
@@ -213,7 +215,10 @@ export function setup({ T, scene, player, opt, open, toast, ready, dlg, local })
       p?.destroy();
     } catch {}
     $('partyButton').textContent = 'Duo';
-    if (was) ready(false);
+    if (was) {
+      ready(false);
+      if (opt.battle) opt.duel('end');
+    }
     if ($('partyStatus')) menu();
     if (reason) status(reason);
   }
@@ -240,7 +245,8 @@ export function setup({ T, scene, player, opt, open, toast, ready, dlg, local })
     lastSeen = performance.now();
     clearHash();
     ready(true);
-    player.position.x += host ? -0.72 : 0.72;
+    if (opt.battle) opt.duel('start', host);
+    else player.position.x += host ? -0.72 : 0.72;
     $('partyButton').textContent = 'Chat';
     send({ k: 'style', c: [local.shirt, local.skin, local.pants] });
     toast('Duo connecté ! Repère le losange orange.');
@@ -259,13 +265,22 @@ export function setup({ T, scene, player, opt, open, toast, ready, dlg, local })
     }
     switch (m.k) {
       case 'pos':
-        if (safePos(m.v)) remote.move(m.v, m.s === true);
+        if (safePos(m.v)) {
+          remote.move(m.v, m.s === true);
+          if (opt.battle) opt.duel('pos', m.v);
+        }
+        break;
+      case 'pulse':
+        if (opt.battle) opt.duel('pulse');
+        break;
+      case 'out':
+        if (opt.battle) opt.duel('won');
         break;
       case 'style':
         remote.paint(m.c);
         break;
       case 'egg':
-        if (!opt.sky && Number.isInteger(m.i) && m.i >= 0 && m.i < 15) opt.collected(m.i);
+        if (!opt.sky && Number.isInteger(m.i) && m.i >= 0 && m.i < opt.eggCount) opt.collected(m.i);
         break;
       case 'finish':
         if (opt.sky && Number.isFinite(m.t) && m.t > 0 && m.t < 86400)
@@ -574,10 +589,17 @@ export function setup({ T, scene, player, opt, open, toast, ready, dlg, local })
     get localGame() {
       return turn !== 0;
     },
+    strike() {
+      if (active && opt.battle) send({ k: 'pulse' });
+    },
     collect(i) {
       send({ k: 'egg', i });
     },
     beat(t) {
+      if (active && opt.battle) {
+        send({ k: 'out' });
+        return true;
+      }
       if (turn) return localFinish(t);
       send({ k: 'finish', t });
       return false;

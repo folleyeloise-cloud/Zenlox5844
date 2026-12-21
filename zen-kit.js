@@ -61,14 +61,27 @@
     return ['zenEgg', w];
   }
   const maps = [
-    ['Tokyo City', 'tokyo-fixed.html'],
-    ['Japan Village', 'worlds.html?map=village'],
-    ['Paradise Island', 'worlds.html?map=island'],
-    ['Cyber City', 'worlds.html?map=cyber'],
-    ['Zombie City', 'worlds.html?map=zombie'],
-    ['Sky Circuit', 'sky.html'],
-    ['Steal an Egg', 'index.html#eggs'],
-    ['Code secret', 'index.html#code'],
+    ['Steal an Egg 3D', 'worlds.html?map=eggs3d&v=26'],
+    ['Solis libre', 'worlds.html?map=solis&v=26'],
+    ['Skatepark', 'worlds.html?map=skate&v=26'],
+    ['Strength Simulator', 'worlds.html?map=strength&v=26'],
+    ['Zombie Survival', 'worlds.html?map=survival&v=26'],
+    ['Battle Royale', 'worlds.html?map=battle&v=26'],
+    ['Pet Simulator', 'worlds.html?map=pet&v=26'],
+    ['Tycoon', 'worlds.html?map=tycoon&v=26'],
+    ['Speed Simulator', 'worlds.html?map=speed&v=26'],
+    ['Car Simulator', 'worlds.html?map=car&v=26'],
+    ['Obby', 'sky.html?obby=1&v=26'],
+    ['Mining Simulator', 'worlds.html?map=mining&v=26'],
+    ['Tokyo City', 'tokyo-fixed.html?v=26'],
+    ['Japan Village', 'worlds.html?map=village&v=26'],
+    ['Paradise Island', 'worlds.html?map=island&v=26'],
+    ['Cyber City', 'worlds.html?map=cyber&v=26'],
+    ['Zombie City', 'worlds.html?map=zombie&v=26'],
+    ['Voltige', 'voltige.html?v=26'],
+    ['Sky Circuit', 'sky.html?v=26'],
+    ['Œufs · Classique', 'index.html?v=26#eggs'],
+    ['Code secret', 'index.html?v=26#code'],
   ];
   window.ZenKit = { powers, put, wallet, eggs, reward, total, grant, maps, clamp };
 })();

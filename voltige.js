@@ -1,0 +1,934 @@
+import { effects, sounds } from './voltige-fx.js?v=26';
+import { actors } from './voltige-acteurs.js?v=26';
+import { makeCity } from './voltige-ville.js?v=26';
+export function boot(T) {
+  const $ = (id) => document.getElementById(id),
+    K = window.ZenKit,
+    Z = window.ZenProfile;
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(42, 1, 0.045, 880);
+  const renderer = new T.WebGLRenderer({
+    canvas: $('skyline'),
+    alpha: false,
+    antialias: true,
+    powerPreference: 'high-performance',
+  });
+  const canvas = renderer.domElement,
+    clamp = T.MathUtils.clamp;
+  const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const chase = (a, b, dt, rate) => mix(a, b, 1 - Math.exp(-dt * rate));
+  const levels = { low: 0.5, medium: 0.75, high: 1, ultra: 1.45 };
+  const q = $('quality');
+  try {
+    q.value = localStorage.getItem('zenResolution') || 'high';
+  } catch {}
+  if (!levels[q.value]) q.value = 'high';
+  const city = makeCity(T, scene, camera);
+  const { hero, machine } = actors(T, scene);
+  const heroes = [hero(0), hero(1)];
+  const names = ['Sillage', 'Orbite'];
+  const shadows = heroes.map(() => {
+    const shading = new T.Mesh(
+      new T.CircleGeometry(0.52, 26),
+      new T.MeshBasicMaterial({ color: '#101224', transparent: true, opacity: 0.46, depthWrite: false }),
+    );
+    shading.rotation.x = -Math.PI * 0.5;
+    shading.scale.y = 0.74;
+    scene.add(shading);
+    return shading;
+  });
+  let mode = 'intro',
+    nextMode = '',
+    time = 0,
+    active = 0,
+    simTime = 0;
+  function showcase() {
+    const a = innerWidth / innerHeight;
+    const spread = clamp(a * 0.68, 0.66, 1.04);
+    const worldHeight = Math.max(innerHeight > 600 && innerHeight < 760 ? 4.26 : 3.95, 2.98 / a);
+    const distance = worldHeight / (2 * Math.tan((36 * Math.PI) / 360));
+    camera.fov = 36;
+    camera.updateProjectionMatrix();
+    camera.position.set(Math.sin(time * 0.36) * 0.3, 1.12 + 0.05 * Math.sin(time * 0.5), distance);
+    camera.lookAt(0, 1.05, 0);
+    for (const i of [0, 1]) {
+      const h = heroes[i];
+      h.root.visible = true;
+      h.root.position.set(i ? spread : -spread, 0.033, 0);
+      h.root.rotation.set(0, i ? -0.19 : 0.22, 0);
+      h.pose(time, { intro: true });
+      shadows[i].visible = true;
+      shadows[i].position.set(h.root.position.x, 0.032, 0.01);
+    }
+  }
+  function resize() {
+    camera.aspect = innerWidth / innerHeight;
+    const cap = Math.sqrt((q.value === 'ultra' ? 4600000 : 2500000) / (innerWidth * innerHeight));
+    renderer.setPixelRatio(Math.min(2.6, cap, Math.max(0.7, devicePixelRatio * levels[q.value])));
+    renderer.setSize(innerWidth, innerHeight, false);
+    if (mode === 'intro' || (mode === 'menu' && nextMode === 'intro')) showcase();
+    else {
+      camera.fov = innerWidth < innerHeight ? 68 : 59;
+      camera.updateProjectionMatrix();
+    }
+  }
+  q.onchange = () => {
+    try {
+      localStorage.setItem('zenResolution', q.value);
+    } catch {}
+    resize();
+  };
+  addEventListener('resize', resize);
+  resize();
+  // Course, patrol and battle share the same uninterrupted flight corridor.
+  const fx = effects(T, scene),
+    audio = sounds(Z);
+  const p = V(),
+    v = V(),
+    look = V(),
+    viewPos = V(),
+    wireEnd = V(),
+    tip = V(),
+    centre = V(),
+    dest = V(),
+    projected = V();
+  // The two courses meet at the north end of the viaduct.
+  const standard = [
+    V(0, 6, -48),
+    V(7.7, 13, -98),
+    V(-7.7, 4.5, -148),
+    V(0, 11, -198),
+    V(6, 17, -246),
+    V(-8, 10, -298),
+    V(-4, 2, -350),
+    V(8, 6, -398),
+    V(-6, 15, -450),
+    V(0, 11, -502),
+  ];
+  const relayCourse = [
+    V(-5, 7, -38),
+    V(8, 15, -80),
+    V(0, 5, -122),
+    V(-8.5, 12, -164),
+    V(7, 6, -206),
+    V(0, 13, -248),
+    V(-7, 17, -290),
+    V(7, 12, -332),
+    V(-4, 2, -374),
+    V(7, 9, -416),
+    V(-8, 16, -458),
+    V(0, 13, -502),
+  ];
+  let relay = false,
+    gates = standard;
+  const drones = [
+    [-5, 9, -552],
+    [6, 14, -632],
+    [3, 6, -710],
+    [-7, 12, -790],
+    [4, 8, -886],
+    [0, 11, -984],
+  ];
+  const enemies = drones.map(([x, y, z], i) => {
+    const boss = i === 5;
+    const unit = machine(boss);
+    unit.root.scale.setScalar(boss ? 2.36 : 0.88);
+    unit.root.visible = false;
+    const ray = fx.glow(unit.root, 0xff2646, boss ? 5.7 : 3.6, 0.64);
+    ray.position.z = 1.12;
+    return { ...unit, boss, ray, x, y, z, hp: 0 };
+  });
+  const keys = new Set(),
+    tap = new Map();
+  let analogX = 0,
+    analogY = 0,
+    padId = null,
+    drag = null,
+    spin = 0,
+    pan = 0,
+    follow = 0;
+  let phase = 0,
+    passed = 0,
+    health = 5,
+    downed = 0,
+    hurt = 0,
+    shake = 0,
+    armTime = 0,
+    shootTime = 0,
+    boost = 0,
+    air = 0;
+  let tether = false,
+    cableSide = -1,
+    lastPower = false,
+    hasLaunched = false,
+    closest = null,
+    threat = null;
+  let alertTime = 0,
+    toastUntil = 0,
+    shotDelay = 0,
+    ending = 0,
+    completed = false,
+    won = 0;
+  let lastBest = 0,
+    record = false;
+  const pauseBox = $('menu'),
+    stick = $('stick'),
+    pad = $('pad');
+  const targetColor = () => (active ? 0xffab42 : 0x45ffdb);
+  function notify(s, duration = 3) {
+    $('message').textContent = s;
+    toastUntil = simTime + duration;
+  }
+  function hud() {
+    const n = phase === 0 ? passed : phase === 1 ? downed : Math.max(0, enemies[5].hp);
+    const max = [gates.length, 5, 24][phase];
+    $('task').textContent =
+      relay && phase === 0 ? names[passed % 2] : ['Anneaux', 'Drones', 'Cyclone'][phase];
+    $('counter').textContent = phase === 2 ? Math.ceil((n * 100) / max) + ' %' : n + ' / ' + max;
+    $('amount').style.width = (n / max) * 100 + '%';
+    $('amount').style.background = phase === 2 ? '#ff6482' : 'var(--accent)';
+    $('hearts').replaceChildren();
+    for (let i = 0; i < 5; i++) {
+      const seg = document.createElement('span');
+      seg.className = i < health ? '' : 'empty';
+      $('hearts').append(seg);
+    }
+    $('shield').setAttribute('aria-label', 'Bouclier ' + health + ' sur 5');
+  }
+  function switchTo(which, first = false) {
+    active = which;
+    heroes.forEach((h, i) => (h.root.visible = i === active));
+    $('stage').style.setProperty('--accent', active ? 'var(--amber)' : 'var(--aqua)');
+    $('moveText').textContent = active ? 'Vol' : 'Grappin';
+    $('nextHero').textContent = names[1 - active];
+    $('nextHero').style.color = active ? 'var(--aqua)' : 'var(--amber)';
+    tether = false;
+    lastPower = false;
+    armTime = 0;
+    if (!first) {
+      v.y = clamp(v.y, -2, 4);
+      if (active && p.y > ground() + 0.1) hasLaunched = true;
+      fx.burst(centre, 23, targetColor(), 4.3);
+      fx.pulse(centre, which, 2.4);
+      audio.beep(active ? 300 : 620, active ? 930 : 240, 0.26);
+      notify(names[active] + ' · ' + (active ? 'Vol activé' : 'Grappin prêt'), 1.45);
+    }
+  }
+  function swap() {
+    if (mode === 'playing' && !ending) switchTo(1 - active);
+  }
+  function resetStick() {
+    padId = null;
+    analogX = analogY = 0;
+    stick.style.transform = 'none';
+  }
+  function clearInput() {
+    keys.clear();
+    tap.clear();
+    resetStick();
+    drag = null;
+    $('power').classList.remove('pressed');
+    $('shot').classList.remove('pressed');
+  }
+  function ground() {
+    return p.z >= -6.7 ? 0 : -11.89;
+  }
+  function nextRing() {
+    const needed = passed % 2;
+    fx.gate.position.copy(gates[passed]);
+    fx.gateColor(relay && needed === 1);
+    if (relay)
+      notify(
+        passed === 0
+          ? 'Relais ! Maintiens Grappin avec Sillage.'
+          : 'Touche Changer pour passer à ' + names[needed] + '.',
+        60,
+      );
+  }
+  function phaseStart(stage, retry = false) {
+    phase = stage;
+    threat = null;
+    alertTime = 0;
+    $('warning').hidden = true;
+    closest = null;
+    shotDelay = 2;
+    hurt = 0;
+    health = 5;
+    if (stage === 0) passed = 0;
+    if (stage === 1) downed = 0;
+    fx.gate.visible = stage === 0;
+    if (stage === 0) nextRing();
+    for (const enemy of enemies) {
+      const on = (stage === 1 && !enemy.boss) || (stage === 2 && enemy.boss);
+      enemy.root.visible = on;
+      enemy.hp = on ? (enemy.boss ? 24 : 3) : 0;
+      enemy.root.position.set(enemy.x, enemy.y, enemy.z);
+    }
+    if (retry) {
+      p.set(0, stage === 1 ? 9 : 10, stage === 1 ? gates.at(-1).z + 4 : drones.at(-2)[2] + 8);
+      v.set(0, 0, 0);
+      fx.clear();
+      hasLaunched = true;
+      tether = false;
+      lastPower = false;
+      air = 1;
+      spin = pan = 0;
+      follow = 0;
+      shake = 0;
+      shootTime = 0;
+      armTime = 0;
+      boost = 0;
+      $('impact').style.opacity = 0;
+    }
+    if (stage === 0 && !relay)
+      notify('Maintiens ' + (active ? 'Vol' : 'Grappin') + ' pour traverser les anneaux.', 7);
+    if (stage === 1) notify('Maintiens Tir pour neutraliser les drones.', 5.5);
+    if (stage === 2) notify('Cyclone arrive ! Esquive avec le joystick.', 4.5);
+    hud();
+  }
+  function start(i, challenge = false) {
+    relay = challenge;
+    gates = relay ? relayCourse : standard;
+    if (relay) i = 0;
+    audio.unlock();
+    audio.beep(230, 670, 0.28);
+    clearInput();
+    simTime = 0;
+    mode = 'playing';
+    ending = 0;
+    completed = false;
+    won = 0;
+    p.set(0, 0.035, 0);
+    v.set(0, 0, 0);
+    spin = pan = 0;
+    follow = 0;
+    hasLaunched = false;
+    air = 0;
+    lastPower = false;
+    tether = false;
+    boost = 0;
+    hurt = 0;
+    shake = 0;
+    armTime = 0;
+    shootTime = 0;
+    $('intro').hidden = true;
+    $('playing').hidden = false;
+    $('impact').style.opacity = 0;
+    $('guide').hidden = false;
+    fx.clear();
+    fx.ui.visible = true;
+    switchTo(i, true);
+    heroes[i].root.rotation.y = Math.PI;
+    phaseStart(0);
+    resize();
+    positionCamera(0, true);
+    const history = Z.read('zenRecent', []);
+    if (Array.isArray(history))
+      Z.write('zenRecent', ['voltige', ...history.filter((id) => id !== 'voltige')].slice(0, 9));
+  }
+  function backToIntro() {
+    clearInput();
+    mode = 'intro';
+    pauseBox.close();
+    $('intro').hidden = false;
+    $('playing').hidden = true;
+    fx.clear();
+    fx.ui.visible = false;
+    enemies.forEach((d) => (d.root.visible = false));
+    resize();
+  }
+  function panel(reason) {
+    clearInput();
+    nextMode = reason;
+    $('relay').hidden = reason !== 'won' || relay;
+    $('relayHelp').hidden = reason === 'intro' || !relay;
+    $('panelLabel').textContent = relay && reason !== 'intro' ? 'VOLTIGE · RELAIS' : 'VOLTIGE';
+    mode = 'menu';
+    const help = reason === 'intro' || reason === 'pause';
+    pauseBox.scrollTop = 0;
+    $('panelTitle').textContent = {
+      intro: 'Commandes',
+      pause: 'Pause',
+      defeat: 'Bouclier épuisé',
+      won: 'Solis est sauvée !',
+    }[reason];
+    $('details').hidden = !help;
+    $('prefs').hidden = !help;
+    $('summary').hidden = help;
+    if (reason === 'defeat')
+      $('summary').textContent = 'Reprends au début de la vague avec ton bouclier rechargé.';
+    if (reason === 'won') {
+      $('summary').textContent =
+        gates.length +
+        ' anneaux · 5 drones · Cyclone vaincu\n' +
+        (won ? '+' + won + ' ZenCoins\n' : '') +
+        'Temps de jeu · ' +
+        simTime.toFixed(1) +
+        ' s\n' +
+        (record
+          ? 'Nouveau record sur cet appareil !'
+          : lastBest
+            ? 'Record · ' + lastBest.toFixed(1) + ' s'
+            : '');
+    }
+    $('resume').textContent = {
+      intro: 'Choisir mon héros',
+      pause: 'Reprendre',
+      defeat: 'Réessayer la vague',
+      won: 'Rejouer',
+    }[reason];
+    $('again').hidden = reason === 'intro';
+    if (!pauseBox.open) pauseBox.showModal();
+  }
+  function resume() {
+    if (!pauseBox.open) return;
+    pauseBox.close();
+    clearInput();
+    if (nextMode === 'won') {
+      start(active, relay);
+      return;
+    }
+    if (nextMode === 'intro') {
+      backToIntro();
+      return;
+    }
+    mode = 'playing';
+    if (nextMode === 'defeat') {
+      phaseStart(phase, true);
+      positionCamera(0, true);
+    }
+    clock.getDelta();
+  }
+  function win() {
+    if (completed) return;
+    completed = true;
+    ending = 2.45;
+    tether = false;
+    fx.rope(false, tip, wireEnd);
+    fx.gate.visible = true;
+    fx.gate.position.set(0, 10, -1000);
+    fx.gateColor(true);
+    clearInput();
+    won = K.reward(relay ? 120 : 80);
+    const bestKey = relay ? 'zenRelayBest' : 'zenVoltBest';
+    lastBest = Number(Z.read(bestKey, 0));
+    record = (!lastBest || simTime < lastBest) && K.put(bestKey, simTime);
+    $('warning').hidden = true;
+    $('guide').hidden = true;
+    fx.aim(null);
+    notify('Cyclone neutralisé !', 4);
+    audio.beep(220, 1060, 0.79, 0.07, 'triangle');
+  }
+
+  function padMove(e) {
+    const r = pad.getBoundingClientRect(),
+      x = e.clientX - r.left - r.width / 2,
+      y = e.clientY - r.top - r.height / 2;
+    const distance = Math.hypot(x, y),
+      range = r.width * 0.31,
+      k = 1 / Math.max(range, distance || 1);
+    analogX = x * k;
+    analogY = y * k;
+    if (distance < range * 0.12) analogX = analogY = 0;
+    stick.style.transform = 'translate(' + analogX * range + 'px,' + analogY * range + 'px)';
+  }
+  pad.onpointerdown = (e) => {
+    if (mode !== 'playing' || padId !== null) return;
+    e.preventDefault();
+    padId = e.pointerId;
+    pad.setPointerCapture(padId);
+    padMove(e);
+  };
+  pad.onpointermove = (e) => {
+    if (padId === e.pointerId) padMove(e);
+  };
+  pad.onpointerup =
+    pad.onpointercancel =
+    pad.onlostpointercapture =
+      (e) => {
+        if (padId === e.pointerId) resetStick();
+      };
+  function hold(id) {
+    const b = $(id);
+    b.onpointerdown = (e) => {
+      if (mode !== 'playing' || tap.has(id)) return;
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      tap.set(id, e.pointerId);
+      b.classList.add('pressed');
+      audio.unlock();
+      if (id === 'shot' && shootTime <= 0 && !ending) fire();
+      if (id === 'power' && !active && !tether && !ending) catchLine();
+    };
+    b.onpointerup =
+      b.onpointercancel =
+      b.onlostpointercapture =
+        (e) => {
+          if (tap.get(id) === e.pointerId) {
+            tap.delete(id);
+            b.classList.remove('pressed');
+          }
+        };
+  }
+  hold('power');
+  hold('shot');
+  canvas.onpointerdown = (e) => {
+    if (mode !== 'playing' || drag) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  canvas.onpointermove = (e) => {
+    if (e.pointerId !== drag?.id) return;
+    spin = clamp(spin - (e.clientX - drag.x) * 0.008, -1.03, 1.03);
+    pan = clamp(pan + (e.clientY - drag.y) * 0.006, -0.28, 0.65);
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    follow = 1.15;
+  };
+  canvas.onpointerup =
+    canvas.onpointercancel =
+    canvas.onlostpointercapture =
+      (e) => {
+        if (e.pointerId === drag?.id) drag = null;
+      };
+  $('switch').onclick = swap;
+  $('pause').onclick = () => {
+    if (!ending) panel('pause');
+  };
+  $('how').onclick = () => panel('intro');
+  $('relay').onclick = () => {
+    if (nextMode !== 'won' || !pauseBox.open) return;
+    pauseBox.close();
+    start(0, true);
+  };
+  $('resume').onclick = resume;
+  $('again').onclick = backToIntro;
+  pauseBox.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    resume();
+  });
+  for (const b of document.querySelectorAll('[data-start]'))
+    b.onclick = () => {
+      b.blur();
+      start(+b.dataset.start);
+    };
+  addEventListener('keydown', (e) => {
+    if (mode !== 'playing' || ending || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key.toLowerCase();
+    if (
+      ![
+        ' ',
+        'e',
+        'f',
+        'z',
+        'q',
+        's',
+        'd',
+        'w',
+        'a',
+        'arrowleft',
+        'arrowup',
+        'arrowright',
+        'arrowdown',
+        'escape',
+        'p',
+      ].includes(key)
+    )
+      return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (key === 'escape' || key === 'p') panel('pause');
+    else if (key === 'e') swap();
+    else {
+      keys.add(key);
+      if (key === 'f' && shootTime <= 0) fire();
+    }
+  });
+  addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+  function onBlur() {
+    clearInput();
+    if (mode === 'playing' && !ending) panel('pause');
+  }
+  addEventListener('blur', onBlur);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) onBlur();
+  });
+  document.addEventListener('contextmenu', (e) => {
+    if (mode === 'playing') e.preventDefault();
+  });
+  const key = (a, b, c) => (keys.has(a) || keys.has(b) || keys.has(c) ? 1 : 0);
+
+  const target = (o) => o && o.hp > 0;
+  function enemiesUpdate(dt) {
+    let min = Infinity;
+    closest = null;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!target(e)) continue;
+      const t = simTime * (e.boss ? 0.8 : 1.55);
+      e.root.position.set(
+        e.x + Math.sin(t + i) * (e.boss ? 6.6 : 2.65),
+        e.y + Math.cos(t * 1.14 + i) * (e.boss ? 3.5 : 1.9),
+        e.z + Math.sin(t * 0.65 + i) * 1.5,
+      );
+      e.root.rotation.set(
+        0.04 * Math.sin(t),
+        clamp((p.x - e.root.position.x) * 0.026, -0.53, 0.53),
+        0.14 * Math.sin(t * 1.75 + i),
+      );
+      e.fan.rotation.z += dt * (e.boss ? 1.06 : 3.2);
+      e.ray.material.opacity = threat === e ? 1 : 0.6;
+      e.ray.scale.setScalar(threat === e ? 6 + Math.sin(time * 20) * 1.2 : 3.3);
+      const dist = e.root.position.distanceToSquared(p);
+      if (dist < min) {
+        min = dist;
+        closest = e;
+      }
+    }
+    fx.aim(closest);
+  }
+  function fire() {
+    if (ending) return;
+    // Fast guided shots from the right gauntlet.
+    const t = target(closest) && closest.root.position.distanceTo(p) < 65 ? closest : null;
+    const palm = heroes[active].gun.getWorldPosition(V());
+    if (palm.distanceTo(p) > 4) palm.copy(p).add(V(-0.38, 1.55, -0.34));
+    const dir = t ? V().subVectors(t.root.position, palm) : V(0, 0.09, -1);
+    fx.launch(palm, t, active, dir);
+    fx.burst(palm, 3, targetColor(), 2.4);
+    audio.beep(active ? 750 : 980, active ? 105 : 240, 0.124, 0.027, 'triangle');
+    shootTime = active ? 0.29 : 0.255;
+    armTime = 0.22;
+    if (!t && phase > 0 && simTime > toastUntil)
+      notify('Rapproche-toi avec ' + (active ? 'Vol.' : 'Grappin.'), 1.6);
+  }
+  function enemyFire(dt) {
+    if (!closest || ending) return;
+    if (!target(threat)) {
+      threat = null;
+      alertTime = 0;
+      $('warning').hidden = true;
+      shotDelay -= dt;
+      if (shotDelay <= 0 && closest.root.position.distanceTo(p) < 46) {
+        alertTime = 1.05;
+        threat = closest;
+        $('warning').hidden = false;
+        audio.beep(310, 570, 0.24, 0.036, 'triangle');
+        shotDelay = phase === 2 ? 1.5 : 2.35;
+      }
+    } else {
+      alertTime -= dt;
+      if (alertTime <= 0) {
+        const enemy = threat,
+          from = enemy.root.position.clone();
+        from.z += enemy.boss ? 2.7 : 1.06;
+        const shot = centre.clone().sub(from);
+        fx.launch(from, null, 2, shot);
+        if (enemy.boss) {
+          for (const s of [-1, 1]) fx.launch(from, null, 2, shot.clone().add(V(5.5 * s, 0, 0)));
+        }
+        threat = null;
+        $('warning').hidden = true;
+        audio.beep(175, 63, 0.28, 0.05, 'triangle');
+      }
+    }
+  }
+  function hurtPlayer() {
+    if (hurt > 0 || ending || mode !== 'playing') return;
+    health--;
+    hurt = 1.24;
+    shake = 0.19;
+    fx.burst(centre, 20, 0xff5257, 6);
+    fx.pulse(centre, 2, 2.3);
+    audio.beep(124, 32, 0.34, 0.078, 'sawtooth');
+    hud();
+    if (!health) panel('defeat');
+  }
+  function hitEnemy(e, where) {
+    if (!target(e) || ending || mode !== 'playing') return;
+    e.hp--;
+    e.core.scale.setScalar(1.13);
+    fx.burst(where, 8, 0xffae50, 6);
+    if (e.hp === 0) {
+      const pos = e.root.position;
+      e.root.visible = false;
+      shake = e.boss ? 0.23 : 0.08;
+      fx.pulse(pos, 1, e.boss ? 11 : 4.7);
+      fx.burst(pos, e.boss ? 138 : 46, 0xff684e, e.boss ? 19 : 10);
+      audio.beep(152, 29, e.boss ? 0.63 : 0.26, 0.085, 'triangle');
+      if (threat === e) {
+        threat = null;
+        $('warning').hidden = true;
+      }
+      if (e.boss) win();
+      else {
+        downed++;
+        if (downed === 5) phaseStart(2);
+        else if (downed === 1) notify('Continue à avancer et maintiens Tir.', 2.6);
+      }
+    }
+    hud();
+  }
+  // The winch feeds out cable as the hero moves, then winds it back in to lift them over the roofs.
+  function catchLine() {
+    cableSide = p.x > 3 ? 1 : p.x < -3 ? -1 : -cableSide;
+    wireEnd.set(cableSide * 17.4, Math.max(dest.y + 16, p.y + 15), p.z - 17);
+    tether = true;
+    hasLaunched = true;
+    if (v.y < -3) v.y = -3;
+    if (p.y <= ground() + 0.3) v.y = 11;
+    audio.beep(230, 840, 0.18, 0.04, 'triangle');
+  }
+  function getDest() {
+    if (phase === 0) dest.copy(gates[passed]);
+    else if (closest) dest.copy(closest.root.position);
+    else dest.set(0, 8, drones[phase === 1 ? 0 : 5][2]);
+  }
+  function physics(dt, forward, side, powered) {
+    const aimZ = phase === 0 ? dest.z : dest.z + (phase === 1 ? 14 : 22);
+    const auto = powered && Math.hypot(side, forward) < 0.09;
+    const dz = p.z - aimZ,
+      steer = powered ? 20 : 13.6;
+    const cruise = active ? 30 : 24;
+    let xSpeed = side * steer;
+    if (powered && Math.abs(side) < 0.07) xSpeed = clamp((dest.x - p.x) * 2.65, -14.5, 14.5);
+    let zSpeed = powered ? -Math.min(cruise, Math.max(0, dz * (phase === 0 ? 4 : 1.65))) : 0;
+    if (!auto && Math.abs(forward) > 0.07) zSpeed = -forward * (powered ? cruise : 13.8);
+    const floor = ground(),
+      floating = p.y > floor + 0.09;
+    if (!powered && floating && !active && Math.abs(forward) < 0.07) zSpeed = v.z * 0.75;
+    if (!active && powered && (!tether || p.z < wireEnd.z - 15)) catchLine();
+    if (!powered && tether) {
+      v.y = Math.max(v.y, 5.9);
+      v.z = Math.min(v.z, -9.6);
+      tether = false;
+    }
+    if (active && powered && !lastPower) {
+      audio.beep(115, 345, 0.29, 0.05, 'triangle');
+      hasLaunched = true;
+    }
+    v.x = chase(v.x, xSpeed, dt, 7.8);
+    v.z = chase(v.z, zSpeed, dt, powered ? 6.5 : active ? 4.7 : floating ? 2.1 : 9);
+    const targetY = dest.y - 1;
+    if (active && hasLaunched) {
+      const planned = targetY;
+      const rise = powered ? clamp((planned - p.y) * 3.2, -17, 17) : Math.max(0, (floor + 1.6 - p.y) * 4);
+      v.y = chase(v.y, rise, dt, 6.6);
+    } else if (tether) {
+      const span = p.z - wireEnd.z;
+      const lift = targetY + (clamp(span * span * 0.022, 0, 5.4) - 2.65) * clamp((dz - 3) / 16, 0, 1);
+      const dx = p.x - wireEnd.x,
+        dy = p.y - wireEnd.y;
+      const dist = Math.hypot(span, dx, dy);
+      const length = Math.hypot(span, dx, lift - wireEnd.y);
+      const tension = clamp((dist - length) * 52, 0, 175);
+      const ay = tension * Math.max(0.55, -dy / Math.max(1, dist)) - 20 - v.y * 6.2;
+      v.y = clamp(v.y + ay * dt, -17, 21);
+    } else v.y = Math.max(-27, v.y - 19 * dt);
+    lastPower = powered;
+    p.addScaledVector(v, dt);
+    p.x = clamp(p.x, -12.1, 12.1);
+    p.z = clamp(
+      p.z,
+      aimZ,
+      phase === 0
+        ? passed
+          ? gates[passed - 1].z + 12
+          : 10
+        : phase === 1
+          ? gates.at(-1).z + 30
+          : drones.at(-2)[2] + 26,
+    );
+    if (p.z <= aimZ + 0.001 && v.z < 0) v.z = 0;
+    // Keep room for the chase camera when the player drops from the launch pad.
+    if (p.z < -6.7 && p.y < 0 && p.z > -13) {
+      p.z = Math.min(p.z, -6.71 + Math.max(-6.29, p.y * 2.35));
+      v.z = Math.min(v.z, 0);
+    }
+    if (p.z >= -6.7 && p.y < -0.01) p.z = -6.71;
+    if (p.y <= ground()) {
+      p.y = ground();
+      v.y = 0;
+    }
+    p.y = Math.min(24, p.y);
+    centre.copy(p);
+    centre.y += 1;
+    if (phase === 0 && relay && active !== passed % 2) {
+      if (simTime > toastUntil) notify('Touche Changer pour passer à ' + names[passed % 2] + '.', 60);
+      return;
+    }
+    if (phase === 0 && centre.distanceTo(dest) < 5.05) {
+      const pos = gates[passed++];
+      fx.burst(pos, 44, relay ? targetColor() : 0x4effd4, 9);
+      fx.pulse(pos, relay ? active : 0, 7.8);
+      audio.beep(410 + passed * 80, 960 + passed * 98, 0.37, 0.09);
+      if (passed === gates.length) phaseStart(1);
+      else {
+        nextRing();
+        hud();
+        if (!relay && passed === 1) notify('Essaie aussi ' + names[1 - active] + ' avec Changer !', 2.45);
+        if (!relay && passed === 4) notify('Cap sur les tours du parc !', 2);
+        if (!relay && passed === gates.length - 2) notify('Plus que deux anneaux !', 1.72);
+      }
+    }
+  }
+  function positionCamera(dt, snap = false) {
+    const ratio = camera.aspect;
+    const d = ratio < 0.58 ? 5.95 : ratio > 1.5 ? 5.32 : 5.7;
+    const yaw = spin - Math.min(0.12, Math.max(-0.12, v.x * 0.007));
+    const pitch = 0.113 + pan;
+    const dist = d + boost * 0.75;
+    viewPos.set(
+      clamp(p.x + Math.sin(yaw) * dist, -15.8, 15.8),
+      Math.max(ground() + 0.65, p.y + 1.98 + Math.sin(pitch) * dist),
+      p.z + Math.cos(yaw) * dist,
+    );
+    if (snap) camera.position.copy(viewPos);
+    else camera.position.lerp(viewPos, 1 - Math.exp(-dt * 14));
+    if (p.z <= -6.7 && p.y < 0) {
+      if (camera.position.z > -6.85 && p.y > -2.6) camera.position.y = Math.max(camera.position.y, 0.8);
+      else camera.position.z = Math.min(camera.position.z, -6.85);
+    }
+    const j = shake;
+    camera.position.x += j * Math.sin(time * 87);
+    camera.position.y += j * Math.sin(time * 53);
+    look.set(p.x - Math.sin(yaw) * 7, p.y + 2.21 - Math.sin(pitch) * 2, p.z - Math.cos(yaw) * 7);
+    camera.lookAt(look);
+    camera.rotateZ(-v.x * 0.0034);
+    camera.updateMatrixWorld();
+  }
+  function guide() {
+    if (ending) return;
+    const d = $('guide');
+    projected.copy(dest);
+    projected.y += phase === 0 ? 6.75 : phase === 1 ? 3.4 : 8.45;
+    projected.project(camera);
+    const behind = projected.z > 1;
+    const h = innerHeight,
+      w = innerWidth;
+    let x = (1 + projected.x) * w * 0.5,
+      y = (1 - projected.y) * h * 0.5;
+    if (behind) {
+      x = w / 2;
+      y = 0;
+    }
+    const minY = $('message').textContent ? (h < 500 ? 103 : 147) : 97;
+    const out = x < 30 || x > w - 30 || y < minY - 6 || y > h - 110;
+    const sx = clamp(x, 34, w - 34),
+      sy = clamp(y, minY, h - 121);
+    const metres = Math.round(centre.distanceTo(dest));
+    d.hidden = phase === 0 && metres < 10;
+    d.style.left = sx + 'px';
+    d.style.top = sy + 'px';
+    const arrow = $('arrow');
+    arrow.hidden = !out;
+    arrow.style.transform = 'rotate(' + Math.atan2(x - w / 2, h / 2 - y) + 'rad)';
+    $('distance').textContent = metres + ' m';
+  }
+  function flyFrame(dt) {
+    if (ending) {
+      ending -= dt;
+      const t = clamp(dt / Math.max(0.0001, ending + dt - 0.38), 0, 1);
+      p.lerp(centre.set(0, 9, -1000), t);
+      const h = heroes[active];
+      h.root.position.copy(p);
+      h.root.rotation.y = Math.PI;
+      h.pose(time, { air: 1, flight: 0.92 });
+      if (ending < 0.43 && fx.gate.visible) {
+        fx.gate.visible = false;
+        fx.burst(p, 65, 0xffbb33, 11);
+        notify('Arrivée · 1 000 m !', 3);
+      }
+      fx.update(dt, time, p, 24);
+      shake = Math.max(0, shake - dt * 0.42);
+      positionCamera(dt);
+      if (ending <= 0) panel('won');
+      return;
+    }
+    simTime += dt;
+    shootTime -= dt;
+    hurt = Math.max(0, hurt - dt);
+    shake = Math.max(0, shake - dt * 0.65);
+    armTime = Math.max(0, armTime - dt);
+    $('impact').style.opacity = clamp((hurt - 0.75) * 1.76, 0, 1);
+    if (simTime > toastUntil) $('message').textContent = '';
+    if (!drag) {
+      follow -= dt;
+      if (follow <= 0) {
+        spin = chase(spin, 0, dt, 4);
+        pan = chase(pan, 0, dt, 4);
+      }
+    }
+    const powered = tap.has('power') || keys.has(' '),
+      firing = tap.has('shot') || keys.has('f');
+    $('power').classList.toggle('pressed', powered);
+    $('shot').classList.toggle('pressed', firing);
+    const sx = analogX + key('d', 'arrowright') - key('a', 'q', 'arrowleft');
+    const sy = -analogY + key('w', 'z', 'arrowup') - key('s', 'arrowdown');
+    const mag = Math.max(1, Math.hypot(sx, sy));
+    enemiesUpdate(dt);
+    getDest();
+    const loops = Math.max(1, Math.ceil(dt * 100));
+    for (let i = 0; i < loops; i++) {
+      getDest();
+      physics(dt / loops, sy / mag, sx / mag, powered);
+    }
+    getDest();
+    if (firing && shootTime <= 0) fire();
+    enemyFire(dt);
+    for (const enemy of enemies)
+      if (enemy.hp > 0) enemy.core.scale.setScalar(chase(enemy.core.scale.x, 1, dt, 14));
+    fx.bullets(dt, centre, hurtPlayer, hitEnemy);
+    if (mode !== 'playing') return;
+    const h = heroes[active],
+      speed = Math.hypot(v.x, v.z);
+    const moving = Math.min(1, speed / 9),
+      inAir = p.y > ground() + 0.18;
+    boost = chase(boost, powered ? Math.min(1, speed / 16) : 0, dt, 6);
+    air = chase(air, inAir ? 1 : 0, dt, 8);
+    const angle = Math.atan2(
+      firing && closest ? closest.root.position.x - p.x : v.x,
+      firing && closest ? closest.root.position.z - p.z : Math.min(-3, v.z),
+    );
+    h.root.rotation.y +=
+      Math.atan2(Math.sin(angle - h.root.rotation.y), Math.cos(angle - h.root.rotation.y)) *
+      (1 - Math.exp(-dt * 12));
+    h.root.position.copy(p);
+    h.root.position.y += 0.038 + air * Math.sin(time * 4) * 0.055;
+    h.pose(time, {
+      air,
+      run: (1 - air) * moving,
+      swing: tether ? 1 : 0,
+      tilt: clamp((p.z - wireEnd.z) / 15, -1, 1),
+      flight: boost,
+      shot: clamp(armTime * 10, 0, 1),
+      bank: v.x / 15,
+    });
+    h.root.updateMatrixWorld();
+    shadows.forEach((m, i) => {
+      m.visible = active === i;
+      m.position.set(p.x, ground() + 0.033, p.z);
+      m.material.opacity = 0.47 / (1 + (p.y - ground()) * 0.11);
+      m.scale.set(1 + 0.03 * air, 0.75 + 0.16 * air, 1);
+    });
+    fx.rope(tether, h.grip.getWorldPosition(tip), wireEnd);
+    fx.update(dt, time, p, speed);
+    positionCamera(dt);
+    guide();
+  }
+
+  const clock = new T.Clock();
+  function frame() {
+    const dt = Math.min(0.06, clock.getDelta());
+    time += dt;
+    if (mode === 'intro' || (mode === 'menu' && nextMode === 'intro')) showcase();
+    if (mode === 'playing') flyFrame(dt);
+    city(time);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  frame();
+  $('loader').hidden = true;
+  $('intro').hidden = false;
+}

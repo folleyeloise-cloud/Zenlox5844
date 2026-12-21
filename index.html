@@ -146,10 +146,7 @@
         overflow: hidden;
         border-radius: 25px;
         min-height: 320px;
-        background:
-          linear-gradient(90deg, rgba(10, 25, 29, 0.97), rgba(10, 28, 30, 0.2)),
-          url('art/sky.jpg') center 53% / cover,
-          #254f49;
+        background: #101b35;
         padding: 32px;
       }
       .hero:after {
@@ -232,6 +229,8 @@
         gap: 17px;
       }
       .game {
+        display:flex;
+        flex-direction:column;
         min-width: 0;
         background: #1a242b;
         border: 1px solid #ffffff12;
@@ -278,10 +277,13 @@
         font-size: 62px;
       }
       .game-body {
+        flex:1;
+        display:flex;
+        flex-direction:column;
         padding: 13px;
       }
       .game h3 {
-        margin: 0 31px 4px 0;
+        margin: 0 0 4px;
         font-size: 16px;
       }
       .game p {
@@ -290,6 +292,7 @@
         font-size: 12px;
       }
       .game-bottom {
+        margin-top:auto;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -527,7 +530,6 @@
         .hero {
           min-height: 288px;
           padding: 22px;
-          background-image: linear-gradient(70deg, #081b21ed, #081b2120), url('art/sky.jpg');
         }
         .games {
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -603,11 +605,35 @@
       .hero h1 {
         font-size: clamp(38px, 6vw, 65px);
       }
-      .hero {
-        background-size: cover;
-        background-position:
-          center,
-          center 45%;
+      .hero::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: min(69%, 750px);
+        background:
+          linear-gradient(90deg, #101b35, #101b3500 31%),
+          url('art/voltige.jpg') center 42% / cover;
+      }
+      @media (min-width: 601px) and (max-width: 880px) {
+        .hero p {
+          max-width: 40vw;
+        }
+        .hero::before {
+          width: 61%;
+          background-position: center, 42% 42%;
+        }
+      }
+      @media (max-width: 600px) {
+        .hero::before {
+          width: 100%;
+          height: clamp(200px, 58vw, 292px);
+          background:
+            linear-gradient(0deg, #101b35 0%, #101b3530 38%, transparent 62%),
+            url('art/voltige.jpg') center 39% / cover;
+        }
+        .hero-content {
+          padding-top: clamp(128px, 39vw, 214px);
+        }
       }
       .hero .eyebrow {
         font-size: 11px;
@@ -811,7 +837,7 @@
         <a class="brand" href="index.html"
           ><span class="logo">Z</span><span>ZENLOX<small>3D WORLD</small></span></a
         ><span id="topWallet" class="top-wallet">100 ZenCoins</span
-        ><a class="adminLink" href="admin.html?v=25">Admin</a
+        ><a class="adminLink" href="admin.html?v=26">Admin</a
         ><input
           id="search"
           class="search"
@@ -831,11 +857,11 @@
       <section id="discover">
         <div class="hero">
           <div class="hero-content">
-            <span class="eyebrow">PARCOURS 3D</span>
-            <h1>Sky Circuit</h1>
-            <p>Franchis les 12 sauts en solo ou avec un ami. Tu peux aussi inventer ton propre parcours.</p>
-            <a class="primary" data-launch="sky" href="sky.html?v=25">Jouer</a
-            ><a href="studio.html?v=25" class="ghost">＋ Créer un parcours</a>
+            <span class="eyebrow">ACTION 3D · SOLO</span>
+            <h1>Voltige</h1>
+            <p>Passe du grappin de Sillage à l’armure volante d’Orbite pour sauver Solis.</p>
+            <a class="primary" data-launch="voltige" href="voltige.html?v=26">Jouer</a
+            ><a href="studio.html?v=26" class="ghost">＋ Créer un parcours</a>
           </div>
         </div>
         <div class="sectionhead">
@@ -844,6 +870,7 @@
         </div>
         <div class="filters" id="filters">
           <button class="pill active" data-filter="all">Tous</button
+          ><button class="pill" data-filter="Action">Action</button
           ><button class="pill" data-filter="Exploration">Exploration</button
           ><button class="pill" data-filter="Parcours">Parcours</button
           ><button class="pill" data-filter="Simulation">Simulation</button
@@ -854,17 +881,17 @@
           <div>
             <b>Jouer avec un ami</b>
             <p>
-              Touche Duo dans un monde 3D pour inviter un ami. Sur Sky Circuit, vous pouvez aussi jouer à
+              Dans les mondes compatibles, touche Duo pour inviter un ami. Sur Sky Circuit, vous pouvez aussi jouer à
               tour de rôle sur un seul appareil.
             </p>
           </div>
-          <a class="ghost" href="sky.html?v=25#duo=">Duo sur Sky</a>
+          <a class="ghost" href="sky.html?v=26#duo=">Duo sur Sky</a>
         </div>
       </section>
       <section id="library" hidden>
         <div class="sectionhead">
           <h2>Mes créations</h2>
-          <a class="createLink" href="studio.html?v=25">＋ Créer</a>
+          <a class="createLink" href="studio.html?v=26">＋ Créer</a>
         </div>
         <div id="myCourses"></div>
         <div class="sectionhead"><h2>Favoris</h2></div>
@@ -920,7 +947,7 @@
             <div class="stat"><span>Œufs 3D</span><b id="worldEggs">0</b></div>
             <div class="stat"><span>Meilleur temps Sky Circuit</span><b id="bestTime">—</b></div>
           </div>
-          <a class="ghost" href="admin.html?v=25">Panel admin</a>
+          <a class="ghost" href="admin.html?v=26">Panel admin</a>
           <p>Ton avatar, tes amis, tes créations et ta progression sont enregistrés dans ce navigateur.</p>
         </div>
       </section>
@@ -948,17 +975,134 @@
       <footer class="footer"><span>ZENLOX 3D WORLD</span><span>Solo et duo sur invitation</span></footer>
     </main>
     <script src="zen-profile.js?v=25"></script>
-    <script src="zen-kit.js?v=25"></script>
+    <script src="zen-kit.js?v=26"></script>
     <script src="course.js?v=25"></script>
     <script>
       const Z = window.ZenProfile,
         games = [
           {
+            id: 'eggs3d',
+            name: 'Steal an Egg 3D',
+            type: 'Simulation',
+            description: 'Vole les œufs et protège ta base',
+            tags: 'oeuf œufs gardiens vol bouclier',
+            url: 'worlds.html?map=eggs3d&v=26',
+            image: 'eggs3d.jpg',
+          },
+          {
+            id: 'solis',
+            name: 'Solis libre',
+            type: 'Exploration',
+            description: 'Grappin entre les tours',
+            tags: 'Sillage super héros skatepark',
+            url: 'worlds.html?map=solis&v=26',
+            image: 'solis.jpg',
+          },
+          {
+            id: 'skate',
+            name: 'Skatepark',
+            type: 'Parcours',
+            description: 'Saute sur les rampes de Solis',
+            tags: 'skate planche',
+            url: 'worlds.html?map=skate&v=26',
+            image: 'skate.jpg',
+          },
+          {
+            id: 'strength',
+            name: 'Strength Simulator',
+            type: 'Simulation',
+            description: 'Entraîne-toi et soulève des rochers',
+            tags: 'muscles force haltères',
+            url: 'worlds.html?map=strength&v=26',
+            image: 'strength.jpg',
+          },
+          {
+            id: 'survival',
+            name: 'Zombie Survival',
+            type: 'Action',
+            description: 'Survis à 4 vagues de zombies',
+            tags: 'survie tir',
+            url: 'worlds.html?map=survival&v=26',
+            image: 'survival.jpg',
+          },
+          {
+            id: 'battle',
+            name: 'Battle Royale',
+            type: 'Action',
+            description: '8 bots ou un duel entre amis',
+            tags: 'duo tir arène',
+            url: 'worlds.html?map=battle&v=26',
+            image: 'battle.jpg',
+          },
+          {
+            id: 'pet',
+            name: 'Pet Simulator',
+            type: 'Simulation',
+            description: 'Fais éclore 6 compagnons',
+            tags: 'animaux oeufs œufs',
+            url: 'worlds.html?map=pet&v=26',
+            image: 'pet.jpg',
+          },
+          {
+            id: 'tycoon',
+            name: 'Tycoon',
+            type: 'Simulation',
+            description: 'Construis ta tour étage par étage',
+            tags: 'construction empire',
+            url: 'worlds.html?map=tycoon&v=26',
+            image: 'tycoon.jpg',
+          },
+          {
+            id: 'speed',
+            name: 'Speed Simulator',
+            type: 'Simulation',
+            description: 'Bats ton record sur 1 km',
+            tags: 'course vitesse',
+            url: 'worlds.html?map=speed&v=26',
+            image: 'speed.jpg',
+          },
+          {
+            id: 'car',
+            name: 'Car Simulator',
+            type: 'Simulation',
+            description: 'Pilote et personnalise tes bolides',
+            tags: 'voiture garage',
+            url: 'worlds.html?map=car&v=26',
+            image: 'car.jpg',
+          },
+          {
+            id: 'obby',
+            name: 'Obby',
+            type: 'Parcours',
+            description: '1 km et trois difficultés',
+            tags: 'obstacles saut',
+            url: 'sky.html?obby=1&v=26',
+            image: 'obby.jpg',
+          },
+          {
+            id: 'mining',
+            name: 'Mining Simulator',
+            type: 'Simulation',
+            description: 'Déniche des cristaux et des trésors',
+            tags: 'mine pioche minerais',
+            url: 'worlds.html?map=mining&v=26',
+            image: 'mining.jpg',
+          },
+          {
+            id: 'voltige',
+            name: 'Voltige',
+            type: 'Action',
+            description: 'Grappin, vol et drones',
+            tags: 'héro héros Sillage Orbite Solis Cyclone',
+            url: 'voltige.html?v=26',
+            image: 'voltige.jpg',
+          },
+          {
             id: 'sky',
             name: 'Sky Circuit',
             type: 'Parcours',
-            description: 'Obstacles et checkpoints',
-            url: 'sky.html?v=25',
+            description: '184 sauts · 1 km',
+            url: 'sky.html?v=26',
             image: 'sky.jpg',
           },
           {
@@ -966,7 +1110,7 @@
             name: 'Tokyo City',
             type: 'Exploration',
             description: 'Skate et ville japonaise',
-            url: 'tokyo-fixed.html?v=25',
+            url: 'tokyo-fixed.html?v=26',
             image: 'tokyo.jpg',
           },
           {
@@ -974,7 +1118,7 @@
             name: 'Japan Village',
             type: 'Exploration',
             description: 'Village et cerisiers',
-            url: 'worlds.html?map=village&v=25',
+            url: 'worlds.html?map=village&v=26',
             image: 'village.jpg',
           },
           {
@@ -982,7 +1126,7 @@
             name: 'Paradise Island',
             type: 'Exploration',
             description: 'Aventure tropicale',
-            url: 'worlds.html?map=island&v=25',
+            url: 'worlds.html?map=island&v=26',
             image: 'island.jpg',
           },
           {
@@ -990,7 +1134,7 @@
             name: 'Cyber City',
             type: 'Exploration',
             description: 'Ville futuriste lumineuse',
-            url: 'worlds.html?map=cyber&v=25',
+            url: 'worlds.html?map=cyber&v=26',
             image: 'cyber.jpg',
           },
           {
@@ -998,12 +1142,12 @@
             name: 'Zombie City',
             type: 'Exploration',
             description: 'Explore la ville abandonnée',
-            url: 'worlds.html?map=zombie&v=25',
+            url: 'worlds.html?map=zombie&v=26',
             image: 'zombie.jpg',
           },
           {
             id: 'eggs',
-            name: 'Steal an Egg',
+            name: 'Œufs · Classique',
             type: 'Simulation',
             description: 'Collectionne et gagne des pièces',
             emoji: '🥚',
@@ -1024,7 +1168,7 @@
         current = 'discover';
       const $ = (id) => document.getElementById(id);
       function launch(id) {
-        recent = [id, ...recent.filter((x) => x !== id)].slice(0, 8);
+        recent = [id, ...recent.filter((x) => x !== id)].slice(0, games.length);
         Z.write('zenRecent', recent);
         let g = games.find((x) => x.id === id);
         if (!g) return;
@@ -1122,7 +1266,7 @@
         const list = games.filter(
           (g) =>
             (filter === 'all' || g.type === filter) &&
-            [g.name, g.type, g.description].join(' ').toLowerCase().includes(query),
+            [g.name, g.type, g.description, g.tags].join(' ').toLowerCase().includes(query),
         );
         fill('gameGrid', list, 'Aucun jeu trouvé.');
         $('gameCount').textContent = list.length + (list.length === 1 ? ' jeu' : ' jeux');
@@ -1154,7 +1298,7 @@
         if (tab === 'settings') {
           try {
             $('worldEggs').textContent = localStorage.getItem('zenWorldEggs') || '0';
-            const t = localStorage.getItem('zenSkyBest');
+            const t = localStorage.getItem('zenSkyKmBest');
             $('bestTime').textContent = t ? Number(t).toFixed(1) + ' s' : '—';
           } catch {}
         }
@@ -1180,7 +1324,7 @@
       };
       document.querySelector('[data-launch]').onclick = (e) => {
         e.preventDefault();
-        launch('sky');
+        launch(e.currentTarget.dataset.launch);
       };
       $('backDiscover').onclick = () => show('discover');
       let profile = Z.get();

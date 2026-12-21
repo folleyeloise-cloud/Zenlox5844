@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <meta name="theme-color" content="#10172e" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Voltige · ZENLOX 3D WORLD</title>
+    <link rel="stylesheet" href="voltige.css?v=26" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="skyline" aria-label="Voltige, aventure de super-héros dans la ville de Solis"></canvas>
+      <div id="vignette"></div>
+      <div id="loader">
+        <strong>VOLTIGE</strong>
+        <p id="loadText">Décollage en préparation…</p>
+        <button id="retry" hidden>Réessayer</button>
+        <a href="index.html?v=26">Retour à ZENLOX</a>
+      </div>
+      <div id="intro" hidden>
+        <header class="top">
+          <a class="glass home" href="index.html?v=26" aria-label="Retour à ZENLOX"
+            ><span class="arr">‹</span> ZENLOX</a
+          >
+          <button id="how" class="glass">Commandes</button>
+        </header>
+        <div id="introTitle">
+          <h1>VOLTIGE</h1>
+          <p>Protège Solis des drones de Cyclone.</p>
+        </div>
+        <div id="pick">
+          <p>Choisis ton héros</p>
+          <div class="choices">
+            <button data-start="0" id="sillage" class="mint">
+              <b>Sillage</b><span>Grappin magnétique</span>
+            </button>
+            <button data-start="1" id="orbite" class="gold">
+              <b>Orbite</b><span>Armure volante</span>
+            </button>
+          </div>
+          <span class="small">Tu peux changer de héros en plein vol.</span>
+        </div>
+      </div>
+      <div id="playing" hidden>
+        <header class="top">
+          <button class="glass square" id="pause" aria-label="Pause"><i class="pause-icon"></i></button>
+          <div class="glass" id="mission">
+            <div class="spread"><b id="task">Anneaux</b><strong id="counter"></strong></div>
+            <div class="track"><div id="amount"></div></div>
+          </div>
+          <div id="shield" class="glass">
+            <span>Bouclier</span>
+            <div id="hearts"></div>
+          </div>
+        </header>
+        <div id="guide" hidden>
+          <div id="arrow">↑</div>
+          <span id="distance"></span>
+        </div>
+        <div id="message" aria-live="polite"></div>
+        <div id="warning" hidden>Évite le tir !</div>
+        <div id="impact"></div>
+        <div id="dock">
+          <div id="pad" aria-label="Joystick">
+            <div class="padRing"></div>
+            <div id="stick"></div>
+          </div>
+          <div id="rig">
+            <button class="glass" id="switch" aria-label="Changer de héros">
+              <b id="nextHero"></b><span>⇄ Changer</span>
+            </button>
+            <button id="shot" class="glass">Tir</button>
+            <button id="power"><i></i><b id="moveText">Grappin</b></button>
+          </div>
+        </div>
+        <div id="pc">ZQSD / WASD · Espace pour le pouvoir · F pour tirer · E pour changer</div>
+      </div>
+      <dialog id="menu">
+        <div class="modal">
+          <div id="panelLabel">VOLTIGE</div>
+          <h2 id="panelTitle"></h2>
+          <p id="summary" hidden></p>
+          <div id="details">
+            <p id="relayHelp" hidden>
+              <b>Défi relais</b> • Traverse les anneaux turquoise avec Sillage et les orange avec Orbite. Le
+              nom du héros à utiliser apparaît en haut.
+            </p>
+            <p>
+              <b>Sillage</b> • Maintiens <strong>Grappin</strong> pour te balancer. Relâche pour te
+              propulser.
+            </p>
+            <p><b>Orbite</b> • Maintiens <strong>Vol</strong> pour accélérer. Relâche pour planer.</p>
+            <p>
+              Sans toucher au joystick, ton pouvoir te guide vers la cible. Déplace le joystick pour
+              esquiver. Glisse sur le ciel pour regarder autour de toi.
+            </p>
+            <p>
+              Maintiens <strong>Tir</strong> pour viser les drones automatiquement. Touche
+              <strong>Changer</strong> pour passer d’un héros à l’autre.
+            </p>
+            <p class="keyboard">
+              Clavier • ZQSD ou WASD, Espace pour le pouvoir, F pour tirer, E pour changer, Échap pour la
+              pause.
+            </p>
+          </div>
+          <div id="prefs">
+            <label
+              >Résolution<select id="quality">
+                <option value="low">Faible</option>
+                <option value="medium">Moyenne</option>
+                <option value="high">Haute</option>
+                <option value="ultra">Ultra</option>
+              </select></label
+            >
+            <button id="sound" aria-pressed="true">Son activé</button>
+          </div>
+          <button class="gold" id="relay" hidden>Défi relais · 120 ZenCoins</button>
+          <button class="mint" id="resume">Continuer</button>
+          <button class="glass" id="again">Choisir un héros</button>
+          <a href="index.html?v=26">Retour à ZENLOX</a>
+        </div>
+      </dialog>
+    </main>
+    <script src="zen-profile.js?v=26"></script>
+    <script src="zen-kit.js?v=26"></script>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      function fail() {
+        $('loader').hidden = false;
+        $('loadText').textContent =
+          'La 3D ne s’est pas chargée. Vérifie ta connexion et essaie avec Chrome.';
+        $('retry').hidden = false;
+      }
+      $('retry').onclick = () => location.reload();
+      const wait = setTimeout(fail, 18000);
+      try {
+        const [T, game] = await Promise.all([
+          import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(
+            () => import('https://unpkg.com/three@0.160.0/build/three.module.js'),
+          ),
+          import('./voltige.js?v=26'),
+        ]);
+        game.boot(T);
+        clearTimeout(wait);
+      } catch (err) {
+        console.error(err);
+        clearTimeout(wait);
+        fail();
+      }
+    </script>
+  </body>
+</html>
