@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
+    <title>Atelier de parcours · ZENLOX</title>
+    <link rel="stylesheet" href="base.css?v=25" />
+    <style>
+      .wrap {
+        max-width: 1070px;
+      }
+      .split {
+        grid-template-columns: 1.24fr 1fr;
+      }
+      .scene {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--panel);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: clamp(240px, 45vh, 430px);
+        touch-action: manipulation;
+        cursor: pointer;
+      }
+      .scene footer {
+        padding: 10px 12px;
+      }
+      .scene footer b {
+        font-size: 14px;
+      }
+      #presets {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      #presets button {
+        border-radius: 16px;
+        text-shadow: 0 1px 5px #0006;
+        color: white;
+        background: linear-gradient(115deg, #327d7a, #345991);
+      }
+      #presets button:nth-child(2) {
+        background: linear-gradient(115deg, #a64970, #a8603c);
+      }
+      #presets button:nth-child(3) {
+        background: linear-gradient(115deg, #55439a, #682865);
+      }
+      .card .row > *:first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      #mapList {
+        display: grid;
+        gap: 12px;
+      }
+      #actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 7px;
+      }
+      #actions > * {
+        font-size: 14px;
+        padding-inline: 5px;
+      }
+      #copyBox {
+        font-size: 13px;
+      }
+      #prev,
+      #next {
+        min-width: 46px;
+        font-size: 18px;
+      }
+      #work label {
+        display: grid;
+        gap: 6px;
+      }
+      #work select {
+        margin-top: 0;
+      }
+      #work h2 {
+        flex: 1;
+      }
+      .del {
+        color: #ffb6ba;
+      }
+      .mapRow {
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      #confirmRemove {
+        background: var(--panel);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        width: min(94vw, 400px);
+      }
+      #confirmRemove::backdrop {
+        background: #0009;
+      }
+      @media (max-width: 770px) {
+        .split {
+          grid-template-columns: 100%;
+        }
+        canvas {
+          height: clamp(185px, 28vh, 285px);
+        }
+        #work {
+          gap: 10px;
+        }
+        .seg > * {
+          font-size: 14px;
+        }
+        .scene footer {
+          padding: 6px 10px;
+        }
+        .scene footer button {
+          padding-block: 5px;
+          min-height: 36px;
+        }
+        #presets button {
+          font-size: 13px;
+          padding: 8px;
+        }
+        #actions {
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap stack">
+      <nav>
+        <a class="brand" href="index.html?v=25"><i>Z</i> ZENLOX</a
+        ><a href="index.html?v=25" class="btn">← Accueil</a>
+      </nav>
+      <h1>Atelier de parcours</h1>
+      <div id="presets"><button>Lagon</button><button>Soleil rose</button><button>Galaxie</button></div>
+      <div class="split">
+        <section class="stack">
+          <div class="scene">
+            <canvas id="view" aria-label="Plateformes du départ à l’arrivée"></canvas>
+            <footer class="row spread">
+              <button id="prev" aria-label="Plateforme précédente">←</button><b id="which"></b
+              ><button id="next" aria-label="Plateforme suivante">→</button>
+            </footer>
+          </div>
+          <div id="actions">
+            <a class="btn primary" id="test">▶ Jouer</a><button id="keep">Enregistrer</button
+            ><button id="share">Partager</button>
+          </div>
+          <div id="copyArea" hidden>
+            <label class="field">Lien du parcours, sans ton pseudo<input id="copyBox" readonly /></label>
+          </div>
+          <p class="notice" role="status" id="msg"></p>
+        </section>
+        <section class="card stack" id="work">
+          <div class="row spread">
+            <h2>Plateforme</h2>
+            <button id="minus" aria-label="Supprimer la plateforme">−</button
+            ><button id="plus" aria-label="Insérer une plateforme">＋</button>
+          </div>
+          <label class="field"
+            >Direction
+            <div class="seg" id="turn"></div
+          ></label>
+          <label class="field"
+            >Hauteur
+            <div class="seg" id="height"></div
+          ></label>
+          <label class="field"
+            >Largeur
+            <div class="seg" id="width"></div
+          ></label>
+          <button id="point">Point de reprise</button>
+          <label class="field"
+            >Ambiance<select id="theme">
+              <option value="0">Lagon</option>
+              <option value="1">Soleil rose</option>
+              <option value="2">Galaxie</option>
+            </select></label
+          >
+          <label class="field"
+            >Nom sur ton appareil<input id="title" maxlength="28" autocomplete="off"
+          /></label>
+          <div class="seg">
+            <button id="undo">Annuler</button><button id="saveAs">Copier dans Mes jeux</button>
+          </div>
+        </section>
+      </div>
+      <section class="card stack">
+        <h2>Mes créations</h2>
+        <div id="mapList"></div>
+      </section>
+      <dialog id="confirmRemove">
+        <form method="dialog" class="stack">
+          <h2>Supprimer cette création ?</h2>
+          <div class="seg">
+            <button value="cancel">Annuler</button><button value="ok" class="del">Supprimer</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script src="zen-profile.js?v=25"></script>
+    <script src="zen-kit.js?v=25"></script>
+    <script src="course.js?v=25"></script>
+    <script src="studio.js?v=25"></script>
+  </body>
+</html>

@@ -1,110 +1,308 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZENLOX ADMIN</title>
-<style>
-body {
-  background: black;
-  color: #00ff41;
-  font-family: monospace;
-  text-align: center;
-  padding: 25px;
-}
-input, button {
-  background: #111;
-  color: #00ff41;
-  border: 1px solid #00ff41;
-  padding: 15px;
-  margin: 8px;
-  border-radius: 6px;
-}
-</style>
-</head>
-<body>
-<h1>ZENLOX</h1>
-<h2>ADMIN PANEL</h2>
-
-<div id="login">
-<h3>ACCESS LOCKED</h3>
-<input id="email" type="email" placeholder="Email">
-<br>
-<input id="password" type="password" placeholder="Mot de passe">
-<br>
-<button id="connect">CONNEXION</button>
-</div>
-
-<p id="status"></p>
-
-<div id="panel" hidden>
-<h2>ACCESS GRANTED</h2>
-<h3>ADMINISTRATEUR</h3>
-<input id="secret" type="number" placeholder="Code secret">
-<br>
-<button id="save">MODIFIER LE CODE</button>
-<br>
-<button id="logout">DECONNEXION</button>
-</div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-
-const app = initializeApp({
-  apiKey: "AIzaSyDYKqjbSptrdZCjqlSIeq7qX_b7feb0Osk",
-  authDomain: "zenlox.firebaseapp.com",
-  projectId: "zenlox",
-  databaseURL: "https://zenlox-default-rtdb.europe-west1.firebasedatabase.app",
-  appId: "1:146360129626:web:61afce60cc57d997316063"
-});
-
-const auth = getAuth(app);
-const db = getDatabase(app);
-const adminUID = "ZNrhsLcpmnS1xrsHVgxKPDnH2M43";
-const el = id => document.getElementById(id);
-
-el("connect").onclick = async () => {
-  try {
-    await signInWithEmailAndPassword(
-      auth, el("email").value,
-      el("password").value
-    );
-  } catch {
-    el("status").textContent = "ACCESS DENIED";
-  }
-};
-
-onAuthStateChanged(auth, async user => {
-  const admin = user?.uid === adminUID;
-  el("panel").hidden = !admin;
-  el("login").hidden = admin;
-  if (user && !admin) {
-    await signOut(auth);
-    el("status").textContent = "ACCESS DENIED";
-  } else {
-    el("status").textContent = "";
-  }
-});
-
-el("save").onclick = async () => {
-  const value = Number(el("secret").value);
-  if (!el("secret").value ||
-      !Number.isInteger(value) ||
-      value < 0 || value > 9999) {
-    el("status").textContent = "Code invalide";
-    return;
-  }
-  try {
-    await set(ref(db, "game/secret"), value);
-    el("status").textContent = "CODE MODIFIE";
-  } catch {
-    el("status").textContent = "Erreur Firebase";
-  }
-};
-
-el("logout").onclick = () => signOut(auth);
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0d141b" />
+    <title>Panel admin · ZENLOX</title>
+    <link rel="stylesheet" href="base.css?v=25" />
+    <style>
+      .hero {
+        padding: 15px 0 7px;
+      }
+      .hero p {
+        margin-top: 6px;
+      }
+      .wrap {
+        max-width: 910px;
+      }
+      nav {
+        border-bottom: 1px solid var(--line);
+      }
+      .stats {
+        background:
+          radial-gradient(ellipse at 70% -40%, #42635b, transparent 65%),
+          linear-gradient(115deg, #203f3b, #19303b);
+        border-color: #37524f;
+        display: grid;
+        grid-template-columns: 1.35fr 1fr 1fr;
+        gap: 10px;
+      }
+      .stats div {
+        min-width: 0;
+        display: grid;
+        gap: 5px;
+      }
+      .stats b {
+        font-size: clamp(19px, 4.7vw, 32px);
+        line-height: 1.18;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .stats small {
+        color: #d5e8e8;
+      }
+      .stats div:first-child b {
+        color: var(--gold);
+      }
+      .stats div + div {
+        padding-left: 12px;
+        border-left: 1px solid #ffffff24;
+      }
+      #quantity {
+        font-weight: 750;
+      }
+      #quick button,
+      #hat button {
+        padding-inline: 3px;
+        font-size: clamp(11px, 3.3vw, 14px);
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        min-height: 43px;
+        gap: 10px;
+      }
+      .toggle small {
+        display: block;
+        margin-top: 3px;
+      }
+      .toggle input {
+        appearance: none;
+        flex: none;
+        width: 47px;
+        height: 27px;
+        border-radius: 20px;
+        background: #394a57;
+        margin: 0;
+        padding: 3px;
+        border: 0;
+        cursor: pointer;
+      }
+      .toggle input:before {
+        content: '';
+        display: block;
+        width: 21px;
+        height: 21px;
+        border-radius: 50%;
+        background: white;
+        transition: transform 0.15s;
+      }
+      .toggle input:checked {
+        background: var(--mint);
+      }
+      .toggle input:checked:before {
+        transform: translateX(20px);
+        background: #193329;
+      }
+      .link {
+        border: 0;
+        background: transparent;
+        color: var(--blue);
+        font-size: 13px;
+        min-height: 36px;
+        padding: 4px;
+      }
+      .powers label.field {
+        display: grid;
+        gap: 8px;
+      }
+      .seg button {
+        border-radius: 11px;
+      }
+      #owner {
+        max-width: 500px;
+      }
+      #go {
+        flex: auto;
+      }
+      #feedback:not(:empty) {
+        border-radius: 13px;
+        background: #243d3c;
+        box-shadow: 0 6px 26px #0005;
+        padding: 11px 18px;
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: 92vw;
+        color: #d5ffdf;
+        z-index: 5;
+        pointer-events: none;
+      }
+      #ownerStatus {
+        overflow-wrap: anywhere;
+      }
+      #travel nav {
+        border: 0;
+        padding: 0;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .compact .hero {
+        padding-top: 2px;
+      }
+      .compact nav {
+        position: sticky;
+        top: 0;
+        background: var(--base);
+        z-index: 2;
+      }
+      @media (max-width: 450px) {
+        .stats small {
+          font-size: 12px;
+        }
+        .stats {
+          gap: 7px;
+          padding: 16px 13px;
+        }
+        .stats div + div {
+          padding-left: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap stack">
+      <nav>
+        <a class="brand" href="index.html?v=25" target="_top"><i>Z</i> ZENLOX</a
+        ><a class="btn" id="back" target="_top" href="index.html?v=25">← Accueil</a>
+      </nav>
+      <header class="hero">
+        <h1>Panel admin</h1>
+        <p class="note" id="scope">
+          Les commandes solo modifient seulement ta sauvegarde sur cet appareil.
+        </p>
+      </header>
+      <div class="seg" id="tabs">
+        <button id="soloTab" aria-pressed="true">Ma partie solo</button
+        ><button id="ownerTab" aria-pressed="false">Propriétaire</button>
+      </div>
+      <section id="solo" class="stack">
+        <div class="card stats">
+          <div><small>ZenCoins</small><b id="balance">—</b></div>
+          <div><small>Œufs en base</small><b id="base">—</b></div>
+          <div><small>Œufs 3D</small><b id="world">—</b></div>
+        </div>
+        <div class="split">
+          <div class="stack">
+            <form class="stack card" id="give">
+              <div class="row spread">
+                <h2>Me donner</h2>
+                <button class="link" id="undo" type="button" disabled>Annuler le don</button>
+              </div>
+              <label class="field"
+                >Objet<select id="item">
+                  <option value="coins">ZenCoins</option>
+                  <option value="world">Œufs 3D</option>
+                  <option value="common">Œufs communs</option>
+                  <option value="rare">Œufs rares</option>
+                  <option value="legend">Œufs légendaires</option>
+                </select></label
+              >
+              <label class="field"
+                >Quantité<input
+                  id="quantity"
+                  required
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="999999999"
+                  value="1000"
+                  inputmode="numeric"
+              /></label>
+              <div class="seg" id="quick"></div>
+              <button class="primary" type="submit" id="add">Ajouter à ma partie</button>
+              <p class="note" id="giveNote"></p>
+            </form>
+            <section class="card stack">
+              <h2>Accessoire</h2>
+              <div class="seg" id="hat"></div>
+              <p class="note">Ton choix s’affiche sur ton avatar dans les six mondes 3D.</p>
+            </section>
+            <section class="card stack" id="travel">
+              <h2>Téléportation</h2>
+              <label class="field">Destination<select id="destination"></select></label
+              ><a id="go" class="btn primary" target="_top">Jouer ici</a>
+            </section>
+          </div>
+          <section class="card stack powers">
+            <div class="row spread">
+              <h2>Pouvoirs</h2>
+              <button class="link" id="reset">Réinitialiser</button>
+            </div>
+            <div class="stack">
+              <b>Vitesse</b>
+              <div class="seg" id="speed"></div>
+            </div>
+            <div class="stack">
+              <b>Hauteur de saut</b>
+              <div class="seg" id="jump"></div>
+            </div>
+            <p class="note">Les parcours avec pouvoirs ne donnent ni record ni récompense.</p>
+            <h2>Exploration</h2>
+            <label class="toggle"
+              ><span
+                >Ballons volants<small
+                  >Touche Envol pour monter, puis Atterrir pour redescendre.</small
+                ></span
+              ><input id="fly" type="checkbox" role="switch"
+            /></label>
+            <label class="toggle"
+              ><span>Aimant à œufs<small>Ramasse les œufs à 5 mètres.</small></span
+              ><input id="magnet" type="checkbox" role="switch"
+            /></label>
+            <label class="toggle"
+              ><span>Skate automatique<small>Commence chaque exploration en skate.</small></span
+              ><input id="board" type="checkbox" role="switch"
+            /></label>
+            <p class="note" id="saveInfo">
+              Modifications enregistrées automatiquement. Les pouvoirs sont désactivés en duo.
+            </p>
+          </section>
+        </div>
+      </section>
+      <section class="card stack" id="owner" hidden>
+        <h2>Compte propriétaire</h2>
+        <p class="note">
+          Accès réservé au compte Firebase du créateur de ZENLOX. Le code du serveur est indépendant du
+          mini-jeu local.
+        </p>
+        <form id="login" class="stack">
+          <label class="field"
+            >Adresse e-mail<input id="email" type="email" autocomplete="username" required
+          /></label>
+          <label class="field"
+            >Mot de passe<input id="password" type="password" autocomplete="current-password" required
+          /></label>
+          <button id="connect" class="primary" disabled>Se connecter</button>
+        </form>
+        <form id="panel" class="stack" hidden>
+          <label class="field"
+            >Code du serveur<input
+              id="secret"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+              placeholder="0000"
+              required
+          /></label>
+          <button id="save" class="primary">Modifier le code du serveur</button
+          ><button type="button" id="logout">Se déconnecter</button>
+        </form>
+        <p class="notice" id="ownerStatus" role="status"></p>
+        <button id="retry" hidden>Réessayer</button>
+      </section>
+      <div role="status" id="feedback"></div>
+    </main>
+    <script src="zen-profile.js?v=25"></script>
+    <script src="zen-kit.js?v=25"></script>
+    <script src="admin.js?v=25"></script>
+  </body>
 </html>

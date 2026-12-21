@@ -1,45 +1,1314 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131b22"><title>ZENLOX 3D WORLD</title>
-<style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#10171d;color:#eef6f4;font:15px system-ui,-apple-system,sans-serif;line-height:1.5}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9af4c8;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.shell{max-width:1320px;margin:auto;padding:0 28px 40px}.topbar{position:sticky;top:0;background:#10171df5;backdrop-filter:blur(16px);z-index:20;border-bottom:1px solid #ffffff13}.top-inner{max-width:1320px;margin:auto;display:flex;align-items:center;gap:22px;padding:13px 28px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:900;letter-spacing:1px;line-height:1.1}.logo{width:37px;height:37px;border-radius:12px;background:#a4f5c5;display:grid;place-items:center;color:#14251e;font-size:24px;font-weight:1000;transform:rotate(-6deg)}.brand small{display:block;color:#aab8bc;letter-spacing:3px;font-size:9px;font-weight:600;margin-top:3px}.search{margin-left:auto;background:#202b33;border:1px solid #ffffff15;border-radius:12px;padding:11px 14px;color:#eff8f5;min-width:0;width:clamp(120px,24vw,300px)}.top-wallet{color:#f7d484;font-weight:700;white-space:nowrap}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:23px 0}.tab,.pill,.ghost{border:1px solid #34424a;background:transparent;border-radius:12px;padding:10px 15px;color:#c5d0d4;font-weight:650}.tab.active,.pill.active{background:#a4f5c5;color:#14251e;border-color:#a4f5c5}.hero{position:relative;display:flex;align-items:end;overflow:hidden;border-radius:25px;min-height:320px;background:linear-gradient(90deg,rgba(10,25,29,.97),rgba(10,28,30,.2)),url('art/sky.jpg') center 53%/cover,#254f49;padding:32px}.hero:after{content:'';position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,#10171d80);pointer-events:none}.hero-content{position:relative;z-index:1;max-width:500px}.eyebrow{font-size:12px;color:#b5f7ce;font-weight:750;letter-spacing:2px}.hero h1{font-size:clamp(36px,6.6vw,64px);line-height:1.02;letter-spacing:-.05em;margin:10px 0 13px}.hero p{color:#e2edef;max-width:340px;margin:0 0 22px}.primary{border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#a4f5c5;color:#13271e;padding:13px 21px;font-weight:850;font-size:15px}.primary:hover{background:#c1ffdb}.sectionhead{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin-top:30px}.sectionhead h2{font-size:25px;letter-spacing:-.025em;margin:0}.sectionhead span{color:#9eafb8;font-size:13px}.filters{display:flex;gap:8px;overflow:auto;padding:13px 0}.pill{white-space:nowrap;border-radius:30px;padding:7px 15px;font-size:13px}.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:17px}.game{min-width:0;background:#1a242b;border:1px solid #ffffff12;border-radius:16px;overflow:hidden;position:relative;transition:transform .18s}.game:hover{transform:translateY(-3px)}.cover{display:block;position:relative;aspect-ratio:16/10;background:linear-gradient(145deg,#2c6265,#192f3e);overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover .mark{position:absolute;top:10px;left:10px;background:#0a171cc9;color:white;font-size:10px;font-weight:bold;letter-spacing:1px;padding:5px 8px;border-radius:7px}.cover.fallback{display:grid;place-items:center;background:radial-gradient(ellipse at 70% 20%,#f0aa5a,#473153 70%)}.cover.fallback span:not(.mark){text-shadow:0 10px 12px #0005;font-size:62px}.game-body{padding:13px}.game h3{margin:0 31px 4px 0;font-size:16px}.game p{margin:0 0 12px;color:#aebdc3;font-size:12px}.game-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.game-bottom .play{font-size:12px;font-weight:750;color:#a4f5c5;padding:6px 0}.fav{position:absolute;right:9px;top:9px;width:36px;height:36px;border-radius:11px;background:#142128d9;border:1px solid #ffffff40;display:grid;place-items:center;font-size:21px;color:#fff;z-index:2}.fav.on{color:#fadd7e}.panel{background:#1a242b;border:1px solid #ffffff17;border-radius:19px;padding:20px;margin-top:18px}.panel h2,.panel h3{margin:0 0 12px}.panel p{color:#b6c4c9}.profile-layout{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.3fr);gap:22px}.preview{min-height:320px;background:radial-gradient(ellipse at 50% 30%,#47746c,#172c34 75%);display:flex;align-items:center;justify-content:center;border-radius:20px;position:relative;overflow:hidden}.avatar-stand{width:160px;height:240px;position:relative;filter:drop-shadow(12px 20px 10px #0005)}.avatar-stand div{position:absolute;border-radius:12px;box-shadow:inset -12px -8px 0 #0002,inset 6px 4px 0 #ffffff28}.avatar-stand .head{width:62px;height:62px;left:49px;top:5px;background:var(--skin);border-radius:24px}.avatar-stand .face{box-shadow:none;width:36px;height:13px;top:22px;left:13px;background:radial-gradient(circle at 8px 5px,#263339 4px,transparent 4px),radial-gradient(circle at 28px 5px,#263339 4px,transparent 4px)}.avatar-stand .torso{width:76px;height:88px;left:42px;top:70px;background:var(--shirt)}.avatar-stand .arm{width:30px;height:88px;top:72px;background:var(--shirt)}.avatar-stand .arm.l{left:8px;transform:rotate(7deg)}.avatar-stand .arm.r{right:8px;transform:rotate(-7deg)}.avatar-stand .leg{width:34px;height:70px;top:160px;background:var(--pants)}.avatar-stand .leg.l{left:44px}.avatar-stand .leg.r{right:44px}.field{display:block;margin:10px 0;color:#dfe9e8;font-size:14px;font-weight:650}.field input,.field select,.code-input{display:block;margin-top:6px;padding:11px 13px;border-radius:10px;background:#10191f;border:1px solid #475960;color:#f5faf8;width:100%}.swatches{display:flex;gap:9px;flex-wrap:wrap;margin:9px 0 17px}.swatch{width:36px;height:36px;border:2px solid #ffffff25;border-radius:50%;background:var(--color)}.swatch.chosen{outline:2px solid white;outline-offset:3px}.notice{font-size:13px;color:#a4f5c5;min-height:20px}.old-box{max-width:650px}.old-box .ghost{margin:4px}.footer{margin-top:42px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:#92a3ab;font-size:12px}.empty{padding:20px;color:#a9bcc1;grid-column:1/-1}.statrow{display:flex;gap:14px;margin:12px 0}.stat{flex:1;background:#111b20;border-radius:12px;padding:15px}.stat b{display:block;font-size:24px;color:#a4f5c5}.hidden,[hidden]{display:none!important}@media(max-width:700px){.shell{padding:0 15px 25px}.top-inner{padding:12px 15px;gap:10px;flex-wrap:wrap}.search{order:3;width:100%;margin:0}.top-wallet{margin-left:auto;font-size:13px}.tabs{margin:15px 0;gap:5px;flex-wrap:nowrap;overflow:auto}.tab{padding:8px 8px;white-space:nowrap;font-size:12px;flex:1;text-align:center}.hero{min-height:288px;padding:22px;background-image:linear-gradient(70deg,#081b21ed,#081b2120),url('art/sky.jpg')}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game-body{padding:11px}.game h3{font-size:14px;margin-right:0}.game p{font-size:11px}.fav{width:32px;height:32px}.sectionhead h2{font-size:22px}.sectionhead span{font-size:11px}.profile-layout{grid-template-columns:1fr}.preview{min-height:260px}.panel{padding:16px}}
-</style></head>
-<body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="index.html"><span class="logo">Z</span><span>ZENLOX<small>3D WORLD</small></span></a><span id="topWallet" class="top-wallet">100 ZenCoins</span><input id="search" class="search" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu"></div></header>
-<main class="shell">
-<nav class="tabs" aria-label="Navigation"><button class="tab active" data-tab="discover">Découvrir</button><button class="tab" data-tab="library">Mes jeux</button><button class="tab" data-tab="avatar">Mon avatar</button><button class="tab" data-tab="settings">Paramètres</button></nav>
-<section id="discover">
-<div class="hero"><div class="hero-content"><span class="eyebrow">NOUVEAU MONDE</span><h1>Sky Circuit</h1><p>Saute d'île en île dans un parcours suspendu. Atteins les checkpoints et bats ton record.</p><a class="primary" data-launch="sky" href="sky.html">▶ Jouer maintenant</a></div></div>
-<div class="sectionhead"><h2>Explore les expériences</h2><span id="gameCount"></span></div>
-<div class="filters" id="filters"><button class="pill active" data-filter="all">Tous</button><button class="pill" data-filter="Exploration">Exploration</button><button class="pill" data-filter="Parcours">Parcours</button><button class="pill" data-filter="Simulation">Simulation</button><button class="pill" data-filter="Défi">Défi</button></div><div class="games" id="gameGrid"></div>
-</section>
-<section id="library" hidden><div class="sectionhead"><h2>Favoris</h2></div><div class="games" id="favoriteGrid"></div><div class="sectionhead"><h2>Joués récemment</h2></div><div class="games" id="recentGrid"></div></section>
-<section id="avatar" hidden><div class="sectionhead"><h2>Ton personnage</h2></div><div class="panel profile-layout"><div class="preview"><div class="avatar-stand" id="avatarPreview"><div class="head"><div class="face"></div></div><div class="torso"></div><div class="arm l"></div><div class="arm r"></div><div class="leg l"></div><div class="leg r"></div></div></div><div><h3>Personnalisation</h3><label class="field">Pseudo<input id="nickname" maxlength="20" autocomplete="off"></label><label class="field">Haut</label><div class="swatches" id="shirt"></div><label class="field">Pantalon</label><div class="swatches" id="pants"></div><label class="field">Peau</label><div class="swatches" id="skin"></div><label class="field">Skate</label><div class="swatches" id="board"></div><button id="saveAvatar" class="primary">Enregistrer</button><p class="notice" id="avatarMsg" role="status"></p></div></div></section>
-<section id="settings" hidden><div class="panel"><h2>Graphismes</h2><label class="field">Résolution<select id="homeQuality"><option value="low">Faible</option><option value="medium">Moyenne</option><option value="high">Haute</option><option value="ultra">Ultra</option></select></label><p>La résolution s'applique dans les mondes 3D.</p></div><div class="panel"><h2>Progression locale</h2><div class="statrow"><div class="stat"><span>Œufs 3D</span><b id="worldEggs">0</b></div><div class="stat"><span>Meilleur temps Sky Circuit</span><b id="bestTime">—</b></div></div><a class="ghost" href="admin.html">Outils admin existants</a><p>Les données sont enregistrées sur cet appareil. Le multijoueur en ligne n'est pas encore connecté.</p></div></section>
-<section id="classic" hidden><button class="ghost" id="backDiscover">← Découvrir</button><div class="panel old-box" id="eggGame" hidden><h2>Steal an Egg</h2><p id="wallet"></p><p id="eggs"></p><button class="ghost" onclick="eggBuy()">Acheter un œuf (20)</button><button class="ghost" onclick="eggSteal()">Voler un œuf au bot</button><button class="primary" onclick="eggCollect()">Collecter</button><p id="eggMsg" role="status"></p></div><div class="panel old-box" id="codeGame" hidden><h2>Code secret</h2><p>Trouve le code secret à 4 chiffres.</p><input class="code-input" id="code" inputmode="numeric" maxlength="4" placeholder="0000"><p id="resultat" role="status">Code verrouillé</p><p id="score">Tentatives : 0</p><button class="primary" onclick="tester()">Tester</button><button class="ghost" onclick="resetCode()">Rejouer</button></div></section>
-<footer class="footer"><span>ZENLOX 3D WORLD</span><span>Version de développement · Solo local</span></footer>
-</main>
-<script src="zen-profile.js"></script>
-<script>
-const Z=window.ZenProfile, games=[
-{id:'sky',name:'Sky Circuit',type:'Parcours',description:'Obstacles et checkpoints',url:'sky.html',image:'sky.jpg'},
-{id:'tokyo',name:'Tokyo City',type:'Exploration',description:'Skate et ville japonaise',url:'tokyo-fixed.html',image:'tokyo.jpg'},
-{id:'village',name:'Japan Village',type:'Exploration',description:'Village et cerisiers',url:'worlds.html?map=village',image:'village.jpg'},
-{id:'island',name:'Paradise Island',type:'Exploration',description:'Aventure tropicale',url:'worlds.html?map=island',image:'island.jpg'},
-{id:'cyber',name:'Cyber City',type:'Exploration',description:'Ville futuriste lumineuse',url:'worlds.html?map=cyber',image:'cyber.jpg'},
-{id:'zombie',name:'Zombie City',type:'Exploration',description:'Explore la ville abandonnée',url:'worlds.html?map=zombie',image:'zombie.jpg'},
-{id:'eggs',name:'Steal an Egg',type:'Simulation',description:'Collectionne et gagne des pièces',emoji:'🥚'},
-{id:'code',name:'Code secret',type:'Défi',description:'Trouve la combinaison',emoji:'🔐'}];
-let favorites=Z.read('zenFavorites',[]),recent=Z.read('zenRecent',[]);if(!Array.isArray(favorites))favorites=[];if(!Array.isArray(recent))recent=[];
-let filter='all',current='discover';const $=id=>document.getElementById(id);
-function launch(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,8);Z.write('zenRecent',recent);let g=games.find(x=>x.id===id);if(!g)return;if(g.url)location.href=g.url;else {show('classic');$('eggGame').hidden=id!=='eggs';$('codeGame').hidden=id!=='code';history.replaceState(null,'','#'+id)}}
-function card(g){let node=document.createElement('article');node.className='game';node.innerHTML='<a class="cover '+(g.image?'':'fallback')+'" href="'+(g.url||'#'+g.id)+'">'+(g.image?'<img loading="lazy" src="art/'+g.image+'" alt="">':'<span>'+g.emoji+'</span>')+'<span class="mark">'+(g.url?'3D':g.type.toUpperCase())+'</span></a><button class="fav" aria-label="Favori" type="button"></button><div class="game-body"><h3>'+g.name+'</h3><p>'+g.description+'</p><div class="game-bottom"><a class="play" href="'+(g.url||'#'+g.id)+'">▶ Jouer</a><span style="font-size:11px;color:#8da0a8">'+g.type+'</span></div></div>';
-let fav=node.querySelector('.fav');fav.textContent=favorites.includes(g.id)?'★':'☆';fav.classList.toggle('on',favorites.includes(g.id));fav.setAttribute('aria-pressed',favorites.includes(g.id));fav.setAttribute('aria-label',(favorites.includes(g.id)?'Retirer des favoris : ':'Ajouter aux favoris : ')+g.name);fav.onclick=()=>{favorites=favorites.includes(g.id)?favorites.filter(x=>x!==g.id):[...favorites,g.id];Z.write('zenFavorites',favorites);refresh()};node.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();launch(g.id)});return node}
-function fill(id,list,empty){let el=$(id);el.replaceChildren();if(!list.length){const p=document.createElement('p');p.className='empty';p.textContent=empty;el.append(p)}else list.forEach(g=>el.append(card(g)))}
-function refresh(){const query=$('search').value.toLowerCase().trim();const list=games.filter(g=>(filter==='all'||g.type===filter)&&[g.name,g.type,g.description].join(' ').toLowerCase().includes(query));fill('gameGrid',list,'Aucun jeu trouvé.');$('gameCount').textContent=list.length+' jeux';fill('favoriteGrid',games.filter(g=>favorites.includes(g.id)),'Ajoute tes jeux avec l’étoile.');fill('recentGrid',recent.map(id=>games.find(g=>g.id===id)).filter(Boolean),'Tes dernières parties apparaîtront ici.')}
-function show(tab){current=tab;['discover','library','avatar','settings','classic'].forEach(id=>$(id).hidden=id!==tab);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab!=='classic')history.replaceState(null,'',location.pathname+location.search+(tab==='discover'?'':'#'+tab));if(tab==='settings'){try{$('worldEggs').textContent=localStorage.getItem('zenWorldEggs')||'0';const t=localStorage.getItem('zenSkyBest');$('bestTime').textContent=t?Number(t).toFixed(1)+' s':'—'}catch{}}if(tab==='library')refresh();window.scrollTo(0,0)}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.tab));document.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('active',p===b));refresh()});$('search').oninput=()=>{if(current!=='discover')show('discover');filter='all';document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('active',p.dataset.filter==='all'));refresh()};document.querySelector('[data-launch]').onclick=e=>{e.preventDefault();launch('sky')};$('backDiscover').onclick=()=>show('discover');
-let profile=Z.get();$('nickname').value=profile.name;function updatePreview(){let p=$('avatarPreview');['skin','shirt','pants'].forEach(k=>p.style.setProperty('--'+k,profile[k]));['shirt','pants','skin','board'].forEach(k=>{const el=$(k);el.replaceChildren();let sw=k==='skin'?Z.skins:k==='board'?[Z.defaults.board,...Z.colors]:Z.colors;sw.forEach(c=>{let b=document.createElement('button');b.type='button';b.className='swatch'+(profile[k]===c?' chosen':'');b.style.setProperty('--color',c);b.setAttribute('aria-label',k+' '+c);b.setAttribute('aria-pressed',profile[k]===c);b.onclick=()=>{profile[k]=c;updatePreview();$('avatarMsg').textContent=''};el.append(b)})})}updatePreview();$('saveAvatar').onclick=()=>{profile.name=$('nickname').value;profile=Z.save(profile);$('nickname').value=profile.name;$('avatarMsg').textContent='Avatar enregistré dans tous les mondes !'};
-try{$('homeQuality').value=localStorage.getItem('zenResolution')||'high';$('homeQuality').onchange=()=>localStorage.setItem('zenResolution',$('homeQuality').value)}catch{}
-let eggState=Z.read('zenEgg',{coins:100,eggs:[]});if(!eggState||!Array.isArray(eggState.eggs)||!Number.isFinite(eggState.coins))eggState={coins:100,eggs:[]};function eggRender(){$('wallet').textContent=eggState.coins+' ZenCoins';$('topWallet').textContent=eggState.coins+' ZenCoins';$('eggs').textContent='Base : '+(eggState.eggs.join(', ')||'vide');Z.write('zenEgg',eggState)}function eggRandom(){let n=Math.random();return n<.05?'💎 Légendaire':n<.25?'✨ Rare':'🥚 Commun'}function eggBuy(){if(eggState.coins<20){$('eggMsg').textContent='Pas assez de ZenCoins.';return}eggState.coins-=20;eggState.eggs.push(eggRandom());$('eggMsg').textContent='Œuf acheté !';eggRender()}let lastSteal=0,lastCollect=0;function eggSteal(){if(Date.now()-lastSteal<5000){$('eggMsg').textContent='Attends quelques secondes.';return}lastSteal=Date.now();let ok=Math.random()<.5;if(ok)eggState.eggs.push(eggRandom());$('eggMsg').textContent=ok?'Vol réussi !':'Le bot a protégé sa base !';eggRender()}function eggCollect(){if(Date.now()-lastCollect<5000){$('eggMsg').textContent='Attends quelques secondes.';return}lastCollect=Date.now();const earned=eggState.eggs.reduce((s,e)=>s+(e.includes('Légendaire')?15:e.includes('Rare')?5:1),0);eggState.coins+=earned;$('eggMsg').textContent='+'+earned+' ZenCoins';eggRender()}eggRender();let secret,essais,gagne;function resetCode(){secret=Math.floor(Math.random()*10000);essais=0;gagne=false;$('code').value='';$('resultat').textContent='Code verrouillé';$('score').textContent='Tentatives : 0'}function tester(){if(gagne)return;let val=$('code').value;if(!/^\d{1,4}$/.test(val))return;let n=Number(val);$('score').textContent='Tentatives : '+(++essais);gagne=n===secret;$('resultat').textContent=gagne?'Code trouvé !':n<secret?'Trop bas':'Trop haut'}resetCode();$('code').onkeydown=e=>{if(e.key==='Enter')tester()};refresh();const hash=location.hash.slice(1);if(['avatar','settings','library'].includes(hash))show(hash);else if(['eggs','code'].includes(hash))launch(hash);
-</script>
-</body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#131b22" />
+    <title>ZENLOX 3D WORLD</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: #10171d;
+        color: #eef6f4;
+        font:
+          15px system-ui,
+          -apple-system,
+          sans-serif;
+        line-height: 1.5;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      a,
+      input,
+      select {
+        -webkit-tap-highlight-color: transparent;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #9af4c8;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .shell {
+        max-width: 1320px;
+        margin: auto;
+        padding: 0 28px 40px;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        background: #10171df5;
+        backdrop-filter: blur(16px);
+        z-index: 20;
+        border-bottom: 1px solid #ffffff13;
+      }
+      .top-inner {
+        max-width: 1320px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 13px 28px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 19px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        line-height: 1.1;
+      }
+      .logo {
+        width: 37px;
+        height: 37px;
+        border-radius: 12px;
+        background: #a4f5c5;
+        display: grid;
+        place-items: center;
+        color: #14251e;
+        font-size: 24px;
+        font-weight: 1000;
+        transform: rotate(-6deg);
+      }
+      .brand small {
+        display: block;
+        color: #aab8bc;
+        letter-spacing: 3px;
+        font-size: 9px;
+        font-weight: 600;
+        margin-top: 3px;
+      }
+      .search {
+        margin-left: auto;
+        background: #202b33;
+        border: 1px solid #ffffff15;
+        border-radius: 12px;
+        padding: 11px 14px;
+        color: #eff8f5;
+        min-width: 0;
+        width: clamp(120px, 24vw, 300px);
+      }
+      .top-wallet {
+        color: #f7d484;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .tabs {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 23px 0;
+      }
+      .tab,
+      .pill,
+      .ghost {
+        border: 1px solid #34424a;
+        background: transparent;
+        border-radius: 12px;
+        padding: 10px 15px;
+        color: #c5d0d4;
+        font-weight: 650;
+      }
+      .tab.active,
+      .pill.active {
+        background: #a4f5c5;
+        color: #14251e;
+        border-color: #a4f5c5;
+      }
+      .hero {
+        position: relative;
+        display: flex;
+        align-items: end;
+        overflow: hidden;
+        border-radius: 25px;
+        min-height: 320px;
+        background:
+          linear-gradient(90deg, rgba(10, 25, 29, 0.97), rgba(10, 28, 30, 0.2)),
+          url('art/sky.jpg') center 53% / cover,
+          #254f49;
+        padding: 32px;
+      }
+      .hero:after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 45%;
+        background: linear-gradient(transparent, #10171d80);
+        pointer-events: none;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 500px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        color: #b5f7ce;
+        font-weight: 750;
+        letter-spacing: 2px;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 6.6vw, 64px);
+        line-height: 1.02;
+        letter-spacing: -0.05em;
+        margin: 10px 0 13px;
+      }
+      .hero p {
+        color: #e2edef;
+        max-width: 340px;
+        margin: 0 0 22px;
+      }
+      .primary {
+        border: 0;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #a4f5c5;
+        color: #13271e;
+        padding: 13px 21px;
+        font-weight: 850;
+        font-size: 15px;
+      }
+      .primary:hover {
+        background: #c1ffdb;
+      }
+      .sectionhead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 30px;
+      }
+      .sectionhead h2 {
+        font-size: 25px;
+        letter-spacing: -0.025em;
+        margin: 0;
+      }
+      .sectionhead span {
+        color: #9eafb8;
+        font-size: 13px;
+      }
+      .filters {
+        display: flex;
+        gap: 8px;
+        overflow: auto;
+        padding: 13px 0;
+      }
+      .pill {
+        white-space: nowrap;
+        border-radius: 30px;
+        padding: 7px 15px;
+        font-size: 13px;
+      }
+      .games {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 17px;
+      }
+      .game {
+        min-width: 0;
+        background: #1a242b;
+        border: 1px solid #ffffff12;
+        border-radius: 16px;
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.18s;
+      }
+      .game:hover {
+        transform: translateY(-3px);
+      }
+      .cover {
+        display: block;
+        position: relative;
+        aspect-ratio: 16/10;
+        background: linear-gradient(145deg, #2c6265, #192f3e);
+        overflow: hidden;
+      }
+      .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .cover .mark {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #0a171cc9;
+        color: white;
+        font-size: 10px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        padding: 5px 8px;
+        border-radius: 7px;
+      }
+      .cover.fallback {
+        display: grid;
+        place-items: center;
+        background: radial-gradient(ellipse at 70% 20%, #f0aa5a, #473153 70%);
+      }
+      .cover.fallback span:not(.mark) {
+        text-shadow: 0 10px 12px #0005;
+        font-size: 62px;
+      }
+      .game-body {
+        padding: 13px;
+      }
+      .game h3 {
+        margin: 0 31px 4px 0;
+        font-size: 16px;
+      }
+      .game p {
+        margin: 0 0 12px;
+        color: #aebdc3;
+        font-size: 12px;
+      }
+      .game-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .game-bottom .play {
+        font-size: 12px;
+        font-weight: 750;
+        color: #a4f5c5;
+        padding: 6px 0;
+      }
+      .fav {
+        position: absolute;
+        right: 9px;
+        top: 9px;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: #142128d9;
+        border: 1px solid #ffffff40;
+        display: grid;
+        place-items: center;
+        font-size: 21px;
+        color: #fff;
+        z-index: 2;
+      }
+      .fav.on {
+        color: #fadd7e;
+      }
+      .panel {
+        background: #1a242b;
+        border: 1px solid #ffffff17;
+        border-radius: 19px;
+        padding: 20px;
+        margin-top: 18px;
+      }
+      .panel h2,
+      .panel h3 {
+        margin: 0 0 12px;
+      }
+      .panel p {
+        color: #b6c4c9;
+      }
+      .profile-layout {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) minmax(0, 1.3fr);
+        gap: 22px;
+      }
+      .preview {
+        min-height: 320px;
+        background: radial-gradient(ellipse at 50% 30%, #47746c, #172c34 75%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .avatar-stand {
+        width: 160px;
+        height: 240px;
+        position: relative;
+        filter: drop-shadow(12px 20px 10px #0005);
+      }
+      .avatar-stand div {
+        position: absolute;
+        border-radius: 12px;
+        box-shadow:
+          inset -12px -8px 0 #0002,
+          inset 6px 4px 0 #ffffff28;
+      }
+      .avatar-stand .head {
+        width: 62px;
+        height: 62px;
+        left: 49px;
+        top: 5px;
+        background: var(--skin);
+        border-radius: 24px;
+      }
+      .avatar-stand .face {
+        box-shadow: none;
+        width: 36px;
+        height: 13px;
+        top: 22px;
+        left: 13px;
+        background:
+          radial-gradient(circle at 8px 5px, #263339 4px, transparent 4px),
+          radial-gradient(circle at 28px 5px, #263339 4px, transparent 4px);
+      }
+      .avatar-stand .torso {
+        width: 76px;
+        height: 88px;
+        left: 42px;
+        top: 70px;
+        background: var(--shirt);
+      }
+      .avatar-stand .arm {
+        width: 30px;
+        height: 88px;
+        top: 72px;
+        background: var(--shirt);
+      }
+      .avatar-stand .arm.l {
+        left: 8px;
+        transform: rotate(7deg);
+      }
+      .avatar-stand .arm.r {
+        right: 8px;
+        transform: rotate(-7deg);
+      }
+      .avatar-stand .leg {
+        width: 34px;
+        height: 70px;
+        top: 160px;
+        background: var(--pants);
+      }
+      .avatar-stand .leg.l {
+        left: 44px;
+      }
+      .avatar-stand .leg.r {
+        right: 44px;
+      }
+      .field {
+        display: block;
+        margin: 10px 0;
+        color: #dfe9e8;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .field input,
+      .field select,
+      .code-input {
+        display: block;
+        margin-top: 6px;
+        padding: 11px 13px;
+        border-radius: 10px;
+        background: #10191f;
+        border: 1px solid #475960;
+        color: #f5faf8;
+        width: 100%;
+      }
+      .swatches {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin: 9px 0 17px;
+      }
+      .swatch {
+        width: 36px;
+        height: 36px;
+        border: 2px solid #ffffff25;
+        border-radius: 50%;
+        background: var(--color);
+      }
+      .swatch.chosen {
+        outline: 2px solid white;
+        outline-offset: 3px;
+      }
+      .notice {
+        font-size: 13px;
+        color: #a4f5c5;
+        min-height: 20px;
+      }
+      .old-box {
+        max-width: 650px;
+      }
+      .old-box .ghost {
+        margin: 4px;
+      }
+      .footer {
+        margin-top: 42px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        color: #92a3ab;
+        font-size: 12px;
+      }
+      .empty {
+        padding: 20px;
+        color: #a9bcc1;
+        grid-column: 1/-1;
+      }
+      .statrow {
+        display: flex;
+        gap: 14px;
+        margin: 12px 0;
+      }
+      .stat {
+        flex: 1;
+        background: #111b20;
+        border-radius: 12px;
+        padding: 15px;
+      }
+      .stat b {
+        display: block;
+        font-size: 24px;
+        color: #a4f5c5;
+      }
+      .hidden,
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 700px) {
+        .shell {
+          padding: 0 15px 25px;
+        }
+        .top-inner {
+          padding: 12px 15px;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .search {
+          order: 3;
+          width: 100%;
+          margin: 0;
+        }
+        .top-wallet {
+          margin-left: auto;
+          font-size: 13px;
+        }
+        .tabs {
+          margin: 15px 0;
+          gap: 5px;
+          flex-wrap: nowrap;
+          overflow: auto;
+        }
+        .tab {
+          padding: 8px 8px;
+          white-space: nowrap;
+          font-size: 12px;
+          flex: 1;
+          text-align: center;
+        }
+        .hero {
+          min-height: 288px;
+          padding: 22px;
+          background-image: linear-gradient(70deg, #081b21ed, #081b2120), url('art/sky.jpg');
+        }
+        .games {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .game-body {
+          padding: 11px;
+        }
+        .game h3 {
+          font-size: 14px;
+          margin-right: 0;
+        }
+        .game p {
+          font-size: 11px;
+        }
+        .fav {
+          width: 32px;
+          height: 32px;
+        }
+        .sectionhead h2 {
+          font-size: 22px;
+        }
+        .sectionhead span {
+          font-size: 11px;
+        }
+        .profile-layout {
+          grid-template-columns: 1fr;
+        }
+        .preview {
+          min-height: 260px;
+        }
+        .panel {
+          padding: 16px;
+        }
+      }
+
+      .adminLink {
+        font-size: 14px;
+        font-weight: 800;
+        border-radius: 12px;
+        padding: 10px 15px;
+        background: #3a3122;
+        border: 1px solid #735b30;
+        color: #ffdf8a;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .adminLink:hover {
+        border-color: #ffdf8a;
+      }
+      .top-wallet {
+        margin-left: auto;
+      }
+      .top-inner .search {
+        margin-left: 0;
+      }
+      .hero .primary {
+        margin-right: 8px;
+      }
+      .hero .ghost {
+        display: inline-flex;
+        align-items: center;
+        background: #122d35dc;
+        color: #e3faf0;
+        border-color: #759c99;
+        font-weight: 700;
+        padding: 12px 18px;
+      }
+      .hero-content {
+        max-width: 570px;
+      }
+      .hero h1 {
+        font-size: clamp(38px, 6vw, 65px);
+      }
+      .hero {
+        background-size: cover;
+        background-position:
+          center,
+          center 45%;
+      }
+      .hero .eyebrow {
+        font-size: 11px;
+      }
+      .mywork {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+        padding: 15px;
+        background: #1a242b;
+        border-radius: 15px;
+        border: 1px solid #ffffff20;
+        margin-top: 12px;
+      }
+      .mywork strong {
+        display: block;
+        overflow-wrap: anywhere;
+        line-height: 1.3;
+      }
+      .mywork small {
+        display: block;
+        color: #a6bbc5;
+        margin-top: 6px;
+      }
+      .mywork a {
+        font-size: 13px;
+        padding: 10px 14px;
+        white-space: nowrap;
+      }
+      .mywork .workActions {
+        display: flex;
+        gap: 6px;
+      }
+      .createLink {
+        color: #a4f5c5;
+        font-weight: bold;
+      }
+      .games {
+        margin-top: 9px;
+      }
+      .cover.fallback .mark {
+        font-size: 10px;
+      }
+      #eggGame p#eggs {
+        max-height: 12em;
+        overflow: auto;
+        overflow-wrap: anywhere;
+      }
+      #duoHelp {
+        margin-top: 18px;
+        border-radius: 16px;
+        padding: 17px 19px;
+        background: linear-gradient(110deg, #22363c, #1c292f);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      #duoHelp b {
+        font-size: 17px;
+      }
+      #duoHelp p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #c7d7de;
+      }
+      #duoHelp a {
+        flex-shrink: 0;
+        padding: 12px;
+      }
+      .tab,
+      .pill {
+        min-height: 40px;
+      }
+      .tabs {
+        gap: 7px;
+      }
+      .hero .primary,
+      .hero .ghost {
+        font-size: 15px;
+      }
+      .hero p {
+        line-height: 1.6;
+      }
+      @media (max-width: 700px) {
+        .brand {
+          font-size: 17px;
+          gap: 8px;
+        }
+        .top-wallet {
+          font-size: 12px;
+          max-width: 33vw;
+          white-space: normal;
+          overflow-wrap: anywhere;
+          text-align: right;
+        }
+        .adminLink {
+          font-size: 13px;
+          padding: 10px 12px;
+        }
+        .top-inner {
+          gap: 9px;
+        }
+        .hero {
+          padding: 21px;
+          min-height: 253px;
+        }
+        .hero .primary,
+        .hero .ghost {
+          padding: 11px 12px;
+          font-size: 13px;
+        }
+        .hero-content p {
+          margin-bottom: 18px;
+        }
+        .hero .ghost {
+          padding: 10px 12px;
+        }
+        .hero p {
+          font-size: 14px;
+        }
+        .mywork {
+          padding: 12px;
+        }
+        .mywork a {
+          padding: 9px;
+        }
+        .sectionhead h2 {
+          font-size: 20px;
+        }
+        .sectionhead .createLink {
+          font-size: 14px;
+        }
+        #duoHelp a {
+          font-size: 13px;
+        }
+        .tabs {
+          gap: 4px;
+        }
+        .tab {
+          padding: 8px 7px;
+        }
+        .hero h1 {
+          font-size: 42px;
+        }
+        .filters {
+          flex-wrap: wrap;
+          gap: 6px;
+          overflow: visible;
+        }
+        .pill {
+          font-size: 12px;
+          padding: 7px 10px;
+          min-height: 36px;
+        }
+      }
+      @media (max-width: 370px) {
+        .topbar .brand {
+          font-size: 15px;
+        }
+        .adminLink {
+          padding: 9px;
+        }
+        .top-inner .search {
+          padding-block: 9px;
+        }
+        .tab {
+          font-size: 11px;
+          padding: 9px 5px;
+        }
+        .hero .primary,
+        .hero .ghost {
+          padding: 10px 9px;
+        }
+        .mywork {
+          flex-wrap: wrap;
+        }
+        .hero {
+          padding: 16px;
+        }
+        .logo {
+          width: 32px;
+          height: 32px;
+        }
+        .topbar .top-wallet {
+          font-size: 11px;
+        }
+        .game-bottom span {
+          display: none;
+        }
+        .sectionhead {
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="top-inner">
+        <a class="brand" href="index.html"
+          ><span class="logo">Z</span><span>ZENLOX<small>3D WORLD</small></span></a
+        ><span id="topWallet" class="top-wallet">100 ZenCoins</span
+        ><a class="adminLink" href="admin.html?v=25">Admin</a
+        ><input
+          id="search"
+          class="search"
+          type="search"
+          placeholder="Rechercher un jeu…"
+          aria-label="Rechercher un jeu"
+        />
+      </div>
+    </header>
+    <main class="shell">
+      <nav class="tabs" aria-label="Navigation">
+        <button class="tab active" data-tab="discover">Découvrir</button
+        ><button class="tab" data-tab="library">Mes jeux</button
+        ><button class="tab" data-tab="avatar">Mon avatar</button
+        ><button class="tab" data-tab="settings">Paramètres</button>
+      </nav>
+      <section id="discover">
+        <div class="hero">
+          <div class="hero-content">
+            <span class="eyebrow">PARCOURS 3D</span>
+            <h1>Sky Circuit</h1>
+            <p>Franchis les 12 sauts en solo ou avec un ami. Tu peux aussi inventer ton propre parcours.</p>
+            <a class="primary" data-launch="sky" href="sky.html?v=25">Jouer</a
+            ><a href="studio.html?v=25" class="ghost">＋ Créer un parcours</a>
+          </div>
+        </div>
+        <div class="sectionhead">
+          <h2>Explore les expériences</h2>
+          <span id="gameCount"></span>
+        </div>
+        <div class="filters" id="filters">
+          <button class="pill active" data-filter="all">Tous</button
+          ><button class="pill" data-filter="Exploration">Exploration</button
+          ><button class="pill" data-filter="Parcours">Parcours</button
+          ><button class="pill" data-filter="Simulation">Simulation</button
+          ><button class="pill" data-filter="Défi">Défi</button>
+        </div>
+        <div class="games" id="gameGrid"></div>
+        <div id="duoHelp">
+          <div>
+            <b>Jouer avec un ami</b>
+            <p>
+              Touche Duo dans un monde 3D pour inviter un ami. Sur Sky Circuit, vous pouvez aussi jouer à
+              tour de rôle sur un seul appareil.
+            </p>
+          </div>
+          <a class="ghost" href="sky.html?v=25#duo=">Duo sur Sky</a>
+        </div>
+      </section>
+      <section id="library" hidden>
+        <div class="sectionhead">
+          <h2>Mes créations</h2>
+          <a class="createLink" href="studio.html?v=25">＋ Créer</a>
+        </div>
+        <div id="myCourses"></div>
+        <div class="sectionhead"><h2>Favoris</h2></div>
+        <div class="games" id="favoriteGrid"></div>
+        <div class="sectionhead"><h2>Joués récemment</h2></div>
+        <div class="games" id="recentGrid"></div>
+      </section>
+      <section id="avatar" hidden>
+        <div class="sectionhead"><h2>Ton personnage</h2></div>
+        <div class="panel profile-layout">
+          <div class="preview">
+            <div class="avatar-stand" id="avatarPreview">
+              <div class="head"><div class="face"></div></div>
+              <div class="torso"></div>
+              <div class="arm l"></div>
+              <div class="arm r"></div>
+              <div class="leg l"></div>
+              <div class="leg r"></div>
+            </div>
+          </div>
+          <div>
+            <h3>Personnalisation</h3>
+            <label class="field">Pseudo<input id="nickname" maxlength="20" autocomplete="off" /></label
+            ><label class="field">Haut</label>
+            <div class="swatches" id="shirt"></div>
+            <label class="field">Pantalon</label>
+            <div class="swatches" id="pants"></div>
+            <label class="field">Peau</label>
+            <div class="swatches" id="skin"></div>
+            <label class="field">Skate</label>
+            <div class="swatches" id="board"></div>
+            <button id="saveAvatar" class="primary">Enregistrer</button>
+            <p class="notice" id="avatarMsg" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section id="settings" hidden>
+        <div class="panel">
+          <h2>Graphismes</h2>
+          <label class="field"
+            >Résolution<select id="homeQuality">
+              <option value="low">Faible</option>
+              <option value="medium">Moyenne</option>
+              <option value="high">Haute</option>
+              <option value="ultra">Ultra</option>
+            </select></label
+          >
+          <p>La résolution s'applique dans les mondes 3D.</p>
+        </div>
+        <div class="panel">
+          <h2>Progression locale</h2>
+          <div class="statrow">
+            <div class="stat"><span>Œufs 3D</span><b id="worldEggs">0</b></div>
+            <div class="stat"><span>Meilleur temps Sky Circuit</span><b id="bestTime">—</b></div>
+          </div>
+          <a class="ghost" href="admin.html?v=25">Panel admin</a>
+          <p>Ton avatar, tes amis, tes créations et ta progression sont enregistrés dans ce navigateur.</p>
+        </div>
+      </section>
+      <section id="classic" hidden>
+        <button class="ghost" id="backDiscover">← Découvrir</button>
+        <div class="panel old-box" id="eggGame" hidden>
+          <h2>Steal an Egg</h2>
+          <p id="wallet"></p>
+          <p id="eggs"></p>
+          <button class="ghost" onclick="eggBuy()">Acheter un œuf (20)</button
+          ><button class="ghost" onclick="eggSteal()">Voler un œuf au bot</button
+          ><button class="primary" onclick="eggCollect()">Collecter</button>
+          <p id="eggMsg" role="status"></p>
+        </div>
+        <div class="panel old-box" id="codeGame" hidden>
+          <h2>Code secret</h2>
+          <p>Trouve le code secret à 4 chiffres.</p>
+          <input class="code-input" id="code" inputmode="numeric" maxlength="4" placeholder="0000" />
+          <p id="resultat" role="status">Code verrouillé</p>
+          <p id="score">Tentatives : 0</p>
+          <button class="primary" onclick="tester()">Tester</button
+          ><button class="ghost" onclick="resetCode()">Rejouer</button>
+        </div>
+      </section>
+      <footer class="footer"><span>ZENLOX 3D WORLD</span><span>Solo et duo sur invitation</span></footer>
+    </main>
+    <script src="zen-profile.js?v=25"></script>
+    <script src="zen-kit.js?v=25"></script>
+    <script src="course.js?v=25"></script>
+    <script>
+      const Z = window.ZenProfile,
+        games = [
+          {
+            id: 'sky',
+            name: 'Sky Circuit',
+            type: 'Parcours',
+            description: 'Obstacles et checkpoints',
+            url: 'sky.html?v=25',
+            image: 'sky.jpg',
+          },
+          {
+            id: 'tokyo',
+            name: 'Tokyo City',
+            type: 'Exploration',
+            description: 'Skate et ville japonaise',
+            url: 'tokyo-fixed.html?v=25',
+            image: 'tokyo.jpg',
+          },
+          {
+            id: 'village',
+            name: 'Japan Village',
+            type: 'Exploration',
+            description: 'Village et cerisiers',
+            url: 'worlds.html?map=village&v=25',
+            image: 'village.jpg',
+          },
+          {
+            id: 'island',
+            name: 'Paradise Island',
+            type: 'Exploration',
+            description: 'Aventure tropicale',
+            url: 'worlds.html?map=island&v=25',
+            image: 'island.jpg',
+          },
+          {
+            id: 'cyber',
+            name: 'Cyber City',
+            type: 'Exploration',
+            description: 'Ville futuriste lumineuse',
+            url: 'worlds.html?map=cyber&v=25',
+            image: 'cyber.jpg',
+          },
+          {
+            id: 'zombie',
+            name: 'Zombie City',
+            type: 'Exploration',
+            description: 'Explore la ville abandonnée',
+            url: 'worlds.html?map=zombie&v=25',
+            image: 'zombie.jpg',
+          },
+          {
+            id: 'eggs',
+            name: 'Steal an Egg',
+            type: 'Simulation',
+            description: 'Collectionne et gagne des pièces',
+            emoji: '🥚',
+          },
+          {
+            id: 'code',
+            name: 'Code secret',
+            type: 'Défi',
+            description: 'Trouve la combinaison',
+            emoji: '🔐',
+          },
+        ];
+      let favorites = Z.read('zenFavorites', []),
+        recent = Z.read('zenRecent', []);
+      if (!Array.isArray(favorites)) favorites = [];
+      if (!Array.isArray(recent)) recent = [];
+      let filter = 'all',
+        current = 'discover';
+      const $ = (id) => document.getElementById(id);
+      function launch(id) {
+        recent = [id, ...recent.filter((x) => x !== id)].slice(0, 8);
+        Z.write('zenRecent', recent);
+        let g = games.find((x) => x.id === id);
+        if (!g) return;
+        if (g.url) location.href = g.url;
+        else {
+          show('classic');
+          $('eggGame').hidden = id !== 'eggs';
+          $('codeGame').hidden = id !== 'code';
+          history.replaceState(null, '', '#' + id);
+        }
+      }
+      function card(g) {
+        let node = document.createElement('article');
+        node.className = 'game';
+        node.innerHTML =
+          '<a class="cover ' +
+          (g.image ? '' : 'fallback') +
+          '" href="' +
+          (g.url || '#' + g.id) +
+          '">' +
+          (g.image
+            ? '<img loading="lazy" src="art/' + g.image + '" alt="">'
+            : '<span>' + g.emoji + '</span>') +
+          '<span class="mark">' +
+          (g.url ? '3D' : g.type.toUpperCase()) +
+          '</span></a><button class="fav" aria-label="Favori" type="button"></button><div class="game-body"><h3>' +
+          g.name +
+          '</h3><p>' +
+          g.description +
+          '</p><div class="game-bottom"><a class="play" href="' +
+          (g.url || '#' + g.id) +
+          '">Jouer →</a><span style="font-size:11px;color:#8da0a8">' +
+          g.type +
+          '</span></div></div>';
+        let fav = node.querySelector('.fav');
+        fav.textContent = favorites.includes(g.id) ? '★' : '☆';
+        fav.classList.toggle('on', favorites.includes(g.id));
+        fav.setAttribute('aria-pressed', favorites.includes(g.id));
+        fav.setAttribute(
+          'aria-label',
+          (favorites.includes(g.id) ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + g.name,
+        );
+        fav.onclick = () => {
+          favorites = favorites.includes(g.id) ? favorites.filter((x) => x !== g.id) : [...favorites, g.id];
+          Z.write('zenFavorites', favorites);
+          refresh();
+        };
+        node.querySelectorAll('a').forEach(
+          (a) =>
+            (a.onclick = (e) => {
+              e.preventDefault();
+              launch(g.id);
+            }),
+        );
+        return node;
+      }
+      function fill(id, list, empty) {
+        let el = $(id);
+        el.replaceChildren();
+        if (!list.length) {
+          const p = document.createElement('p');
+          p.className = 'empty';
+          p.textContent = empty;
+          el.append(p);
+        } else list.forEach((g) => el.append(card(g)));
+      }
+      function refresh() {
+        const creations = $('myCourses');
+        creations.replaceChildren();
+        const tracks = ZenCourse.library();
+        if (!tracks.length) {
+          const p = document.createElement('p');
+          p.className = 'empty';
+          p.textContent = 'Enregistre ton premier parcours dans l’atelier.';
+          creations.append(p);
+        }
+        for (const t of tracks) {
+          const node = document.createElement('div');
+          node.className = 'mywork';
+          node.innerHTML =
+            '<div><strong></strong><small></small></div><div class="workActions"><a class="ghost">Modifier</a><a class="primary">Jouer</a></div>';
+          node.querySelector('strong').textContent = t.name;
+          const best = Number(Z.read(ZenCourse.best(t.s), null));
+          node.querySelector('small').textContent =
+            ZenCourse.themes[Number(t.s[0])][0] +
+            ' · ' +
+            (t.s.length - 1) +
+            ' sauts' +
+            (best > 0 ? ' · ' + best.toFixed(1) + ' s' : '');
+          node.querySelector('.ghost').href = 'studio.html#edit=' + encodeURIComponent(t.id);
+          node.querySelector('.primary').href = ZenCourse.href(t.s);
+          creations.append(node);
+        }
+        const query = $('search').value.toLowerCase().trim();
+        const list = games.filter(
+          (g) =>
+            (filter === 'all' || g.type === filter) &&
+            [g.name, g.type, g.description].join(' ').toLowerCase().includes(query),
+        );
+        fill('gameGrid', list, 'Aucun jeu trouvé.');
+        $('gameCount').textContent = list.length + (list.length === 1 ? ' jeu' : ' jeux');
+        fill(
+          'favoriteGrid',
+          games.filter((g) => favorites.includes(g.id)),
+          'Ajoute tes jeux avec l’étoile.',
+        );
+        fill(
+          'recentGrid',
+          recent.map((id) => games.find((g) => g.id === id)).filter(Boolean),
+          'Tes dernières parties apparaîtront ici.',
+        );
+      }
+      function show(tab) {
+        current = tab;
+        ['discover', 'library', 'avatar', 'settings', 'classic'].forEach(
+          (id) => ($(id).hidden = id !== tab),
+        );
+        document
+          .querySelectorAll('.tab')
+          .forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+        if (tab !== 'classic')
+          history.replaceState(
+            null,
+            '',
+            location.pathname + location.search + (tab === 'discover' ? '' : '#' + tab),
+          );
+        if (tab === 'settings') {
+          try {
+            $('worldEggs').textContent = localStorage.getItem('zenWorldEggs') || '0';
+            const t = localStorage.getItem('zenSkyBest');
+            $('bestTime').textContent = t ? Number(t).toFixed(1) + ' s' : '—';
+          } catch {}
+        }
+        if (tab === 'library') refresh();
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll('.tab').forEach((b) => (b.onclick = () => show(b.dataset.tab)));
+      document.querySelectorAll('.pill').forEach(
+        (b) =>
+          (b.onclick = () => {
+            filter = b.dataset.filter;
+            document.querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p === b));
+            refresh();
+          }),
+      );
+      $('search').oninput = () => {
+        if (current !== 'discover') show('discover');
+        filter = 'all';
+        document
+          .querySelectorAll('.pill')
+          .forEach((p) => p.classList.toggle('active', p.dataset.filter === 'all'));
+        refresh();
+      };
+      document.querySelector('[data-launch]').onclick = (e) => {
+        e.preventDefault();
+        launch('sky');
+      };
+      $('backDiscover').onclick = () => show('discover');
+      let profile = Z.get();
+      $('nickname').value = profile.name;
+      function updatePreview() {
+        let p = $('avatarPreview');
+        ['skin', 'shirt', 'pants'].forEach((k) => p.style.setProperty('--' + k, profile[k]));
+        ['shirt', 'pants', 'skin', 'board'].forEach((k) => {
+          const el = $(k);
+          el.replaceChildren();
+          let sw = k === 'skin' ? Z.skins : k === 'board' ? [Z.defaults.board, ...Z.colors] : Z.colors;
+          sw.forEach((c) => {
+            let b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'swatch' + (profile[k] === c ? ' chosen' : '');
+            b.style.setProperty('--color', c);
+            b.setAttribute('aria-label', k + ' ' + c);
+            b.setAttribute('aria-pressed', profile[k] === c);
+            b.onclick = () => {
+              profile[k] = c;
+              updatePreview();
+              $('avatarMsg').textContent = '';
+            };
+            el.append(b);
+          });
+        });
+      }
+      updatePreview();
+      $('saveAvatar').onclick = () => {
+        profile.name = $('nickname').value;
+        profile = Z.save(profile);
+        $('nickname').value = profile.name;
+        $('avatarMsg').textContent = 'Avatar enregistré dans tous les mondes !';
+      };
+      try {
+        $('homeQuality').value = localStorage.getItem('zenResolution') || 'high';
+        $('homeQuality').onchange = () => localStorage.setItem('zenResolution', $('homeQuality').value);
+      } catch {}
+      let eggState = Z.read('zenEgg', { coins: 100, eggs: [] });
+      if (!eggState || !Array.isArray(eggState.eggs) || !Number.isFinite(eggState.coins))
+        eggState = { coins: 100, eggs: [] };
+      function eggRender(save = true) {
+        $('wallet').textContent = eggState.coins + ' ZenCoins';
+        $('topWallet').textContent = eggState.coins + ' ZenCoins';
+        $('eggs').textContent =
+          'Base · ' +
+          (eggState.eggs.length > 20
+            ? ZenKit.eggs.map((t) => t + ' × ' + eggState.eggs.filter((x) => x === t).length).join(' · ')
+            : eggState.eggs.join(', ') || 'vide');
+        if (save) Z.write('zenEgg', eggState);
+      }
+      function eggRandom() {
+        let n = Math.random();
+        return n < 0.05 ? '💎 Légendaire' : n < 0.25 ? '✨ Rare' : '🥚 Commun';
+      }
+      function eggBuy() {
+        if (eggState.coins < 20) {
+          $('eggMsg').textContent = 'Pas assez de ZenCoins.';
+          return;
+        }
+        eggState.coins -= 20;
+        eggState.eggs.push(eggRandom());
+        $('eggMsg').textContent = 'Œuf acheté !';
+        eggRender();
+      }
+      let lastSteal = 0,
+        lastCollect = 0;
+      function eggSteal() {
+        if (Date.now() - lastSteal < 5000) {
+          $('eggMsg').textContent = 'Attends quelques secondes.';
+          return;
+        }
+        lastSteal = Date.now();
+        let ok = Math.random() < 0.5;
+        if (ok) eggState.eggs.push(eggRandom());
+        $('eggMsg').textContent = ok ? 'Vol réussi !' : 'Le bot a protégé sa base !';
+        eggRender();
+      }
+      function eggCollect() {
+        if (Date.now() - lastCollect < 5000) {
+          $('eggMsg').textContent = 'Attends quelques secondes.';
+          return;
+        }
+        lastCollect = Date.now();
+        const earned = eggState.eggs.reduce(
+          (s, e) => s + (e.includes('Légendaire') ? 15 : e.includes('Rare') ? 5 : 1),
+          0,
+        );
+        eggState.coins = Math.min(999999999, eggState.coins + earned);
+        $('eggMsg').textContent = '+' + earned + ' ZenCoins';
+        eggRender();
+      }
+      eggRender(false);
+      function syncSave() {
+        try {
+          eggState = ZenKit.wallet();
+          eggRender(false);
+          refresh();
+        } catch {}
+      }
+      addEventListener('pageshow', syncSave);
+      addEventListener('storage', syncSave);
+      let secret, essais, gagne;
+      function resetCode() {
+        secret = Math.floor(Math.random() * 10000);
+        essais = 0;
+        gagne = false;
+        $('code').value = '';
+        $('resultat').textContent = 'Code verrouillé';
+        $('score').textContent = 'Tentatives : 0';
+      }
+      function tester() {
+        if (gagne) return;
+        let val = $('code').value;
+        if (!/^\d{1,4}$/.test(val)) return;
+        let n = Number(val);
+        $('score').textContent = 'Tentatives : ' + ++essais;
+        gagne = n === secret;
+        $('resultat').textContent = gagne ? 'Code trouvé !' : n < secret ? 'Trop bas' : 'Trop haut';
+      }
+      resetCode();
+      $('code').onkeydown = (e) => {
+        if (e.key === 'Enter') tester();
+      };
+      refresh();
+      const hash = location.hash.slice(1);
+      if (['avatar', 'settings', 'library'].includes(hash)) show(hash);
+      else if (['eggs', 'code'].includes(hash)) launch(hash);
+    </script>
+  </body>
+</html>
