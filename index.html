@@ -43,7 +43,7 @@ function eggRandom(){let n=Math.random();return n<.05?'💎 Légendaire':n<.25?'
 function eggBuy(){if(eggState.coins<20)return;eggState.coins-=20;eggState.eggs.push(eggRandom());eggRender()}
 let lastSteal=0;function eggSteal(){if(Date.now()-lastSteal<5000)return;lastSteal=Date.now();let ok=Math.random()<.5;if(ok)eggState.eggs.push(eggRandom());document.getElementById('eggMsg').textContent=ok?'Vol réussi !':'Le bot a protégé sa base !';eggRender()}
 let lastCollect=0;function eggCollect(){if(Date.now()-lastCollect<5000)return;lastCollect=Date.now();eggState.coins+=eggState.eggs.reduce((s,e)=>s+(e.includes('Légendaire')?15:e.includes('Rare')?5:1),0);eggRender()}eggRender();
-</script><button onclick="location.href='tokyo.html'">🌆 TOKYO 3D</button><div id="jeu" hidden>
+</script><button onclick="location.href='tokyo.html'">🌆 TOKYO 3D</button><button onclick="location.href='worlds.html?map=village'">Japan Village</button><button onclick="location.href='worlds.html?map=zombie'">Zombie City</button><button onclick="location.href='worlds.html?map=island'">Paradise Island</button><button onclick="location.href='worlds.html?map=cyber'">Cyber City</button><div id="jeu" hidden>
 <h2>BRUTE FORCE GAME</h2>
 <p>Trouve le code secret à 4 chiffres.</p>
 <input id="code" type="number" placeholder="0000">
