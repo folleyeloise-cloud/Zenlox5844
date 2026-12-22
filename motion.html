@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101820"><title>ZENLOX Motion Park</title>
+<meta name="theme-color" content="#101820"><title>ZENLOX Motion Park HD</title>
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0d161c;color:#e8f4f2;font:600 14px system-ui,sans-serif;overflow:hidden}button,select,a{font:inherit;touch-action:manipulation;color:inherit}button{cursor:pointer;border:1px solid #33474e;background:#172a31;border-radius:12px;padding:10px 12px;min-height:42px}button:hover{background:#23434a}button[aria-pressed=true],button.selected{background:#a1ffc9;color:#09241c;border-color:#a1ffc9}button:focus-visible,a:focus-visible{outline:2px solid #b6ffe5;outline-offset:2px}a{text-decoration:none}h1,h2,p{margin:0}#app{height:100dvh;display:flex;flex-direction:column}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#0d181f;border-bottom:1px solid #263941;flex:none}.brand{display:flex;align-items:center;gap:9px;white-space:nowrap}.logo{display:grid;place-items:center;width:34px;height:34px;background:#a1ffc9;border-radius:10px;color:#0d2421;font-weight:1000;font-size:23px}h1{font-size:clamp(13px,3vw,19px);font-weight:950;letter-spacing:-.3px}.brand small{display:block;color:#9eb9ba;font-size:10px;letter-spacing:1.6px}.nav{display:flex;gap:5px}.nav button{min-height:38px;padding:8px 12px}.home{font-size:13px;border:1px solid #3b5055;border-radius:10px;padding:8px;white-space:nowrap}main{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"panel view"}#panel{grid-area:panel;background:#14232a;border-right:1px solid #34454c;overflow:auto;overscroll-behavior:contain;padding:16px;scrollbar-width:thin}#viewport{grid-area:view;min-height:0;min-width:0;position:relative;overflow:hidden;background:#779fa7}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.section{margin:0 0 16px}.section h2{font-size:13px;color:#b1ccce;margin-bottom:8px;text-transform:uppercase;letter-spacing:1.05px}.styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.styles button{padding:10px 4px;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;font-size:13px}.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.modes button{min-height:38px;padding:7px 3px;font-size:12px}.colors{display:flex;gap:7px;flex-wrap:wrap}.color{display:grid;place-items:center;min-height:38px;width:43px;padding:5px;border:1px solid #576972;background:#25343b}.color.selected{outline:2px solid #a1ffc9;background:#263f3e;color:white}.color i{width:24px;height:24px;border-radius:8px;border:1px solid #ffffff44;display:block}.note{font-size:12px;color:#9eb8b7;line-height:1.5}.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tools button{font-size:12px}.overlay{position:absolute;pointer-events:none;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;align-items:start}.tag{background:#091b23e8;color:#e4ffef;padding:10px 13px;border:1px solid #aad7d160;border-radius:12px;backdrop-filter:blur(8px);font-size:12px;line-height:1.5}.tag b{font-size:15px;display:block}.tag small{color:#b4d2cc}.tag.right{text-align:right}#changeStyle{pointer-events:auto;background:#10292de8;border-color:#a1ffc988;display:none}#controls{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:15px;right:15px;display:none;align-items:flex-end;justify-content:space-between;pointer-events:none;z-index:3}.pad{width:120px;height:120px;border-radius:50%;border:2px solid #f1fff885;background:#102a38a3;display:grid;place-items:center;touch-action:none;pointer-events:auto}.stick{width:48px;height:48px;border:2px solid #f3fff5;background:#a1ffc9d9;border-radius:50%;pointer-events:none}.actions{display:flex;gap:8px;align-items:end;pointer-events:auto}.actions button{height:62px;min-width:64px;background:#122d39e8;border:1px solid #ffffff88;touch-action:none}.actions #jump{background:#a1ffc9;color:#10271d;font-size:15px;font-weight:900}#help{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#10242ddd;padding:8px 12px;border-radius:10px;font-size:12px;color:#d9ebe5;pointer-events:none}#loading{position:absolute;inset:0;background:#10242c;display:grid;place-content:center;text-align:center;gap:12px;z-index:8;padding:22px}#loading[hidden],[hidden]{display:none!important}.loader-logo{color:#a1ffc9;font-weight:950;font-size:28px;letter-spacing:-.4px}body.explore main{grid-template-columns:1fr;grid-template-areas:"view"}body.explore #panel{display:none}body.explore #controls{display:flex}body.explore #changeStyle{display:block}body.explore #help{display:none}body.explore.show-panel main{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"panel view"}body.explore.show-panel #panel{display:block}body.explore.show-panel #controls{display:none}
 @media(max-width:700px) and (orientation:portrait){header{gap:7px;padding-left:9px;padding-right:9px}.brand{gap:5px}.brand small{font-size:9px}.logo{width:29px;height:29px;font-size:19px}.nav button,.home{font-size:11px;min-height:34px;padding:7px 9px}main,body.explore.show-panel main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"view" "panel"}#panel{padding:11px 13px;border-top:1px solid #34454c;border-right:0}.section{margin-bottom:13px}.styles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.styles button{min-height:40px;padding:7px 3px;font-size:12px}.overlay{top:8px;left:8px;right:8px}.tag{padding:7px 9px}.tag b{font-size:13px}.tag small{font-size:11px}body.explore main{grid-template-rows:1fr;grid-template-areas:"view"}#help{font-size:10px;bottom:7px;max-width:98%;white-space:normal;text-align:center}.pad{width:109px;height:109px}.stick{width:42px;height:42px}}
 @media(max-height:500px) and (orientation:landscape){header{padding-top:4px;padding-bottom:4px}.logo{width:29px;height:29px;font-size:20px}main{grid-template-columns:245px minmax(0,1fr)}#panel{padding:10px}.styles button{min-height:34px;padding:6px 2px;font-size:12px}.section{margin-bottom:8px}.section h2{margin-bottom:5px}.tag{padding:6px 9px;font-size:11px}body.explore.show-panel main{grid-template-columns:245px minmax(0,1fr)}.pad{width:94px;height:94px}.stick{width:40px;height:40px}.actions button{height:54px}.nav button{min-height:30px;font-size:12px;padding:5px 10px}}
 </style></head>
 <body><div id="app">
-<header><a class="brand" href="index.html?v=30" aria-label="Retour à ZENLOX"><span class="logo">Z</span><div><h1>MOTION PARK</h1><small>ZENLOX 3D</small></div></a><nav class="nav" aria-label="Mode"><button id="demo" aria-pressed="true">Démo</button><button id="explore" aria-pressed="false">Jouer</button></nav><a class="home" href="index.html?v=30">Accueil</a></header>
+<header><a class="brand" href="index.html?v=31" aria-label="Retour à ZENLOX"><span class="logo">Z</span><div><h1>MOTION PARK</h1><small>ZENLOX 3D · HD</small></div></a><nav class="nav" aria-label="Mode"><button id="demo" aria-pressed="true">Démo</button><button id="explore" aria-pressed="false">Jouer</button></nav><a class="home" href="index.html?v=31">Accueil</a></header>
 <main><aside id="panel" aria-label="Animations"><section class="section"><h2>Choisis ta démarche</h2><div class="styles" id="styles"></div></section><section class="section"><h2>Tester le mouvement</h2><div class="modes" id="motions"><button data-motion="idle">Repos</button><button data-motion="walk" aria-pressed="true">Marche</button><button data-motion="run">Course</button><button data-motion="jump">Saut</button></div></section><section class="section"><h2>Tenue de sport</h2><div class="colors" id="colors"></div></section><section class="section tools"><button id="turn">Tourner ↻</button><button id="save">Équiper ✓</button></section><p id="status" role="status" class="note">Choisis un style, regarde l’avatar, puis joue avec.</p></aside>
 <div id="viewport"><canvas id="canvas" aria-label="Terrain de sport et avatar 3D"></canvas><div class="overlay"><div class="tag"><b id="activeName">Sportif</b><small id="activeMode">Marche · Démo 3D</small></div><div class="tag right" id="rightInfo"><b>Terrain libre</b><small>Sans mission</small></div><button id="changeStyle">Animations ⚙</button></div><div id="help">Glisse pour tourner la caméra · Pince pour zoomer</div><div id="controls"><div class="pad" id="pad" aria-label="Joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run" aria-pressed="false">Courir</button><button id="jump">Saut ↑</button></div></div><div id="loading"><b class="loader-logo">MOTION PARK</b><p id="loadText">Chargement du terrain…</p><button id="retry" hidden>Réessayer</button></div></div></main></div>
 <script src="zen-profile.js?v=28"></script>
@@ -21,18 +21,36 @@ let T;try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three
 const Z=window.ZenProfile, profile=Z.get();
 const scene=new T.Scene();scene.background=new T.Color(0x9bc7df);scene.fog=new T.Fog(0x9bc7df,95,250);
 const renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(1.7,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(1.85,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const camera=new T.PerspectiveCamera(42,1,.1,280);
-const sky=new T.HemisphereLight(0xfff7e6,0x597c87,2.4);scene.add(sky);
-const light=new T.DirectionalLight(0xffedcc,3);light.position.set(-20,34,13);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.camera.left=-38;light.shadow.camera.right=38;light.shadow.camera.top=38;light.shadow.camera.bottom=-38;light.shadow.bias=-.0002;scene.add(light,light.target);
-const mats={};function mat(color){return mats[color]||=(new T.MeshStandardMaterial({color,roughness:.72,metalness:.035}))}
+const sky=new T.HemisphereLight(0xdbeeff,0x79796d,1.65);scene.add(sky);
+const light=new T.DirectionalLight(0xffedcc,3.55);light.position.set(-20,34,13);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.camera.left=-13;light.shadow.camera.right=13;light.shadow.camera.top=13;light.shadow.camera.bottom=-13;light.shadow.normalBias=.015;light.shadow.bias=-.00016;light.shadow.radius=3;scene.add(light,light.target);
+const mats={};function mat(color){return mats[color]||=(new T.MeshStandardMaterial({color,roughness:.83,metalness:.02}))}
+let noiseSeed=92011;
+function random(){noiseSeed=(Math.imul(noiseSeed,1664525)+1013904223)|0;return (noiseSeed>>>0)/4294967296}
+function surfaceTexture(type,repeat=1){
+ const n=128,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d'),im=ctx.createImageData(n,n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=(y*n+x)*4,r=random();let v=type==='cloth'?220+20*r-((x+y)%3===0?18:0):type==='grass'?188+46*r:201+45*r;
+  im.data[i]=v;im.data[i+1]=v;im.data[i+2]=v;im.data[i+3]=255;
+ }
+ ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(repeat,repeat);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+const clothTex=surfaceTexture('cloth',4),rubberTex=surfaceTexture('rubber',34),grassTex=surfaceTexture('grass',42);
+function textured(color,tex){const m=mat(color);m.map=tex;m.needsUpdate=true;return m}
+const atmosphere=new T.Mesh(new T.SphereGeometry(160,32,20),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:'varying vec3 dir;void main(){vec3 d=normalize(dir);float h=pow(max(d.y,0.0),0.55);vec3 c=mix(vec3(.74,.83,.88),vec3(.20,.47,.74),h);float wisps=sin(d.x*23.0+sin(d.z*7.0))*sin(d.z*17.0+d.y*5.0);float clouds=smoothstep(.35,.8,wisps)*smoothstep(.10,.3,d.y)*(1.0-smoothstep(.55,.89,d.y));c=mix(c,vec3(.91,.93,.95),clouds*.40);float sun=pow(max(0.0,dot(d,normalize(vec3(-.6,.72,.28)))),75.0);c+=vec3(.15,.11,.05)*sun;gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}'
+}));atmosphere.renderOrder=-50;atmosphere.frustumCulled=false;scene.add(atmosphere);
 function mesh(g,m,parent,x=0,y=0,z=0,shadow=true){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
 function box(w,h,d,c,x,y,z,parent=scene){return mesh(new T.BoxGeometry(w,h,d),mat(c),parent,x,y,z)}
 function cyl(r1,r2,h,c,x,y,z,parent=scene,n=32){return mesh(new T.CylinderGeometry(r1,r2,h,n),mat(c),parent,x,y,z)}
 function ball(rx,ry,rz,c,x,y,z,parent=scene){const o=mesh(new T.SphereGeometry(1,20,14),mat(c),parent,x,y,z);o.scale.set(rx,ry,rz);return o}
 function group(parent,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g}
 function ring(r,w,col,y){const o=mesh(new T.RingGeometry(r-w,r,96),mat(col),scene,0,y,0,false);o.rotation.x=-Math.PI/2;return o}
+textured(0x789768,grassTex);textured(0xb95c42,rubberTex);textured(0x4a7473,grassTex);textured(0x303d42,rubberTex);
 box(160,.35,160,0x789768,0,-.2,0);
 box(75,.05,75,0x303d42,0,-.025,0);
 cyl(31,31,.025,0xb95c42,0,.002,0,scene,96);
@@ -45,37 +63,85 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*35,z=Math.sin(a)*35
 for(const s of [-1,1]){const stand=group(scene,s*37,0,0);for(let i=0;i<4;i++){box(1.3, .32+i*.26, 22,0x4a5960,-s*i*.85,.15+i*.13,0,stand);box(1.28,.12,22,0xcacccd,-s*i*.85,.34+i*.26,0,stand)}}
 for(let i=0;i<30;i++){const a=i*Math.PI*2/30, rad=46+Math.sin(i*3.1)*3,x=Math.cos(a)*rad,z=Math.sin(a)*rad;let g=group(scene,x,0,z);cyl(.12,.22,2.1,0x806c54,0,1,0,g,10);ball(1.05,1.5,1.05,0x4c805c,0,2.4,0,g);ball(.74,.87,.8,0x668d62,.35,2.95,.15,g)}
 for(let i=0;i<28;i++){const a=i*Math.PI*2/28,r=66+(i%3)*6,x=Math.cos(a)*r,z=Math.sin(a)*r,h=6+(i*7%13);box(6+h*.2,h,7,0x829eaa,x,h/2,z);for(let y=1.3;y<h-.5;y+=1.5){box(5.5,.34,7.04,0x5b7d90,x,y,z);box(6+h*.2+.04,.34,6.1,0x6a8b99,x,y,z)}}
+// Courtside benches, painted curbs and starting markers.
+for(const s of [-1,1]){
+ for(const z of [-19,19]){const bench=group(scene,s*34,0,z);box(2.4,.11,.42,0x9c8170,0,.49,0,bench);box(2.4,.45,.09,0x9c8170,0,.78,-.19,bench);for(const x of [-.89,.89]){box(.10,.48,.34,0x46525b,x,.24,0,bench);box(.10,.5,.08,0x46525b,x,.69,-.19,bench)}}
+ for(let z=-30;z<=30;z+=3.5){box(.065,1.1,.065,0x63767b,s*41,.56,z);if(z<29)box(.045,.045,3.5,0x84959a,s*41,1.04,z+1.75)}
+}
+for(let i=0;i<5;i++){const r=22.4+i*1.75;const marker=box(.5,.015,1.05,0xf5ebd6,r,.054,0);marker.rotation.y=Math.PI/2;}
 const centerPlatform=mesh(new T.CircleGeometry(2.4,64),mat(0x476669),scene,0,.052,0,false);centerPlatform.rotation.x=-Math.PI/2;
 ring(2.36,.06,0xa0f3cc,.056);
 scene.traverse(o=>{if(o.isMesh)o.castShadow=false;});
-const root=group(scene),body=group(root,0,.96,0);
-const skin=mat(profile.skin), topMat=new T.MeshStandardMaterial({color:0x182b38,roughness:.7}),bottomMat=new T.MeshStandardMaterial({color:0x233d47,roughness:.81}),trimMat=new T.MeshStandardMaterial({color:0x7affc3,roughness:.62}),shoeMat=new T.MeshStandardMaterial({color:0xe9f1e9,roughness:.67});
-function form(parent,w,h,d,m,x,y,z){const o=mesh(new T.SphereGeometry(1,22,16),m,parent,x,y,z);o.scale.set(w,h,d);return o}
-function capsule(parent,r,len,m,x,y,z){return mesh(new T.CapsuleGeometry(r,Math.max(.001,len-2*r),6,14),m,parent,x,y,z)}
-const hips=form(body,.29,.19,.17,bottomMat,0,.06,0),chest=group(body,0,.22,0);
-form(chest,.34,.36,.19,topMat,0,.24,0);form(chest,.28,.22,.165,topMat,0,.04,0);
-form(chest,.32,.115,.18,topMat,0,.49,0);let zip=mesh(new T.BoxGeometry(.025,.43,.018),trimMat,chest,0,.22,.185);
-let patch=mesh(new T.BoxGeometry(.12,.065,.018),trimMat,chest,-.17,.37,.171);patch.rotation.z=.24;
-form(chest,.235,.12,.19,bottomMat,0,.013,0);
-capsule(chest,.094,.16,skin,0,.60,0);
-const head=group(chest,0,.81,.005);
-form(head,.205,.245,.187,skin,0,0,0);form(head,.215,.12,.192,mat(0x18242b),0,.14,-.024);
-form(head,.198,.064,.17,mat(0x18242b),0,.205,-.018);
-for(const s of [-1,1]){form(head,.035,.057,.032,skin,s*.205,-.018,0);form(head,.025,.021,.015,mat(0x182a32),s*.073,.025,.176);}
-form(head,.033,.049,.043,skin,0,-.032,.175);
-form(head,.063,.01,.015,mat(0x674139),0,-.107,.175);
-const rigs=[];
+// Articulated athletic model: tapered clothing, modeled face, layered trainers.
+const root=group(scene),body=group(root,0,.91,0);
+const skin=new T.MeshStandardMaterial({color:profile.skin,roughness:.65,metalness:0});
+const topMat=new T.MeshStandardMaterial({color:0x182b38,map:clothTex,roughness:.9}),bottomMat=new T.MeshStandardMaterial({color:0x233d47,map:clothTex,roughness:.92}),trimMat=new T.MeshStandardMaterial({color:0x7affc3,roughness:.7}),shoeMat=new T.MeshStandardMaterial({color:0xe9f1e9,roughness:.7});
+const soleMat=mat(0x26373e),laceMat=mat(0xfaf5e9),hairMat=mat(0x1e2528);
+function form(parent,w,h,d,m,x,y,z){const o=mesh(new T.SphereGeometry(1,24,16),m,parent,x,y,z);o.scale.set(w,h,d);return o}
+function capsule(parent,r,len,m,x,y,z){return mesh(new T.CapsuleGeometry(r,Math.max(.001,len-2*r),6,16),m,parent,x,y,z)}
+// Smooth elliptical cross-sections keep proportions human rather than toy-like.
+function loft(parent,sections,material,x=0,y=0,z=0,n=24){
+ const pos=[],uv=[],idx=[];
+ for(let j=0;j<sections.length;j++){
+  const [height,rx,rz,offset=0]=sections[j];
+  for(let i=0;i<=n;i++){let a=i/n*Math.PI*2;pos.push(Math.sin(a)*rx,height,Math.cos(a)*rz+offset);uv.push(i/n,j/(sections.length-1))}
+ }
+ for(let j=0;j<sections.length-1;j++)for(let i=0;i<n;i++){let k=j*(n+1)+i,l=k+n+1;idx.push(k,k+1,l,k+1,l+1,l)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return mesh(g,material,parent,x,y,z)
+}
+function tube(parent,pts,r,m){const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));return mesh(new T.TubeGeometry(curve,Math.max(4,pts.length*5),r,6,false),m,parent)}
+loft(body,[[-.12,.04,.055],[-.09,.17,.12],[.0,.22,.141],[.09,.226,.139],[.16,.19,.12],[.18,.03,.025]],bottomMat);
+const chest=group(body,0,.14,0);
+loft(chest,[[0,.165,.11],[.04,.186,.126],[.15,.202,.13],[.3,.238,.145],[.42,.253,.137],[.48,.21,.115],[.54,.105,.086],[.552,.08,.07]],topMat);
+loft(chest,[[-.004,.166,.11],[.018,.194,.13],[.045,.194,.13],[.064,.185,.126]],bottomMat);
+tube(chest,[[0,.065,.13],[0,.21,.139],[0,.37,.144],[0,.505,.093]],.006,trimMat);
 for(const s of [-1,1]){
- const hip=group(body,s*.16,-.02,0),knee=group(hip,0,-.43,0),foot=group(knee,0,-.41,0);
- capsule(hip,.119,.45,bottomMat,0,-.212,0);capsule(knee,.097,.40,bottomMat,0,-.196,0);
- form(hip,.122,.07,.127,trimMat,s*.022,-.08,.005);
- form(foot,.121,.071,.202,shoeMat,0,-.044,.064);const sole=mesh(new T.BoxGeometry(.245,.035,.405),mat(0x243b45),foot,0,-.108,.06);sole.scale.x=.94;
- form(foot,.108,.021,.105,trimMat,0,.01,.105);
- const shoulder=group(chest,s*.337,.43,0),elbow=group(shoulder,0,-.30,0);
- capsule(shoulder,.089,.33,topMat,0,-.145,0);capsule(elbow,.076,.29,topMat,0,-.13,0);
- form(elbow,.074,.05,.077,trimMat,0,-.228,0);
- form(elbow,.061,.092,.064,skin,0,-.31,0);
- rigs.push({s,hip,knee,foot,shoulder,elbow});
+ tube(chest,[[s*.21,.38,.087],[s*.17,.25,.115],[s*.155,.11,.105]],.0038,mat(0x283941));
+ tube(chest,[[s*.128,.14,.125],[s*.084,.20,.127]],.0035,trimMat);
+}
+loft(chest,[[.5,.075,.069],[.54,.099,.085],[.6,.093,.083],[.62,.075,.066]],bottomMat);
+loft(chest,[[.53,.057,.055],[.58,.069,.06],[.66,.063,.056],[.70,.052,.044]],skin);
+const head=group(chest,0,.72,.005);
+loft(head,[[-.122,.018,.036,.014],[-.108,.061,.063,.013],[-.074,.089,.079,.014],[-.02,.101,.092,.008],[.045,.105,.096,-.003],[.094,.088,.084,-.014],[.132,.047,.05,-.015],[.142,.003,.004,-.015]],skin,0,0,0,36);
+form(head,.105,.057,.105,hairMat,0,.09,-.019);
+form(head,.10,.032,.099,hairMat,-.008,.134,-.018);
+for(let i=0;i<7;i++){const x=(i-3)*.024;form(head,.031,.023,.049,hairMat,x,.125- Math.abs(x)*.1,.035)}
+for(const side of [-1,1]){
+ form(head,.023,.038,.018,skin,side*.102,-.019,-.007);
+ form(head,.012,.024,.009,mat(0x99715b),side*.108,-.023,.004);
+ form(head,.024,.0105,.0105,mat(0xf2eee6),side*.041,.016,.088);
+ form(head,.009,.009,.003,mat(0x514139),side*.041,.016,.098);
+ form(head,.004,.005,.003,mat(0x202327),side*.041,.016,.102);
+ const brow=form(head,.029,.0055,.004,hairMat,side*.041,.04,.093);brow.rotation.z=side*-.13;
+ form(head,.045,.009,.013,skin,side*.041,.028,.088);
+}
+form(head,.018,.031,.025,skin,0,-.013,.09);
+form(head,.024,.012,.016,skin,0,-.035,.107);
+form(head,.029,.004,.010,mat(0x885746),0,-.068,.096);
+form(head,.025,.0045,.008,skin,0,-.074,.098);
+const rigs=[];
+for(const side of [-1,1]){
+ const hip=group(body,side*.133,-.025,0),knee=group(hip,0,-.43,0),foot=group(knee,0,-.43,0);
+ loft(hip,[[-.435,.069,.075],[-.37,.078,.084],[-.23,.093,.097],[-.07,.116,.112],[.03,.111,.103]],bottomMat);
+ loft(knee,[[-.43,.048,.052],[-.37,.057,.058],[-.2,.071,.074],[-.09,.079,.087],[.04,.069,.078]],bottomMat);
+ tube(hip,[[side*.104,-.055,.028],[side*.088,-.23,.025],[side*.066,-.39,.022]],.0035,trimMat);
+ tube(knee,[[side*.066,-.04,.021],[side*.071,-.18,.018],[side*.048,-.4,.017]],.003,trimMat);
+ loft(knee,[[-.43,.048,.052],[-.407,.053,.056],[-.39,.053,.055]],topMat);
+ form(foot,.088,.051,.15,shoeMat,0,-.022,.045);
+ form(foot,.082,.046,.09,shoeMat,0,.004,-.042);
+ form(foot,.092,.019,.157,soleMat,0,-.073,.045);
+ form(foot,.091,.012,.157,laceMat,0,-.054,.045);
+ form(foot,.062,.025,.088,trimMat,0,.026,.067);
+ for(let j=0;j<4;j++){const l=mesh(new T.BoxGeometry(.091,.009,.013),laceMat,foot,0,.047-j*.003,.025+j*.024);l.rotation.y=j%2?.13:-.13}
+ const shoulder=group(chest,side*.249,.425,0),elbow=group(shoulder,0,-.287,0);
+ loft(shoulder,[[-.29,.06,.062],[-.22,.066,.071],[-.085,.087,.08],[.00,.086,.084],[.034,.052,.047]],topMat);
+ loft(elbow,[[-.265,.042,.044],[-.22,.047,.054],[-.1,.057,.065],[.02,.061,.061]],topMat);
+ loft(elbow,[[-.267,.044,.046],[-.245,.046,.049],[-.229,.045,.05]],trimMat);
+ const hand=group(elbow,0,-.279,0);
+ form(hand,.042,.052,.026,skin,0,-.036,0);
+ for(let i=0;i<4;i++){const xx=(i-1.5)*.019;form(hand,.011,.036-i*.002,.014,skin,xx,-.084,.008)}
+ const thumb=form(hand,.017,.041,.016,skin,side*-.04,-.033,.013);thumb.rotation.z=-side*.36;
+ rigs.push({s:side,hip,knee,foot,shoulder,elbow,hand});
 }
 const styles=Z.walkStyles, styleKeys=Object.keys(styles);
 let selected=Z.getWalk();if(selected==='classic'&&!Z.read('zenMotionVisited',false))selected='sport';
@@ -112,29 +178,49 @@ addEventListener('keydown',e=>{if(!playing||panelOpen||!['z','q','s','d','w','a'
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{neutral();pointers.clear()});
 function resize(){const b=$('viewport').getBoundingClientRect();if(!b.width||!b.height)return;renderer.setSize(b.width,b.height,false);camera.aspect=b.width/b.height;camera.fov=playing?56:b.width/b.height<.8?44:42;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe($('viewport'));resize();
+// Grounded foot trajectories: stance, swing and two-bone knee solving.
+let gaitStrength=0;
+function footTarget(u,stance,step,lift){
+ if(u<stance)return{z:step*(1-2*u/stance),y:0,tip:Math.sin(Math.PI*u/stance)*.025};
+ const f=(u-stance)/(1-stance),smooth=f*f*(3-2*f);
+ return {z:step*(2*smooth-1),y:lift*Math.sin(Math.PI*f),tip:.1*Math.sin(Math.PI*2*f)};
+}
+function limbIK(height,z){
+ const L=.43,d=T.MathUtils.clamp(Math.hypot(height,z),.07,2*L-.001);
+ const knee=Math.acos(T.MathUtils.clamp((d*d-2*L*L)/(2*L*L),-1,1));
+ const hip=Math.atan2(-z,height)-Math.atan2(L*Math.sin(knee),L+L*Math.cos(knee));
+ return [hip,knee];
+}
 function pose(dt,speed,air,mode){
- const g=styles[selected],strength=mode==='idle'?0:Math.min(1,speed);
- phase=(phase+dt*(mode==='run'?11.8:7.7))%62831.85;
- const gait=Z.walkPose(selected,phase,strength);
- let run=mode==='run'?1:0;
- const sway=gait.sway;const breathe=Math.sin(performance.now()*.002)*.014;
- const soften=1-Math.exp(-dt*17);
- body.position.y+=(.99+Math.abs(gait.leg)*.044+gait.bob*.7+run*.015-breathe-body.position.y)*soften;
- body.rotation.z+=(sway*.56-body.rotation.z)*soften;
- chest.rotation.x+=(gait.lean*.38+run*.12+(air?-.04:0)-chest.rotation.x)*soften;
- chest.rotation.y+=(gait.leg*.12-chest.rotation.y)*soften;
- head.rotation.y+=(gait.sway*.45-head.rotation.y)*soften;
- for(const {s,hip,knee,foot,shoulder,elbow} of rigs){
-   let leg=gait.leg*s*(1+run*.13),arm=-gait.arm*s*(1+run*.2);
-   if(air){leg=s>0?-.42:.32;arm=s>0?-.85:-.58}
-   const kneeAngle=air?(.65+(s>0?.25:0)):Math.max(0,-leg)*gait.knee*.9;
-   hip.rotation.x+=(leg-hip.rotation.x)*soften;
-   hip.rotation.z+=(gait.sway*.23*s-hip.rotation.z)*soften;
-   knee.rotation.x+=(kneeAngle-knee.rotation.x)*soften;
-   foot.rotation.x+=(-kneeAngle*.38-leg*.17-foot.rotation.x)*soften;
-   shoulder.rotation.x+=(arm-shoulder.rotation.x)*soften;
-   shoulder.rotation.z+=(s*(.12+Math.abs(sway)*.7)-shoulder.rotation.z)*soften;
-   elbow.rotation.x+=(-.13- Math.max(0,-arm)*.6-run*.65-(air?.35:0)-elbow.rotation.x)*soften;
+ const g=styles[selected],strength=mode==='idle'?0:Math.min(1,speed),run=mode==='run'?1:0,soft=1-Math.exp(-dt*18);
+ gaitStrength+=(strength-gaitStrength)*(1-Math.exp(-dt*10));
+ phase=(phase+dt*(run?12.0:7.8)*(.35+gaitStrength*.65))%62831.85;
+ const gait=Z.walkPose(selected,phase,gaitStrength);
+ const cycle=phase*g.rate/(Math.PI*2),stride=(.12+g.leg*.29+run*.12)*gaitStrength;
+ const stance=run?.47:.60,footLift=(.07+g.knee*.11+run*.055)*gaitStrength;
+ const bounce=Math.abs(Math.sin(cycle*Math.PI*2))*.018*gaitStrength;
+ const baseHeight=.93-.12*stride-bounce+(run?-.025:0);
+ body.position.y+=(baseHeight-body.position.y)*soft;
+ body.rotation.z+=(gait.sway*.27-body.rotation.z)*soft;
+ chest.rotation.x+=(gait.lean*.32+run*.1+(air?.04:0)-chest.rotation.x)*soft;
+ chest.rotation.y+=(gait.leg*.10-chest.rotation.y)*soft;
+ head.rotation.y+=(gait.sway*.23-head.rotation.y)*soft;
+ head.rotation.x+=(-chest.rotation.x*.35-head.rotation.x)*soft;
+ for(const {s,hip,knee,foot,shoulder,elbow,hand} of rigs){
+   const u=((cycle+(s>0?0:.5))%1+1)%1;
+   const target=footTarget(u,stance,stride,footLift);
+   const h=Math.max(.31,body.position.y-.025-.092-target.y);
+   let [leg,bend]=limbIK(h,target.z);
+   let toe=target.tip,arm=-gait.arm*s*(1+run*.17);
+   if(air){leg=s>0?-.62:.29;bend=s>0?1.06:.71;toe=.15;arm=s>0?-.95:-.62}
+   hip.rotation.x+=(leg-hip.rotation.x)*soft;
+   hip.rotation.z+=(gait.sway*.10*s-hip.rotation.z)*soft;
+   knee.rotation.x+=(bend-knee.rotation.x)*soft;
+   foot.rotation.x+=(-leg-bend+toe-foot.rotation.x)*soft;
+   shoulder.rotation.x+=(arm-shoulder.rotation.x)*soft;
+   shoulder.rotation.z+=(s*(.13+Math.abs(gait.sway)*.3)-shoulder.rotation.z)*soft;
+   elbow.rotation.x+=(-.17-Math.max(0,-arm)*.56-run*.62-(air?.38:0)-elbow.rotation.x)*soft;
+   hand.rotation.x+=(-.06*arm-hand.rotation.x)*soft;
  }
 }
 let elapsed=0, clock=new T.Clock();
@@ -162,6 +248,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDel
  if(elapsed<.08)camera.position.copy(desired);else camera.position.lerp(desired,1-Math.exp(-dt*13));
  look.set(root.position.x,targetY,root.position.z);camera.lookAt(look);
  light.target.position.set(root.position.x,0,root.position.z);light.position.set(root.position.x-18,34,root.position.z+13);
+ atmosphere.position.copy(camera.position);
  renderer.render(scene,camera)
 }
 selectStyle(selected);chooseOutfit(outfit);setMotion('walk');$('loading').hidden=true;frame();
