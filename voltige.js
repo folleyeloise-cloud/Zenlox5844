@@ -1,6 +1,7 @@
 import { effects, sounds } from './voltige-fx.js?v=26';
 import { actors } from './voltige-acteurs.js?v=26';
-import { makeCity } from './voltige-ville.js?v=26';
+import { makeCity } from './voltige-ville.js?v=27';
+import { setupParty } from './voltige-party.js?v=27';
 export function boot(T) {
   const $ = (id) => document.getElementById(id),
     K = window.ZenKit,
@@ -38,6 +39,7 @@ export function boot(T) {
     scene.add(shading);
     return shading;
   });
+  let free = false, selectedFree = false;
   let mode = 'intro',
     nextMode = '',
     time = 0,
@@ -172,6 +174,7 @@ export function boot(T) {
     won = 0;
   let lastBest = 0,
     record = false;
+  const party = setupParty({T, scene, hero, state:()=>[p.x,p.y,p.z,heroes[active].root.rotation.y,active,air,boost], notify:(s)=>notify(s,3)});
   const pauseBox = $('menu'),
     stick = $('stick'),
     pad = $('pad');
@@ -181,6 +184,11 @@ export function boot(T) {
     toastUntil = simTime + duration;
   }
   function hud() {
+    if (free) {
+      $('task').textContent = 'Balade libre';
+      $('counter').textContent = Math.round(p.y - ground()) + ' m';
+      return;
+    }
     const n = phase === 0 ? passed : phase === 1 ? downed : Math.max(0, enemies[5].hp);
     const max = [gates.length, 5, 24][phase];
     $('task').textContent =
@@ -232,7 +240,7 @@ export function boot(T) {
     $('shot').classList.remove('pressed');
   }
   function ground() {
-    return p.z >= -6.7 ? 0 : -11.89;
+    return free ? city.freeFloor(p.x,p.z) : p.z >= -6.7 ? 0 : -11.89;
   }
   function nextRing() {
     const needed = passed % 2;
@@ -287,7 +295,9 @@ export function boot(T) {
     if (stage === 2) notify('Cyclone arrive ! Esquive avec le joystick.', 4.5);
     hud();
   }
-  function start(i, challenge = false) {
+  function start(i, challenge = false, roam = false) {
+    free = roam;
+    if (!free) party.leave();
     relay = challenge;
     gates = relay ? relayCourse : standard;
     if (relay) i = 0;
@@ -315,12 +325,23 @@ export function boot(T) {
     $('intro').hidden = true;
     $('playing').hidden = false;
     $('impact').style.opacity = 0;
-    $('guide').hidden = false;
+    $('guide').hidden = free;
+    $('shield').hidden = free;
+    $('missionTrack').hidden = free;
+    $('friends').hidden = !free;
+    $('stage').classList.toggle('free', free);
+    $('shot').textContent = free ? 'Descendre' : 'Tir';
+    $('pc').textContent = free ? 'ZQSD / WASD · Espace pour monter · F pour descendre · E pour changer' : 'ZQSD / WASD · Espace pour le pouvoir · F pour tirer · E pour changer';
     fx.clear();
     fx.ui.visible = true;
     switchTo(i, true);
     heroes[i].root.rotation.y = Math.PI;
-    phaseStart(0);
+    if (free) {
+      phase = 0; passed = 0; health = 5; closest = threat = null;
+      enemies.forEach(d=>{d.hp=0; d.root.visible=false;});
+      fx.gate.visible=false; fx.aim(null); $('warning').hidden=true;
+      notify('Explore Solis à ton rythme !',5); hud();
+    } else phaseStart(0);
     resize();
     positionCamera(0, true);
     const history = Z.read('zenRecent', []);
@@ -328,6 +349,7 @@ export function boot(T) {
       Z.write('zenRecent', ['voltige', ...history.filter((id) => id !== 'voltige')].slice(0, 9));
   }
   function backToIntro() {
+    party.leave();
     clearInput();
     mode = 'intro';
     pauseBox.close();
@@ -343,6 +365,10 @@ export function boot(T) {
     nextMode = reason;
     $('relay').hidden = reason !== 'won' || relay;
     $('relayHelp').hidden = reason === 'intro' || !relay;
+    const freeHelp = reason === 'intro' ? selectedFree : free;
+    $('freeHelp').hidden = !freeHelp;
+    $('missionHelp').hidden = freeHelp;
+    $('missionKeys').hidden = freeHelp;
     $('panelLabel').textContent = relay && reason !== 'intro' ? 'VOLTIGE · RELAIS' : 'VOLTIGE';
     mode = 'menu';
     const help = reason === 'intro' || reason === 'pause';
@@ -458,8 +484,8 @@ export function boot(T) {
       tap.set(id, e.pointerId);
       b.classList.add('pressed');
       audio.unlock();
-      if (id === 'shot' && shootTime <= 0 && !ending) fire();
-      if (id === 'power' && !active && !tether && !ending) catchLine();
+      if (id === 'shot' && !free && shootTime <= 0 && !ending) fire();
+      if (id === 'power' && !free && !active && !tether && !ending) catchLine();
     };
     b.onpointerup =
       b.onpointercancel =
@@ -480,7 +506,7 @@ export function boot(T) {
   };
   canvas.onpointermove = (e) => {
     if (e.pointerId !== drag?.id) return;
-    spin = clamp(spin - (e.clientX - drag.x) * 0.008, -1.03, 1.03);
+    spin = free ? (spin - (e.clientX - drag.x) * 0.008) % (Math.PI*2) : clamp(spin - (e.clientX - drag.x) * 0.008, -1.03, 1.03);
     pan = clamp(pan + (e.clientY - drag.y) * 0.006, -0.28, 0.65);
     drag.x = e.clientX;
     drag.y = e.clientY;
@@ -497,6 +523,15 @@ export function boot(T) {
     if (!ending) panel('pause');
   };
   $('how').onclick = () => panel('intro');
+  function chooseFree(value) {
+    selectedFree=value;
+    $('freeMode').setAttribute('aria-pressed',String(value));
+    $('missionMode').setAttribute('aria-pressed',String(!value));
+    $('modeDesc').textContent=value ? 'Explore la ville à ton rythme, seul ou entre amis.' : 'Protège Solis des drones de Cyclone.';
+  }
+  $('freeMode').onclick=()=>chooseFree(true);
+  $('missionMode').onclick=()=>chooseFree(false);
+  $('friends').onclick=()=>{clearInput();party.show();};
   $('relay').onclick = () => {
     if (nextMode !== 'won' || !pauseBox.open) return;
     pauseBox.close();
@@ -511,10 +546,10 @@ export function boot(T) {
   for (const b of document.querySelectorAll('[data-start]'))
     b.onclick = () => {
       b.blur();
-      start(+b.dataset.start);
+      start(+b.dataset.start, false, selectedFree);
     };
   addEventListener('keydown', (e) => {
-    if (mode !== 'playing' || ending || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (mode !== 'playing' || ending || $('partyDialog').open || e.altKey || e.ctrlKey || e.metaKey) return;
     const key = e.key.toLowerCase();
     if (
       ![
@@ -542,13 +577,13 @@ export function boot(T) {
     else if (key === 'e') swap();
     else {
       keys.add(key);
-      if (key === 'f' && shootTime <= 0) fire();
+      if (!free && key === 'f' && shootTime <= 0) fire();
     }
   });
   addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
   function onBlur() {
     clearInput();
-    if (mode === 'playing' && !ending) panel('pause');
+    if (mode === 'playing' && !ending && !$('partyDialog').open) panel('pause');
   }
   addEventListener('blur', onBlur);
   document.addEventListener('visibilitychange', () => {
@@ -589,7 +624,7 @@ export function boot(T) {
     fx.aim(closest);
   }
   function fire() {
-    if (ending) return;
+    if (ending || free) return;
     // Fast guided shots from the right gauntlet.
     const t = target(closest) && closest.root.position.distanceTo(p) < 65 ? closest : null;
     const palm = heroes[active].gun.getWorldPosition(V());
@@ -773,6 +808,25 @@ export function boot(T) {
       }
     }
   }
+  function roamPhysics(dt, forward, side, powered, descending) {
+    const speed = powered ? (active ? 32 : 27) : 14;
+    const cs = Math.cos(spin), sn = Math.sin(spin);
+    v.x = chase(v.x,(side*cs-forward*sn)*speed,dt,7);
+    v.z = chase(v.z,(-side*sn-forward*cs)*speed,dt,7);
+    v.y = chase(v.y,descending ? -15 : powered ? 19 : 0,dt,7);
+    const floor = ground();
+    p.y = clamp(p.y+v.y*dt,floor,112);
+    if(p.y<=floor || p.y>=112) v.y=0;
+    const nextX=clamp(p.x+v.x*dt,-112,112);
+    const nextZ=clamp(p.z+v.z*dt,-1070,24);
+    if(city.freeFloor(nextX,p.z)<=p.y+.15) p.x=nextX; else v.x=0;
+    if(city.freeFloor(p.x,nextZ)<=p.y+.15) p.z=nextZ; else v.z=0;
+    p.y = Math.max(p.y,ground());
+    tether=powered && !active;
+    if(tether) wireEnd.set(p.x+8*cs,Math.min(126,p.y+15),p.z-12*cs);
+    centre.copy(p);centre.y+=1;
+    lastPower=powered;
+  }
   function positionCamera(dt, snap = false) {
     const ratio = camera.aspect;
     const d = ratio < 0.58 ? 5.95 : ratio > 1.5 ? 5.32 : 5.7;
@@ -780,13 +834,13 @@ export function boot(T) {
     const pitch = 0.113 + pan;
     const dist = d + boost * 0.75;
     viewPos.set(
-      clamp(p.x + Math.sin(yaw) * dist, -15.8, 15.8),
+      free ? p.x + Math.sin(yaw) * dist : clamp(p.x + Math.sin(yaw) * dist, -15.8, 15.8),
       Math.max(ground() + 0.65, p.y + 1.98 + Math.sin(pitch) * dist),
       p.z + Math.cos(yaw) * dist,
     );
     if (snap) camera.position.copy(viewPos);
     else camera.position.lerp(viewPos, 1 - Math.exp(-dt * 14));
-    if (p.z <= -6.7 && p.y < 0) {
+    if (!free && p.z <= -6.7 && p.y < 0) {
       if (camera.position.z > -6.85 && p.y > -2.6) camera.position.y = Math.max(camera.position.y, 0.8);
       else camera.position.z = Math.min(camera.position.z, -6.85);
     }
@@ -853,7 +907,7 @@ export function boot(T) {
     armTime = Math.max(0, armTime - dt);
     $('impact').style.opacity = clamp((hurt - 0.75) * 1.76, 0, 1);
     if (simTime > toastUntil) $('message').textContent = '';
-    if (!drag) {
+    if (!free && !drag) {
       follow -= dt;
       if (follow <= 0) {
         spin = chase(spin, 0, dt, 4);
@@ -867,19 +921,20 @@ export function boot(T) {
     const sx = analogX + key('d', 'arrowright') - key('a', 'q', 'arrowleft');
     const sy = -analogY + key('w', 'z', 'arrowup') - key('s', 'arrowdown');
     const mag = Math.max(1, Math.hypot(sx, sy));
-    enemiesUpdate(dt);
-    getDest();
+    if(!free){enemiesUpdate(dt);getDest();}
     const loops = Math.max(1, Math.ceil(dt * 100));
     for (let i = 0; i < loops; i++) {
-      getDest();
-      physics(dt / loops, sy / mag, sx / mag, powered);
+      if(free) roamPhysics(dt/loops,sy/mag,sx/mag,powered,firing);
+      else {getDest(); physics(dt / loops, sy / mag, sx / mag, powered);}
     }
+    if (!free) {
     getDest();
     if (firing && shootTime <= 0) fire();
     enemyFire(dt);
     for (const enemy of enemies)
       if (enemy.hp > 0) enemy.core.scale.setScalar(chase(enemy.core.scale.x, 1, dt, 14));
     fx.bullets(dt, centre, hurtPlayer, hitEnemy);
+    } else hud();
     if (mode !== 'playing') return;
     const h = heroes[active],
       speed = Math.hypot(v.x, v.z);
@@ -887,7 +942,7 @@ export function boot(T) {
       inAir = p.y > ground() + 0.18;
     boost = chase(boost, powered ? Math.min(1, speed / 16) : 0, dt, 6);
     air = chase(air, inAir ? 1 : 0, dt, 8);
-    const angle = Math.atan2(
+    const angle = free ? (speed>.1 ? Math.atan2(v.x,v.z) : h.root.rotation.y) : Math.atan2(
       firing && closest ? closest.root.position.x - p.x : v.x,
       firing && closest ? closest.root.position.z - p.z : Math.min(-3, v.z),
     );
@@ -915,7 +970,7 @@ export function boot(T) {
     fx.rope(tether, h.grip.getWorldPosition(tip), wireEnd);
     fx.update(dt, time, p, speed);
     positionCamera(dt);
-    guide();
+    if(!free) guide();
   }
 
   const clock = new T.Clock();
@@ -923,7 +978,8 @@ export function boot(T) {
     const dt = Math.min(0.06, clock.getDelta());
     time += dt;
     if (mode === 'intro' || (mode === 'menu' && nextMode === 'intro')) showcase();
-    if (mode === 'playing') flyFrame(dt);
+    if (mode === 'playing' && !$('partyDialog').open) flyFrame(dt);
+    if(free) party.tick(dt,time);
     city(time);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);

@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#10172e" />
     <meta name="referrer" content="no-referrer" />
     <title>Voltige · ZENLOX 3D WORLD</title>
-    <link rel="stylesheet" href="voltige.css?v=26" />
+    <link rel="stylesheet" href="voltige.css?v=27" />
   </head>
   <body>
     <main id="stage">
@@ -30,10 +30,10 @@
         </header>
         <div id="introTitle">
           <h1>VOLTIGE</h1>
-          <p>Protège Solis des drones de Cyclone.</p>
+          <p id="modeDesc">Protège Solis des drones de Cyclone.</p>
         </div>
         <div id="pick">
-          <p>Choisis ton héros</p>
+          <div class="gameModes" role="group" aria-label="Mode de jeu"><button id="missionMode" class="glass" aria-pressed="true">Mission</button><button id="freeMode" class="glass" aria-pressed="false">Balade libre</button></div><p>Choisis ton héros</p>
           <div class="choices">
             <button data-start="0" id="sillage" class="mint">
               <b>Sillage</b><span>Grappin magnétique</span>
@@ -50,9 +50,9 @@
           <button class="glass square" id="pause" aria-label="Pause"><i class="pause-icon"></i></button>
           <div class="glass" id="mission">
             <div class="spread"><b id="task">Anneaux</b><strong id="counter"></strong></div>
-            <div class="track"><div id="amount"></div></div>
+            <div class="track" id="missionTrack"><div id="amount"></div></div>
           </div>
-          <div id="shield" class="glass">
+          <button id="friends" class="glass" hidden>Amis · 1/6</button><div id="shield" class="glass">
             <span>Bouclier</span>
             <div id="hearts"></div>
           </div>
@@ -85,7 +85,7 @@
           <h2 id="panelTitle"></h2>
           <p id="summary" hidden></p>
           <div id="details">
-            <p id="relayHelp" hidden>
+            <p id="freeHelp" hidden><b>Balade libre</b> • Joystick pour avancer, glisse sur l’écran pour tourner la caméra, maintiens le pouvoir pour monter et Descendre pour revenir au sol. Ouvre Amis pour jouer ensemble.</p><div id="missionHelp"><p id="relayHelp" hidden>
               <b>Défi relais</b> • Traverse les anneaux turquoise avec Sillage et les orange avec Orbite. Le
               nom du héros à utiliser apparaît en haut.
             </p>
@@ -102,7 +102,7 @@
               Maintiens <strong>Tir</strong> pour viser les drones automatiquement. Touche
               <strong>Changer</strong> pour passer d’un héros à l’autre.
             </p>
-            <p class="keyboard">
+            </div><p class="keyboard" id="missionKeys">
               Clavier • ZQSD ou WASD, Espace pour le pouvoir, F pour tirer, E pour changer, Échap pour la
               pause.
             </p>
@@ -124,6 +124,16 @@
           <a href="index.html?v=26">Retour à ZENLOX</a>
         </div>
       </dialog>
+      <dialog id="partyDialog">
+        <div class="modal">
+          <h2>Balade entre amis</h2>
+          <p>Jusqu’à 6 joueurs. Partage le code uniquement avec des amis que tu connais.</p>
+          <p id="partyStatus" role="status">Choisis de créer ou rejoindre une salle.</p>
+          <div id="partyLobby"><button class="mint" id="createParty">Créer une salle</button><label for="partyCode">Code de ton ami</label><input id="partyCode" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="CODE À 10 CARACTÈRES"><button class="glass" id="joinParty">Rejoindre</button></div>
+          <div id="partyConnected" hidden><p>Code de salle</p><strong id="partyRoom"></strong><p id="partyCount"></p><button class="glass" id="copyParty">Copier le code</button><button class="glass" id="leaveParty">Quitter la salle</button></div>
+          <button class="mint" id="closeParty">Retour au jeu</button>
+        </div>
+      </dialog>
     </main>
     <script src="zen-profile.js?v=26"></script>
     <script src="zen-kit.js?v=26"></script>
@@ -142,7 +152,7 @@
           import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(
             () => import('https://unpkg.com/three@0.160.0/build/three.module.js'),
           ),
-          import('./voltige.js?v=26'),
+          import('./voltige.js?v=27'),
         ]);
         game.boot(T);
         clearTimeout(wait);

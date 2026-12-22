@@ -182,7 +182,7 @@ export function makeCity(T, scene, camera) {
     return new T.MeshBasicMaterial({ map: tex });
   }
   const glass = [0, 1, 2, 3].map(facade);
-  const beacons = [];
+  const beacons = [], roofs = [];
   function tower(x, z, w, d, top, layer) {
     const bottom = -47,
       type = Math.floor(rand() * 4);
@@ -203,6 +203,7 @@ export function makeCity(T, scene, camera) {
             : warm
               ? 0xd4e3ff
               : 0xffe6dc;
+    roofs.push({x,z,w,d,top:top+0.45});
     const colors = [0xff9d55, 0x51e9ec, 0xff6490, 0xffcf70];
     const c = colors[type],
       h = top - bottom;
@@ -213,6 +214,7 @@ export function makeCity(T, scene, camera) {
     if (layer > 1) return;
     if (rand() > 0.4) {
       const a = rand() * 6 + 2;
+      roofs.push({x,z,w:w*.67,d:d*.64,top:top+a+0.4});
       block(x, top + a / 2, z, w * 0.65, a, d * 0.62, 0x45496f);
       block(x, top + a, z, w * 0.66, 0.2, d * 0.63, 0xe29d89);
       if (rand() > 0.44) {
@@ -257,6 +259,7 @@ export function makeCity(T, scene, camera) {
       const x = s * (25 + rand() * 85),
         z = -i * 42 + 20;
       const top = 30 + rand() * 50;
+      roofs.push({x,z,w:8,d:10,top:top+6.3});
       block(x, top / 2 - 21, z, 8, top + 42, 10, 0x24386c);
       block(x, top + 3, z, 3, 6, 6, 0x38376c);
       block(x, top + 6, z, 3, 0.4, 6, 0xff9c6f);
@@ -275,6 +278,7 @@ export function makeCity(T, scene, camera) {
       for (let k = 0; k < 3; k++) block(side * 5, -11.92, z + k * 7, 0.16, 0.06, 3.5, 0x9ca6c8);
     }
   }
+  block(0, -12.47, -535, 246, 0.65, 1150, 0x1b2840);
   block(0, -12.3, -535, 38, 0.62, 1150, 0x202b4d);
   block(0, -12, -535, 0.4, 0.14, 1150, 0xffb56f);
   // Overhead rail lines and trees on the green avenue leave clearance for the flight path.
@@ -333,7 +337,7 @@ export function makeCity(T, scene, camera) {
   cars.forEach((car, i) => traffic.setColorAt(i, new T.Color(i % 3 ? 0xffce8a : 0x82eafc)));
   traffic.frustumCulled = false;
   scene.add(traffic);
-  return function updateCity(t) {
+  function updateCity(t) {
     sky.position.copy(camera.position);
     for (let i = 0; i < cars.length; i++) {
       const car = cars[i];
@@ -344,5 +348,12 @@ export function makeCity(T, scene, camera) {
       traffic.setMatrixAt(i, obj.matrix);
     }
     traffic.instanceMatrix.needsUpdate = true;
+  }
+  updateCity.freeFloor = (x,z) => {
+    let floor = Math.abs(x) <= 12.15 && z >= -6.7 && z <= 24.7 ? 0 : -11.89;
+    for (const r of roofs)
+      if (Math.abs(x-r.x) <= r.w*.5+.5 && Math.abs(z-r.z) <= r.d*.5+.5) floor = Math.max(floor,r.top);
+    return floor;
   };
+  return updateCity;
 }
