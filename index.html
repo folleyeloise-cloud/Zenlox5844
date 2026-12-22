@@ -932,7 +932,7 @@
             <div class="swatches" id="skin"></div>
             <label class="field">Skate</label>
             <div class="swatches" id="board"></div>
-            <label class="field">Animation de marche<select id="walkSelect"></select></label><p class="notice" id="walkDescription">Aperçu de la démarche · gratuite</p><button id="saveAvatar" class="primary">Enregistrer</button>
+            <label class="field">Animation de marche<select id="walkSelect"></select></label><p class="notice" id="walkDescription">Aperçu de la démarche · gratuite</p><a class="ghost" href="motion.html?v=1">Tester dans Motion Park en 3D</a><button id="saveAvatar" class="primary">Enregistrer</button>
             <p class="notice" id="avatarMsg" role="status"></p>
           </div>
         </div>
@@ -989,6 +989,15 @@
     <script>
       const Z = window.ZenProfile,
         games = [
+          {
+            id: 'motion',
+            name: 'Motion Park',
+            type: 'Simulation',
+            description: '12 démarches de sport, essais et balade libre',
+            tags: 'animation marche course sport mouvement avatar',
+            url: 'motion.html?v=1',
+            image: 'speed.jpg',
+          },
           {
             id: 'eggs3d',
             name: 'Steal an Egg 3D',
