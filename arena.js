@@ -139,9 +139,9 @@ export function arena({
     const target = foes.filter((f) => f.g.visible).sort((a, b) => dist(a.g) - dist(b.g))[0];
     if (target && dist(target.g) < 39) shoot(p.position, target.g.position, target);
   }
-  function hitOpponent(t) {
+  function hitOpponent(t,byPlayer=false) {
     if (!t.g.visible) return;
-    t.life--;
+    t.life=Math.max(0,t.life-(byPlayer&&!online?play.power.strength:1));
     t.bar.scale.x = (1.5 * t.life) / t.max;
     if (t.life > 0) return;
     t.g.visible = false;
@@ -183,7 +183,7 @@ export function arena({
           damage();
           if (status !== 'fight') return;
         } else {
-          hitOpponent(t);
+          hitOpponent(t,true);
           if (status !== 'fight') return;
         }
       } else q.addScaledVector(v, step);

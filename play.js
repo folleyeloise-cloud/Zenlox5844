@@ -122,7 +122,7 @@ window.ZenPlay = function (T, scene, player, opt) {
       world +
       ' · ' +
       local.name +
-      (duo ? ' · Duo' : power.speed !== 1 || power.jump !== 1 ? ' · Pouvoirs' : '');
+      (duo ? ' · Duo' : power.speed !== 1 || power.jump !== 1 || power.strength !== 1 || power.luck !== 1 ? ' · Pouvoirs' : '');
   }
   function open(markup, title) {
     dlg.className = '';
@@ -144,7 +144,7 @@ window.ZenPlay = function (T, scene, player, opt) {
     }
     opt.clear();
     dlg.className = 'panelMode';
-    dlg.innerHTML = '<iframe title="Panel admin" src="admin.html?v=26"></iframe>';
+    dlg.innerHTML = '<iframe title="Panel admin" src="admin.html?v=33"></iframe>';
     dlg.showModal();
   }
   dlg.addEventListener('close', () => {

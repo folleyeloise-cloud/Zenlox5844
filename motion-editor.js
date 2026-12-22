@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 $('retry').onclick=()=>location.reload();
 async function start(){
  let T;try{T=await import('./three-local.module.js')}catch{try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch{T=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}}
- const Z=window.ZenProfile, clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rad=n=>n*Math.PI/180;
+ const Z=window.ZenProfile,K=window.ZenKit, clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rad=n=>n*Math.PI/180;
  const items={
   block:['Bloc','🧱','build','#7496a7'],platform:['Plateforme','▰','build','#647986'],wall:['Mur','▥','build','#925e49'],pillar:['Pilier','▮','build','#bacbd1'],arch:['Arche','∩','build','#a6c5cc'],roof:['Toit','⌂','build','#a7654a'],
   ramp:['Rampe','◢','sport','#c38e61'],stairs:['Escalier','▟','sport','#829b9f'],skateramp:['Tremplin','⤴','sport','#8aafa6'],rail:['Rail','━','sport','#90a5b4'],hurdle:['Haie','╥','sport','#d5a064'],hoop:['Panier','🏀','sport','#e19b52'],checkpoint:['Anneau','◉','sport','#6ef5c0'],
@@ -146,7 +146,7 @@ async function start(){
  $('newMap').onclick=()=>{if(!canLeave())return;loadMap(fresh('Carte '+(library.length+1)),true);tab('objects');status('Nouvelle carte.');};
  let exchangeMode='share';const dlg=$('exchange');
  function shareText(){const url=new URL(location.href);url.hash='map='+pack(map);return url.href}
- $('shareMap').onclick=()=>{exchangeMode='share';$('exchangeTitle').textContent='Partager ma carte';$('exchangeHelp').textContent='Copie le lien pour qu’un ami puisse ouvrir une copie de ta carte dans son navigateur. Pour une grande carte, envoie le fichier JSON.';$('mapCode').value=location.hostname==='appassets.androidplatform.net'?'https://folleyeloise-cloud.github.io/Zenlox5844/motion-editor.html?v=1#map='+pack(map):shareText();$('exchangeAction').textContent='Copier le lien';$('exchangeStatus').textContent='';$('downloadMap').hidden=false;$('fileLabel').hidden=true;dlg.showModal()};
+ $('shareMap').onclick=()=>{exchangeMode='share';$('exchangeTitle').textContent='Partager ma carte';$('exchangeHelp').textContent='Copie le lien pour qu’un ami puisse ouvrir une copie de ta carte dans son navigateur. Pour une grande carte, envoie le fichier JSON.';$('mapCode').value=location.hostname==='appassets.androidplatform.net'?'https://folleyeloise-cloud.github.io/Zenlox5844/motion-editor.html?v=2#map='+pack(map):shareText();$('exchangeAction').textContent='Copier le lien';$('exchangeStatus').textContent='';$('downloadMap').hidden=false;$('fileLabel').hidden=true;dlg.showModal()};
  $('importMap').onclick=()=>{exchangeMode='import';$('exchangeTitle').textContent='Importer une carte';$('exchangeHelp').textContent='Colle le lien ou le code reçu, ou ouvre un fichier JSON.';$('mapCode').value='';$('exchangeAction').textContent='Importer';$('exchangeStatus').textContent='';$('downloadMap').hidden=true;$('fileLabel').hidden=false;dlg.showModal()};
  $('closeExchange').onclick=()=>dlg.close();
  function importText(s){try{let m=parse(s);if(!canLeave())return;loadMap(m,true);dlg.close();tab('objects');status('Carte importée. Tu peux la modifier et l’enregistrer.')}catch(e){$('exchangeStatus').textContent=e.message||'Carte invalide.'}}
@@ -179,7 +179,7 @@ async function start(){
  canvas.onpointerup=e=>{const a=pointers.get(e.pointerId);if(a&&!gesture&&!playing&&a.button===0)pick(e);pointers.delete(e.pointerId)};canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);canvas.addEventListener('wheel',e=>{e.preventDefault();if(playing)playDist=clamp(playDist*Math.exp(e.deltaY*.001),3,12);else dist=clamp(dist*Math.exp(e.deltaY*.001),4,map.size*1.6)},{passive:false});
  // Shared avatar and collision/parkour physics.
  const athlete=window.zenAthlete(T,scene,renderer),avatar=athlete.root;avatar.visible=false;
- let feet=new T.Vector3(),vel=new T.Vector2(),vy=0,grounded=true,jx=0,jy=0,padId=null;const keys=new Set();
+ let boost=1,feet=new T.Vector3(),vel=new T.Vector2(),vy=0,grounded=true,jx=0,jy=0,padId=null;const keys=new Set();
  function surfaces(x,z){
   const result=[];
   for(const a of map.objects){const g=meshes.get(a.id);if(!g)continue;const dx=x-a.pos[0],dz=z-a.pos[2],r=rad(a.ry),lx=(dx*Math.cos(r)-dz*Math.sin(r))/a.scale[0],lz=(dx*Math.sin(r)+dz*Math.cos(r))/a.scale[2];
@@ -190,14 +190,14 @@ async function start(){
  function wallAt(x,z,y,step){for(const [bottom,top] of surfaces(x,z))if(bottom<y+1.55&&top>y+step)return true;return false}
  function respawn(){feet.set(...map.spawn);feet.y=floorAt(feet.x,feet.z,Math.max(feet.y+.28,.5));vel.set(0,0);vy=0;grounded=true;avatar.position.copy(feet);avatar.rotation.y=0;}
  function clearKeys(){keys.clear();jx=jy=0;padId=null;$('stick').style.transform='none';}
- function switchPlay(on){if(playing===on)return;playing=on;clearKeys();document.body.classList.toggle('playing',on);$('edit').setAttribute('aria-pressed',String(!on));$('play').hidden=on;$('backEdit').hidden=!on;$('gameControls').hidden=!on;$('hint').hidden=on;$('cameraPad').hidden=on;$('cameraTools').hidden=on;avatar.visible=on;grid.visible=!on;spawnMarker.visible=!on;highlight();if(on){running=false;$('run').setAttribute('aria-pressed','false');respawn();playOrbit=Math.PI+.3;playPitch=.22;playDist=5.2;}else{status('Retour à l’éditeur.')}resize();updateUI()}
+ function switchPlay(on){if(playing===on)return;playing=on;clearKeys();document.body.classList.toggle('playing',on);$('edit').setAttribute('aria-pressed',String(!on));$('play').hidden=on;$('backEdit').hidden=!on;$('gameControls').hidden=!on;$('hint').hidden=on;$('cameraPad').hidden=on;$('cameraTools').hidden=on;avatar.visible=on;grid.visible=!on;spawnMarker.visible=!on;highlight();if(on){boost=K.motionBoost();running=false;$('run').setAttribute('aria-pressed','false');respawn();playOrbit=Math.PI+.3;playPitch=.22;playDist=5.2;}else{status('Retour à l’éditeur.')}resize();updateUI()}
  $('edit').onclick=$('backEdit').onclick=()=>switchPlay(false);$('play').onclick=()=>switchPlay(true);$('respawn').onclick=respawn;
- $('run').onclick=()=>{running=!running;$('run').setAttribute('aria-pressed',String(running))};function jump(){if(playing&&grounded){vy=6.9;grounded=false}}$('jump').onclick=jump;
+ $('run').onclick=()=>{running=!running;$('run').setAttribute('aria-pressed',String(running))};function jump(){if(playing&&grounded){vy=6.9*Math.sqrt(boost);grounded=false}}$('jump').onclick=jump;
  const pad=$('joystick');function updatePad(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,range=r.width*.33,d=Math.max(range,Math.hypot(x,y));jx=x/d;jy=y/d;$('stick').style.transform='translate('+jx*range+'px,'+jy*range+'px)'}
  pad.onpointerdown=e=>{if(padId!==null)return;padId=e.pointerId;pad.setPointerCapture(e.pointerId);updatePad(e)};pad.onpointermove=e=>{if(e.pointerId===padId)updatePad(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===padId)clearKeys()};
  const movingKeys=['z','q','s','d','w','a','arrowleft','arrowup','arrowright','arrowdown',' ','shift'];addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(playing&&movingKeys.includes(k)){e.preventDefault();keys.add(k);if(k===' '&&!e.repeat)jump()}else if(!playing&&e.ctrlKey&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)&&k==='z'){e.preventDefault();historyStep(!e.shiftKey)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{clearKeys();pointers.clear()});
  function updatePlayer(dt){
-  const k=(...names)=>names.some(n=>keys.has(n))?1:0;let x=jx+k('d','arrowright')-k('q','a','arrowleft'),z=-jy+k('z','w','arrowup')-k('s','arrowdown'),len=Math.max(1,Math.hypot(x,z));x/=len;z/=len;const fast=running||keys.has('shift'),cap=fast?6.6:3.3,dx=(x*Math.cos(playOrbit)-z*Math.sin(playOrbit))*cap,dz=(-x*Math.sin(playOrbit)-z*Math.cos(playOrbit))*cap;
+  const k=(...names)=>names.some(n=>keys.has(n))?1:0;let x=jx+k('d','arrowright')-k('q','a','arrowleft'),z=-jy+k('z','w','arrowup')-k('s','arrowdown'),len=Math.max(1,Math.hypot(x,z));x/=len;z/=len;const fast=running||keys.has('shift'),cap=(fast?6.6:3.3)*boost,dx=(x*Math.cos(playOrbit)-z*Math.sin(playOrbit))*cap,dz=(-x*Math.sin(playOrbit)-z*Math.cos(playOrbit))*cap;
   vel.x+=(dx-vel.x)*(1-Math.exp(-dt*12));vel.y+=(dz-vel.y)*(1-Math.exp(-dt*12));const edge=map.size/2-.4;
   let nx=clamp(feet.x+vel.x*dt,-edge,edge),nz=clamp(feet.z+vel.y*dt,-edge,edge),step=grounded?.36:.06;
   if(!wallAt(nx,feet.z,feet.y,step))feet.x=nx;else vel.x=0;

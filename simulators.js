@@ -81,12 +81,9 @@ export function simulators(a) {
     const level = () => 1 + Math.floor(state.xp / 6);
     function lift() {
       if (cooldown > 0) return;
-      state.xp++;
+      const before=level();state.xp=Math.min(999999,state.xp+play.power.strength);
       cooldown = 0.51;
-      if (state.xp % 6 === 0) {
-        K.reward(10);
-        toast('Niveau ' + level() + ' · +10 ZenCoins');
-      }
+      if(level()>before){const reward=K.reward(10*(level()-before));toast('Niveau '+level()+' · +'+reward+' ZenCoins');}
       save();
     }
     action('Soulever', lift);
@@ -117,7 +114,7 @@ export function simulators(a) {
         }
         p.scale.x = Math.min(1.63, 1 + level() * 0.046);
         label(
-          'Force ' + level() + ' · ' + (state.xp % 6) + '/6',
+          'Force ' + level() + ' · ' + (state.xp % 6) + '/6 · ×'+play.power.strength,
           'Maintiens Soulever. Au niveau 3, brise le rocher bleu.',
         );
       },
@@ -221,7 +218,7 @@ export function simulators(a) {
       const cost = state.owned.length ? 15 : 0;
       if (cost && !pay(cost)) return;
       const free = names.map((_, i) => i).filter((i) => !state.owned.includes(i));
-      const i = free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * 6);
+      const i=K.petPick(free.length?free:names.map((_,i)=>i),play.power.luck);
       if (!state.owned.includes(i)) state.owned.push(i);
       select(i);
       toast(names[i] + ' te suit !');

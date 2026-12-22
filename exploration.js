@@ -1,4 +1,4 @@
-import { setupMode } from './modes.js?v=32';
+import { setupMode } from './modes.js?v=33';
 import { districts } from './quartiers.js?v=26';
 export function explore(T, isTokyo) {
   const maps = [
