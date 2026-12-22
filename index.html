@@ -415,6 +415,15 @@
       .avatar-stand .leg.r {
         right: 44px;
       }
+      .avatar-stand {animation:walkBob var(--walk-cycle,1.2s) infinite linear;transform-style:preserve-3d}
+      .avatar-stand .leg,.avatar-stand .arm{transform-origin:50% 12%;animation:walkLeg var(--walk-cycle,1.2s) infinite ease-in-out}
+      .avatar-stand .arm{animation-name:walkArm}
+      .avatar-stand .leg.r,.avatar-stand .arm.r{animation-delay:calc(var(--walk-cycle,1.2s) / -2)}
+      .avatar-stand.robotWalk .leg,.avatar-stand.robotWalk .arm{animation-timing-function:steps(4)}
+      @keyframes walkLeg{0%,100%{transform:perspective(380px) rotateX(var(--walk-leg,25deg))}50%{transform:perspective(380px) rotateX(calc(-1 * var(--walk-leg,25deg)))}}
+      @keyframes walkArm{0%,100%{transform:perspective(380px) rotateX(calc(-1 * var(--walk-arm,20deg))) rotateZ(-4deg)}50%{transform:perspective(380px) rotateX(var(--walk-arm,20deg)) rotateZ(4deg)}}
+      @keyframes walkBob{0%,50%,100%{transform:translateY(0) rotate(var(--walk-lean,0deg))}25%,75%{transform:translateY(calc(-1 * var(--walk-bob,3px))) rotate(var(--walk-lean,0deg))}}
+      @media(prefers-reduced-motion:reduce){.avatar-stand,.avatar-stand .arm,.avatar-stand .leg{animation:none}}
       .field {
         display: block;
         margin: 10px 0;
@@ -860,7 +869,7 @@
             <span class="eyebrow">ACTION 3D · SOLO & AMIS</span>
             <h1>Voltige</h1>
             <p>Sauve Solis en mission ou explore la ville en balade libre, seul ou jusqu’à six amis.</p>
-            <a class="primary" data-launch="voltige" href="voltige.html?v=27">Jouer</a
+            <a class="primary" data-launch="voltige" href="voltige.html?v=28">Jouer</a
             ><a href="studio.html?v=26" class="ghost">＋ Créer un parcours</a>
           </div>
         </div>
@@ -885,7 +894,7 @@
               tour de rôle sur un seul appareil.
             </p>
           </div>
-          <a class="ghost" href="sky.html?v=26#duo=">Duo sur Sky</a>
+          <a class="ghost" href="sky.html?v=28#duo=">Duo sur Sky</a>
         </div>
       </section>
       <section id="library" hidden>
@@ -923,7 +932,7 @@
             <div class="swatches" id="skin"></div>
             <label class="field">Skate</label>
             <div class="swatches" id="board"></div>
-            <button id="saveAvatar" class="primary">Enregistrer</button>
+            <label class="field">Animation de marche<select id="walkSelect"></select></label><p class="notice" id="walkDescription">Aperçu de la démarche · gratuite</p><button id="saveAvatar" class="primary">Enregistrer</button>
             <p class="notice" id="avatarMsg" role="status"></p>
           </div>
         </div>
@@ -974,8 +983,8 @@
       </section>
       <footer class="footer"><span>ZENLOX 3D WORLD</span><span>Solo et duo sur invitation</span></footer>
     </main>
-    <script src="zen-profile.js?v=25"></script>
-    <script src="zen-kit.js?v=26"></script>
+    <script src="zen-profile.js?v=28"></script>
+    <script src="zen-kit.js?v=28"></script>
     <script src="course.js?v=25"></script>
     <script>
       const Z = window.ZenProfile,
@@ -986,7 +995,7 @@
             type: 'Simulation',
             description: 'Vole les œufs et protège ta base',
             tags: 'oeuf œufs gardiens vol bouclier',
-            url: 'worlds.html?map=eggs3d&v=26',
+            url: 'worlds.html?map=eggs3d&v=28',
             image: 'eggs3d.jpg',
           },
           {
@@ -995,7 +1004,7 @@
             type: 'Exploration',
             description: 'Grappin entre les tours',
             tags: 'Sillage super héros skatepark',
-            url: 'worlds.html?map=solis&v=26',
+            url: 'worlds.html?map=solis&v=28',
             image: 'solis.jpg',
           },
           {
@@ -1004,7 +1013,7 @@
             type: 'Parcours',
             description: 'Saute sur les rampes de Solis',
             tags: 'skate planche',
-            url: 'worlds.html?map=skate&v=26',
+            url: 'worlds.html?map=skate&v=28',
             image: 'skate.jpg',
           },
           {
@@ -1013,7 +1022,7 @@
             type: 'Simulation',
             description: 'Entraîne-toi et soulève des rochers',
             tags: 'muscles force haltères',
-            url: 'worlds.html?map=strength&v=26',
+            url: 'worlds.html?map=strength&v=28',
             image: 'strength.jpg',
           },
           {
@@ -1022,7 +1031,7 @@
             type: 'Action',
             description: 'Survis à 4 vagues de zombies',
             tags: 'survie tir',
-            url: 'worlds.html?map=survival&v=26',
+            url: 'worlds.html?map=survival&v=28',
             image: 'survival.jpg',
           },
           {
@@ -1031,7 +1040,7 @@
             type: 'Action',
             description: '8 bots ou un duel entre amis',
             tags: 'duo tir arène',
-            url: 'worlds.html?map=battle&v=26',
+            url: 'worlds.html?map=battle&v=28',
             image: 'battle.jpg',
           },
           {
@@ -1040,7 +1049,7 @@
             type: 'Simulation',
             description: 'Fais éclore 6 compagnons',
             tags: 'animaux oeufs œufs',
-            url: 'worlds.html?map=pet&v=26',
+            url: 'worlds.html?map=pet&v=28',
             image: 'pet.jpg',
           },
           {
@@ -1049,7 +1058,7 @@
             type: 'Simulation',
             description: 'Construis ta tour étage par étage',
             tags: 'construction empire',
-            url: 'worlds.html?map=tycoon&v=26',
+            url: 'worlds.html?map=tycoon&v=28',
             image: 'tycoon.jpg',
           },
           {
@@ -1058,7 +1067,7 @@
             type: 'Simulation',
             description: 'Bats ton record sur 1 km',
             tags: 'course vitesse',
-            url: 'worlds.html?map=speed&v=26',
+            url: 'worlds.html?map=speed&v=28',
             image: 'speed.jpg',
           },
           {
@@ -1067,7 +1076,7 @@
             type: 'Simulation',
             description: 'Pilote et personnalise tes bolides',
             tags: 'voiture garage',
-            url: 'worlds.html?map=car&v=26',
+            url: 'worlds.html?map=car&v=28',
             image: 'car.jpg',
           },
           {
@@ -1076,7 +1085,7 @@
             type: 'Parcours',
             description: '1 km et trois difficultés',
             tags: 'obstacles saut',
-            url: 'sky.html?obby=1&v=26',
+            url: 'sky.html?obby=1&v=28',
             image: 'obby.jpg',
           },
           {
@@ -1085,7 +1094,7 @@
             type: 'Simulation',
             description: 'Déniche des cristaux et des trésors',
             tags: 'mine pioche minerais',
-            url: 'worlds.html?map=mining&v=26',
+            url: 'worlds.html?map=mining&v=28',
             image: 'mining.jpg',
           },
           {
@@ -1094,7 +1103,7 @@
             type: 'Action',
             description: 'Mission et balade libre · 1 à 6 joueurs',
             tags: 'héro héros Sillage Orbite Solis Cyclone',
-            url: 'voltige.html?v=27',
+            url: 'voltige.html?v=28',
             image: 'voltige.jpg',
           },
           {
@@ -1102,7 +1111,7 @@
             name: 'Sky Circuit',
             type: 'Parcours',
             description: '184 sauts · 1 km',
-            url: 'sky.html?v=26',
+            url: 'sky.html?v=28',
             image: 'sky.jpg',
           },
           {
@@ -1110,7 +1119,7 @@
             name: 'Tokyo City',
             type: 'Exploration',
             description: 'Skate et ville japonaise',
-            url: 'tokyo-fixed.html?v=26',
+            url: 'tokyo-fixed.html?v=28',
             image: 'tokyo.jpg',
           },
           {
@@ -1118,7 +1127,7 @@
             name: 'Japan Village',
             type: 'Exploration',
             description: 'Village et cerisiers',
-            url: 'worlds.html?map=village&v=26',
+            url: 'worlds.html?map=village&v=28',
             image: 'village.jpg',
           },
           {
@@ -1126,7 +1135,7 @@
             name: 'Paradise Island',
             type: 'Exploration',
             description: 'Aventure tropicale',
-            url: 'worlds.html?map=island&v=26',
+            url: 'worlds.html?map=island&v=28',
             image: 'island.jpg',
           },
           {
@@ -1134,7 +1143,7 @@
             name: 'Cyber City',
             type: 'Exploration',
             description: 'Ville futuriste lumineuse',
-            url: 'worlds.html?map=cyber&v=26',
+            url: 'worlds.html?map=cyber&v=28',
             image: 'cyber.jpg',
           },
           {
@@ -1142,7 +1151,7 @@
             name: 'Zombie City',
             type: 'Exploration',
             description: 'Explore la ville abandonnée',
-            url: 'worlds.html?map=zombie&v=26',
+            url: 'worlds.html?map=zombie&v=28',
             image: 'zombie.jpg',
           },
           {
@@ -1328,9 +1337,20 @@
       };
       $('backDiscover').onclick = () => show('discover');
       let profile = Z.get();
+      for(const [id,preset] of Object.entries(Z.walkStyles)) $('walkSelect').add(new Option(preset.name,id));
+      $('walkSelect').value=profile.walk;
+      $('walkSelect').onchange=()=>{profile.walk=$('walkSelect').value;Z.setWalk(profile.walk);updatePreview();$('avatarMsg').textContent='Animation enregistrée !';};
       $('nickname').value = profile.name;
       function updatePreview() {
         let p = $('avatarPreview');
+        const gait=Z.walkStyles[profile.walk]||Z.walkStyles.classic;
+        p.style.setProperty('--walk-cycle',(1.2/gait.rate)+'s');
+        p.style.setProperty('--walk-leg',(gait.leg*44)+'deg');
+        p.style.setProperty('--walk-arm',(gait.arm*45)+'deg');
+        p.style.setProperty('--walk-bob',(gait.sway*120)+'px');
+        p.style.setProperty('--walk-lean',(gait.lean*45)+'deg');
+        p.classList.toggle('robotWalk',profile.walk==='robot');
+        $('walkDescription').textContent=gait.name+' · animation gratuite';
         ['skin', 'shirt', 'pants'].forEach((k) => p.style.setProperty('--' + k, profile[k]));
         ['shirt', 'pants', 'skin', 'board'].forEach((k) => {
           const el = $(k);
@@ -1357,7 +1377,7 @@
         profile.name = $('nickname').value;
         profile = Z.save(profile);
         $('nickname').value = profile.name;
-        $('avatarMsg').textContent = 'Avatar enregistré dans tous les mondes !';
+        $('avatarMsg').textContent = 'Avatar et animation enregistrés !';
       };
       try {
         $('homeQuality').value = localStorage.getItem('zenResolution') || 'high';

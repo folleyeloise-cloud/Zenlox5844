@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#10172e" />
     <meta name="referrer" content="no-referrer" />
     <title>Voltige · ZENLOX 3D WORLD</title>
-    <link rel="stylesheet" href="voltige.css?v=27" />
+    <link rel="stylesheet" href="voltige.css?v=28" />
   </head>
   <body>
     <main id="stage">
@@ -116,7 +116,7 @@
                 <option value="ultra">Ultra</option>
               </select></label
             >
-            <button id="sound" aria-pressed="true">Son activé</button>
+            <button id="sound" aria-pressed="true">Son activé</button><label style="grid-column:1/-1">Animation de marche<select id="walkPick"></select></label>
           </div>
           <button class="gold" id="relay" hidden>Défi relais · 120 ZenCoins</button>
           <button class="mint" id="resume">Continuer</button>
@@ -135,8 +135,8 @@
         </div>
       </dialog>
     </main>
-    <script src="zen-profile.js?v=26"></script>
-    <script src="zen-kit.js?v=26"></script>
+    <script src="zen-profile.js?v=28"></script>
+    <script src="zen-kit.js?v=28"></script>
     <script type="module">
       const $ = (id) => document.getElementById(id);
       function fail() {
@@ -152,7 +152,7 @@
           import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(
             () => import('https://unpkg.com/three@0.160.0/build/three.module.js'),
           ),
-          import('./voltige.js?v=27'),
+          import('./voltige.js?v=28'),
         ]);
         game.boot(T);
         clearTimeout(wait);

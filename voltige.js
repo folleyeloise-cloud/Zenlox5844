@@ -1,7 +1,7 @@
 import { effects, sounds } from './voltige-fx.js?v=26';
-import { actors } from './voltige-acteurs.js?v=26';
+import { actors } from './voltige-acteurs.js?v=28';
 import { makeCity } from './voltige-ville.js?v=27';
-import { setupParty } from './voltige-party.js?v=27';
+import { setupParty } from './voltige-party.js?v=28';
 export function boot(T) {
   const $ = (id) => document.getElementById(id),
     K = window.ZenKit,
@@ -174,7 +174,10 @@ export function boot(T) {
     won = 0;
   let lastBest = 0,
     record = false;
-  const party = setupParty({T, scene, hero, state:()=>[p.x,p.y,p.z,heroes[active].root.rotation.y,active,air,boost], notify:(s)=>notify(s,3)});
+  const walkKeys=Object.keys(Z.walkStyles);
+  for(const id of walkKeys) $('walkPick').add(new Option(Z.walkStyles[id].name,id,false,id===Z.getWalk()));
+  $('walkPick').onchange=()=>Z.setWalk($('walkPick').value);
+  const party = setupParty({T, scene, hero, state:()=>[p.x,p.y,p.z,heroes[active].root.rotation.y,active,air,boost,walkKeys.indexOf(Z.getWalk())], notify:(s)=>notify(s,3)});
   const pauseBox = $('menu'),
     stick = $('stick'),
     pad = $('pad');
@@ -954,6 +957,7 @@ export function boot(T) {
     h.pose(time, {
       air,
       run: (1 - air) * moving,
+      walk: Z.getWalk(),
       swing: tether ? 1 : 0,
       tilt: clamp((p.z - wireEnd.z) / 15, -1, 1),
       flight: boost,

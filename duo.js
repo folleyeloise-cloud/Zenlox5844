@@ -57,9 +57,10 @@ function partnerMesh(T, scene) {
   const board = part(new T.BoxGeometry(0.55, 0.14, 1.34), '#ffb94b', 0, 0.12, 0);
   let dest = new T.Vector3(),
     yaw = 0,
-    stride = 0;
+    stride = 0, walk='classic';
   return {
-    paint(colors) {
+    paint(colors,style) {
+      walk=ZenProfile.cleanWalk(style);
       if (
         !Array.isArray(colors) ||
         colors.length !== 3 ||
@@ -87,10 +88,8 @@ function partnerMesh(T, scene) {
         (1 - Math.exp(-dt * 16));
       mark.rotation.y += dt * 3;
       stride += dt * 12;
-      for (let j = 0; j < 2; j++) {
-        legs[j].rotation.x = moving && !board.visible ? Math.sin(stride) * (j ? -0.44 : 0.44) : 0;
-        arms[j].rotation.x = -legs[j].rotation.x;
-      }
+      const gait=ZenProfile.walkPose(walk,stride,moving&&!board.visible?1:0);
+      for(let j=0;j<2;j++){const s=j?-1:1;legs[j].rotation.x=gait.leg*s;arms[j].rotation.x=-gait.arm*s;arms[j].rotation.z=gait.sway*s;legs[j].rotation.z=gait.sway*.4*s;}
     },
     hide() {
       other.visible = false;
@@ -248,7 +247,7 @@ export function setup({ T, scene, player, opt, open, toast, ready, dlg, local })
     if (opt.battle) opt.duel('start', host);
     else player.position.x += host ? -0.72 : 0.72;
     $('partyButton').textContent = 'Chat';
-    send({ k: 'style', c: [local.shirt, local.skin, local.pants] });
+    send({ k: 'style', c: [local.shirt, local.skin, local.pants], walk:ZenProfile.getWalk() });
     toast('Duo connecté ! Repère le losange orange.');
   }
   function receive(m) {
@@ -277,7 +276,7 @@ export function setup({ T, scene, player, opt, open, toast, ready, dlg, local })
         if (opt.battle) opt.duel('won');
         break;
       case 'style':
-        remote.paint(m.c);
+        remote.paint(m.c,m.walk);
         break;
       case 'egg':
         if (!opt.sky && Number.isInteger(m.i) && m.i >= 0 && m.i < opt.eggCount) opt.collected(m.i);
@@ -586,6 +585,7 @@ export function setup({ T, scene, player, opt, open, toast, ready, dlg, local })
   return {
     menu,
     tick,
+    style(){send({k:'style',c:[local.shirt,local.skin,local.pants],walk:ZenProfile.getWalk()});},
     get localGame() {
       return turn !== 0;
     },

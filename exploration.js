@@ -416,11 +416,15 @@ export function explore(T, isTokyo) {
         1 - Math.exp(-dt * 7),
       );
     } else p.rotation.z *= Math.exp(-dt * 7);
-    stride += dt * Math.hypot(vx, vz) * 1.8;
-    limbs.forEach((limb, i) => {
-      limb.rotation.x = skating
-        ? 0
-        : Math.sin(stride) * (i === 0 || i === 3 ? 1 : -1) * Math.min(0.55, Math.hypot(vx, vz) * 0.12);
+    const walkingSpeed=Math.hypot(vx,vz);
+    stride += dt * walkingSpeed * 1.8;
+    const gait=ZenProfile.walkPose(ZenProfile.getWalk(),stride,skating||play.flying||p.position.y>ground+.15?0:Math.min(1,walkingSpeed/5));
+    limbs.forEach((limb,i)=>{
+      const isLeg=i%2===0,side=i<2?1:-1;
+      const target=isLeg?gait.leg*side:-gait.arm*side;
+      const blend=1-Math.exp(-dt*17);
+      limb.rotation.x += (target-limb.rotation.x)*blend;
+      limb.rotation.z += ((isLeg?gait.sway*.45:gait.sway)*side-limb.rotation.z)*blend;
     });
     for (let e of eggs) {
       if (e.visible && Math.abs(e.position.z - p.position.z) < 65) e.rotation.y += dt;

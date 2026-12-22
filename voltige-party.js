@@ -2,12 +2,12 @@
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const codeIsValid = s => /^[A-HJ-NP-Z2-9]{10}$/.test(s);
 const randomCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), v => alphabet[v % 32]).join('');
-const hostId = code => 'zenlox-voltige-free-v1-' + code;
+const hostId = code => 'zenlox-voltige-free-v2-' + code;
 const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,90}$/.test(id);
 export function validState(v) {
-  return Array.isArray(v) && v.length === 7 && v.every(Number.isFinite) &&
+  return Array.isArray(v) && v.length === 8 && v.every(Number.isFinite) &&
     Math.abs(v[0]) <= 113 && v[1] >= -12.1 && v[1] <= 113 && v[2] >= -1071 && v[2] <= 25 &&
-    Math.abs(v[3]) <= Math.PI*4 && (v[4]===0||v[4]===1) && v[5]>=0 && v[5]<=1 && v[6]>=0 && v[6]<=1;
+    Math.abs(v[3]) <= Math.PI*4 && (v[4]===0||v[4]===1) && v[5]>=0 && v[5]<=1 && v[6]>=0 && v[6]<=1 && Number.isInteger(v[7]) && v[7]>=0 && v[7]<12;
 }
 let peerLoader;
 function loadPeer(){
@@ -89,9 +89,9 @@ export function setupParty({T,scene,hero,state,notify}){
     const cleanup=()=>{if(stamp!==serial||links.get(c.peer)!==e)return;links.delete(c.peer);removeVisual(c.peer);if(joined)notify('Un ami a quitté la salle.');renderPanel();};
     c.on('data',m=>{
       if(stamp!==serial||!m||typeof m!=='object')return;
-      if(m.k==='hello'&&!e.ready&&m.version===1){
+      if(m.k==='hello'&&!e.ready&&m.version===2){
         e.ready=true;joined=true;e.seen=performance.now();
-        send(c,{k:'welcome',version:1});
+        send(c,{k:'welcome',version:2});
         notify('Un ami a rejoint la balade !');renderPanel();
       }else if(e.ready&&m.k==='state'&&validState(m.v)){
         const now=performance.now();if(now-e.last<45)return;
@@ -116,11 +116,11 @@ export function setupParty({T,scene,hero,state,notify}){
         if(stamp!==serial)return;
         if(host){connected=true;clearTimeout(timer);message('Salle privée créée. Donne le code à tes amis.');notify('Salle créée !');return;}
         const c=upstream=p.connect(hostId(room),{reliable:true,serialization:'json'});
-        c.on('open',()=>send(c,{k:'hello',version:1}));
+        c.on('open',()=>send(c,{k:'hello',version:2}));
         c.on('data',m=>{
           if(stamp!==serial||!m||typeof m!=='object')return;
           if(m.k==='full'){failure(stamp,'Salle pleine (6 joueurs maximum).');return;}
-          if(m.k==='welcome'&&m.version===1){connected=true;clearTimeout(timer);lastPacket=performance.now();message('Tu as rejoint la balade !');notify('Connecté aux amis !');}
+          if(m.k==='welcome'&&m.version===2){connected=true;clearTimeout(timer);lastPacket=performance.now();message('Tu as rejoint la balade !');notify('Connecté aux amis !');}
           else if(connected&&m.k==='snapshot')receiveSnapshot(m);
         });
         c.on('close',()=>failure(stamp,'La salle a été fermée.'));
@@ -156,7 +156,7 @@ export function setupParty({T,scene,hero,state,notify}){
     if(speed>120)e.pos.copy(dest);else e.pos.lerp(dest,1-Math.exp(-dt*12));
     e.yaw+=Math.atan2(Math.sin(v[3]-e.yaw),Math.cos(v[3]-e.yaw))*(1-Math.exp(-dt*12));
     rig.root.position.copy(e.pos);rig.root.rotation.y=e.yaw;
-    rig.pose(time,{air:v[5],flight:v[6],run:(1-v[5])*Math.min(1,speed*2)});
+    rig.pose(time,{air:v[5],flight:v[6],run:(1-v[5])*Math.min(1,speed*2),walk:Object.keys(window.ZenProfile.walkStyles)[v[7]]});
     e.marker.position.copy(e.pos);e.marker.position.y+=2.6;e.marker.rotation.y=time*2;
   }
   function tick(dt,time){
