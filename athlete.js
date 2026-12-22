@@ -96,51 +96,172 @@ colorways.push(['Ma tenue',parseInt(profile.shirt.slice(1),16),parseInt(profile.
 
 function dress(i){const o=colorways[i];topMat.color.setHex(o[1]);bottomMat.color.setHex(o[2]);trimMat.color.setHex(o[3]);shoeMat.color.setHex(o[4]);}
 dress(outfit);
-// Grounded foot trajectories: stance, swing and two-bone knee solving.
-let gaitStrength=0;
-function footTarget(u,stance,step,lift){
- if(u<stance)return{z:step*(1-2*u/stance),y:0,tip:Math.sin(Math.PI*u/stance)*.025};
- const f=(u-stance)/(1-stance),smooth=f*f*(3-2*f);
- return {z:step*(2*smooth-1),y:lift*Math.sin(Math.PI*f),tip:.1*Math.sin(Math.PI*2*f)};
+// Each style uses its own foot trajectory, body attitude, arm pattern and airborne pose.
+// Units: metres, radians, cycles per second. +Z is forward.
+const routines={
+ classic:{stride:.25,lift:.08,stance:.63,hz:1.55,height:.902,bob:.018,roll:.025,twist:.10,lean:.015,spread:0,turn:.05,run:[.36,.18,.46,2.1,.867,.035,.23],idle:[.90,.025,.05],jump:[-.67,.38,1.10,.65,-.95,-.70,.30]},
+ sport:{stride:.30,lift:.16,stance:.53,hz:1.90,height:.875,bob:.030,roll:.035,twist:.17,lean:.24,spread:.005,turn:0,run:[.36,.28,.40,2.65,.85,.042,.46],idle:[.86,.13,.30],jump:[-1.10,.55,1.32,.93,-1.23,.67,.34]},
+ street:{stride:.24,lift:.065,stance:.72,hz:1.25,height:.878,bob:.028,roll:.15,twist:.25,lean:-.06,spread:.052,turn:.23,run:[.30,.16,.51,1.9,.85,.045,.09],idle:[.88,-.08,.22],jump:[-.82,-.15,1.25,.78,-1.10,.30,.67]},
+ relaxed:{stride:.16,lift:.026,stance:.76,hz:1.13,height:.88,bob:.009,roll:.045,twist:.035,lean:.09,spread:.028,turn:.14,run:[.25,.10,.65,1.72,.86,.018,.12],idle:[.87,.11,.08],jump:[-.46,.08,.70,.65,-.32,-.32,.15]},
+ hero:{stride:.32,lift:.095,stance:.60,hz:1.36,height:.904,bob:.013,roll:.018,twist:.18,lean:-.14,spread:.056,turn:.09,run:[.37,.19,.48,2.01,.885,.027,.12],idle:[.91,-.17,.25],jump:[-.96,.25,1.28,.72,-1.90,.62,.44]},
+ ninja:{stride:.24,lift:.12,stance:.51,hz:2.08,height:.715,bob:.014,roll:.035,twist:.06,lean:.47,spread:-.035,turn:-.04,run:[.32,.23,.40,2.85,.70,.024,.66],idle:[.75,.39,.18],jump:[-1.43,-1.13,1.82,1.55,.94,.62,.43]},
+ robot:{stride:.22,lift:.066,stance:.62,hz:1.19,height:.90,bob:.002,roll:0,twist:0,lean:0,spread:.018,turn:0,run:[.30,.12,.51,2.08,.88,.008,.035],idle:[.90,0,.0],jump:[-.48,-.48,.65,.65,-.80,-.80,.36]},
+ bounce:{stride:.20,lift:.16,stance:.44,hz:1.84,height:.89,bob:.092,roll:.10,twist:.17,lean:-.02,spread:.026,turn:.08,run:[.30,.24,.35,2.12,.88,.115,.08],idle:[.88,.02,.30],jump:[-.83,-.83,1.50,1.50,-1.92,-1.92,.58]},
+ elegant:{stride:.29,lift:.045,stance:.69,hz:1.32,height:.908,bob:.012,roll:.105,twist:.28,lean:-.12,spread:-.10,turn:.025,run:[.30,.12,.52,2.05,.88,.026,.02],idle:[.91,-.12,.14],jump:[-.27,.65,.62,.92,-.65,-1.24,.94]},
+ cartoon:{stride:.33,lift:.25,stance:.50,hz:1.60,height:.88,bob:.055,roll:.19,twist:.34,lean:.13,spread:.072,turn:.22,run:[.36,.31,.36,2.47,.85,.095,.34],idle:[.85,.02,.39],jump:[-.98,.85,1.50,1.03,-2.25,-2.25,.90]},
+ glide:{stride:.37,lift:.011,stance:.82,hz:.85,height:.84,bob:.003,roll:.095,twist:.10,lean:.09,spread:.055,turn:.34,run:[.37,.045,.68,1.40,.80,.009,.18],idle:[.86,.04,.30],jump:[-.18,.35,.47,.45,-.08,-.08,1.18]},
+ power:{stride:.32,lift:.10,stance:.75,hz:1.02,height:.80,bob:.045,roll:.09,twist:.19,lean:.23,spread:.105,turn:.20,run:[.36,.19,.54,1.78,.76,.063,.38],idle:[.82,.20,.42],jump:[-1.28,-1.05,1.66,1.48,-1.65,-1.65,.55]},
+};
+const TAU=Math.PI*2, clamp=T.MathUtils.clamp;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+let gaitStrength=0,runBlend=0,airBlend=0,airTime=0,wasAir=false,idleTime=0;
+const footProbe=new T.Vector3(),rootInverse=new T.Matrix4();
+function footTarget(id,u,stance,step,lift,s){
+ // Deliberate swing profiles: robot locks at discrete beats, bounce hops, glide sweeps low.
+ if(id==='robot'){const beat=u*8;u=(Math.floor(beat)+ease(clamp((beat%1)*2.7,0,1)))/8}
+ if(u<stance){
+   const f=u/stance;
+   let travel=id==='power'?lerp(f,ease(f),.40):id==='glide'?ease(f):f;
+   const tip=id==='robot'||id==='glide'?0:id==='power'?.16*Math.sin(Math.PI*f):.07*Math.sin(Math.PI*f);
+   return{z:step*(1-2*travel),y:0,tip,x:0};
+ }
+ const f=clamp((u-stance)/(1-stance),0,1),q=ease(f),arch=Math.sin(Math.PI*f);
+ let z=step*(2*q-1),y=lift*arch,tip=.12*Math.sin(TAU*f),x=0;
+ switch(id){
+  case 'sport':y=lift*Math.pow(arch,.75);z=step*(2*ease(Math.sqrt(f))-1);tip=.32*Math.sin(TAU*f);break;
+  case 'street':y*=.85+.22*s;z=step*(2*ease(f)-1);x=.045*arch;tip=.22*Math.sin(TAU*f);break;
+  case 'relaxed':y*=arch;tip*=.20;break;
+  case 'hero':y*=Math.pow(arch,.3);tip*=.65;break;
+  case 'ninja':y*=Math.pow(arch,.55);z=step*(2*ease(Math.pow(f,.68))-1);tip=.24*Math.sin(TAU*f);break;
+  case 'robot':y=lift*Math.min(1,arch*2.7);tip=0;break;
+  case 'bounce':y=lift*Math.pow(arch,.65);tip=.35*Math.sin(TAU*f);break;
+  case 'elegant':x=-.048*arch;tip=.10*Math.sin(TAU*f);break;
+  case 'cartoon':y=lift*Math.pow(arch,.64);tip=.50*Math.sin(TAU*f);x=.035*arch;break;
+  case 'glide':y=lift*arch*arch;x=.12*arch;tip=.015*Math.sin(TAU*f);break;
+  case 'power':y=lift*Math.pow(arch,.58);z=step*(2*ease(Math.pow(f,.80))-1);tip=.24*arch;break;
+ }
+ return {z,y,tip,x};
 }
 function limbIK(height,z){
- const L=.43,d=T.MathUtils.clamp(Math.hypot(height,z),.07,2*L-.001);
- const knee=Math.acos(T.MathUtils.clamp((d*d-2*L*L)/(2*L*L),-1,1));
+ const L=.43,d=clamp(Math.hypot(height,z),.07,2*L-.001);
+ const knee=Math.acos(clamp((d*d-2*L*L)/(2*L*L),-1,1));
  const hip=Math.atan2(-z,height)-Math.atan2(L*Math.sin(knee),L+L*Math.cos(knee));
  return [hip,knee];
 }
-function pose(dt,speed,air,mode,style=Z.getWalk()){selected=style;
- const g=styles[selected],strength=mode==='idle'?0:Math.min(1,speed),run=mode==='run'?1:0,soft=1-Math.exp(-dt*18);
- gaitStrength+=(strength-gaitStrength)*(1-Math.exp(-dt*10));
- phase=(phase+dt*(run?12.0:7.8)*(.35+gaitStrength*.65))%62831.85;
- const gait=Z.walkPose(selected,phase,gaitStrength);
- const cycle=phase*g.rate/(Math.PI*2),stride=(.12+g.leg*.29+run*.12)*gaitStrength;
- const stance=run?.47:.60,footLift=(.07+g.knee*.11+run*.055)*gaitStrength;
- const bounce=Math.abs(Math.sin(cycle*Math.PI*2))*.018*gaitStrength;
- const baseHeight=.93-.12*stride-bounce+(run?-.025:0);
- body.position.y+=(baseHeight-body.position.y)*soft;
- body.rotation.z+=(gait.sway*.27-body.rotation.z)*soft;
- chest.rotation.x+=(gait.lean*.32+run*.1+(air?.04:0)-chest.rotation.x)*soft;
- chest.rotation.y+=(gait.leg*.10-chest.rotation.y)*soft;
- head.rotation.y+=(gait.sway*.23-head.rotation.y)*soft;
- head.rotation.x+=(-chest.rotation.x*.35-head.rotation.x)*soft;
- for(const {s,hip,knee,foot,shoulder,elbow,hand} of rigs){
-   const u=((cycle+(s>0?0:.5))%1+1)%1;
-   const target=footTarget(u,stance,stride,footLift);
-   const h=Math.max(.31,body.position.y-.025-.092-target.y);
-   let [leg,bend]=limbIK(h,target.z);
-   let toe=target.tip,arm=-gait.arm*s*(1+run*.17);
-   if(air){leg=s>0?-.62:.29;bend=s>0?1.06:.71;toe=.15;arm=s>0?-.95:-.62}
-   hip.rotation.x+=(leg-hip.rotation.x)*soft;
-   hip.rotation.z+=(gait.sway*.10*s-hip.rotation.z)*soft;
-   knee.rotation.x+=(bend-knee.rotation.x)*soft;
-   foot.rotation.x+=(-leg-bend+toe-foot.rotation.x)*soft;
-   shoulder.rotation.x+=(arm-shoulder.rotation.x)*soft;
-   shoulder.rotation.z+=(s*(.13+Math.abs(gait.sway)*.3)-shoulder.rotation.z)*soft;
-   elbow.rotation.x+=(-.17-Math.max(0,-arm)*.56-run*.62-(air?.38:0)-elbow.rotation.x)*soft;
-   hand.rotation.x+=(-.06*arm-hand.rotation.x)*soft;
+function arms(id,s,t,r,a,breath){
+ const w=Math.sin(t),c=Math.cos(t),sw=s*w;
+ // [shoulder pitch, shoulder spread, elbow flex, shoulder twist, wrist pitch]
+ switch(id){
+  case 'sport':return[-sw*(.58+r*.48)-.24,.15,-1.28+.28*sw, -.10*s,-.12];
+  case 'street':return s>0?[.06-.22*w,.20,-.26-.16*w,.18,.10]:[-.51+.30*w,.29,-.94-.24*c,-.39,.12];
+  case 'relaxed':return[-.08-sw*(.15+.18*r),.12,-.38-.12*c,s*-.22,-.13];
+  case 'hero':return[-sw*(.65+r*.24)-.10,.29,-.58-.22*sw,s*.10,.12];
+  case 'ninja':return[lerp(-.75+sw*.21,.98+sw*.11,r),.21,-.83+r*.54,s*-.30,.05];
+  case 'robot':{const k=Math.round(sw*3)/3;return[lerp(-k*.68,-.52-k*.72,r),.15,lerp(-.88,-.10,r),0,.02]}
+  case 'bounce':return[-.42-w*.79-sw*.20,.28+.25*Math.abs(c),-.58-.33*w,s*.13,.19*w];
+  case 'elegant':return s>0?[-.17-.10*w,.35,-.92,-.50,.27]:[sw*(.34+r*.10),.12,-.20,.12,.12*c];
+  case 'cartoon':return[-sw*(1.12+r*.35)-.16,.33+.20*Math.abs(w),-.40-.60*Math.max(0,sw),s*.25,.23*sw];
+  case 'glide':return[-.06-.26*sw,.72+.26*c*s,-.18,.15*s,-.14];
+  case 'power':return[-.22-sw*(.32+r*.44),.47,-1.34+.20*sw,s*-.14,.13];
+  default:return[-sw*(.45+r*.34),.13,-.25-r*.65+.12*sw,0,-.08*sw]
  }
 }
+function idleArms(id,s,b){
+ switch(id){
+  case 'sport':return[-.43,.24,-1.16,s*-.12,0];
+  case 'street':return s>0?[.08,.17,-.23,.12,.04]:[-.60,.31,-1.16,-.45,.12];
+  case 'relaxed':return[-.11,.10,-.44,-s*.30,-.10];
+  case 'hero':return[-.15,.42,-.75,-s*.18,.12];
+  case 'ninja':return[-.81,.27,-1.25,-s*.32,.02];
+  case 'robot':return[-.21,.19,-1.04,0,0];
+  case 'bounce':return[-.20-.16*b,.24,-.58,0,.10*b];
+  case 'elegant':return s>0?[-.15,.45,-1.16,-.55,.26]:[.06,.12,-.18,.1,0];
+  case 'cartoon':return[-.29+.17*s*b,.33,-.60,s*.10,.15*b];
+  case 'glide':return[-.06,.59,-.15,0,-.11];
+  case 'power':return[-.47,.48,-1.28,-s*.14,.12];
+  default:return[.04+.012*b,.13,-.18,0,0]
+ }
+}
+function pose(dt,speed,air,mode,style=Z.getWalk()){
+ selected=Z.cleanWalk(style);dt=clamp(Number(dt)||0,0,.08);idleTime+=dt;
+ const g=routines[selected],target=mode==='idle'||mode==='jump'?0:clamp(speed,0,1),soft=1-Math.exp(-dt*23);
+ gaitStrength=lerp(gaitStrength,target,1-Math.exp(-dt*13));runBlend=lerp(runBlend,mode==='run'?1:0,1-Math.exp(-dt*10));
+ airBlend=lerp(airBlend,air?1:0,1-Math.exp(-dt*22));if(air&&!wasAir)airTime=0;if(air)airTime+=dt;wasAir=air;
+ const a=gaitStrength,r=runBlend,ab=airBlend,b=Math.sin(idleTime*2.8);
+ const [rs,rl,rd,rhz,rh,rb,rlean]=g.run;
+ const hz=lerp(g.hz,rhz,r);phase=(phase+dt*TAU*hz*(.45+.55*a))%TAU;
+ let t=phase;if(selected==='robot'){const q=(phase/TAU)*8;t=(Math.floor(q)+ease(clamp((q%1)*2.7,0,1)))*TAU/8}
+ const w=Math.sin(t),c=Math.cos(t),stride=lerp(g.stride,rs,r)*a,lift=lerp(g.lift,rl,r)*a,stance=lerp(g.stance,rd,r);
+ let bob=lerp(g.bob,rb,r)*a*Math.cos(2*t);
+ if(selected==='bounce')bob=lerp(g.bob,rb,r)*a*(.2+.8*Math.abs(w));
+ if(selected==='power')bob=-lerp(g.bob,rb,r)*a*Math.pow(Math.abs(w),3);
+ if(selected==='cartoon')bob=lerp(g.bob,rb,r)*a*Math.sin(2*t);
+ const bodyLean=lerp(g.idle[1],lerp(g.lean,rlean,r),a);
+ let bodyHeight=lerp(g.idle[0]+b*(selected==='robot'?0:.006),lerp(g.height,rh,r)+bob,a);
+ const ss=lerp(g.spread*.65,g.spread,a);
+ const targets=rigs.map(({s})=>{
+   const offset=selected==='bounce'?.20:.50;
+   let u=(phase/TAU+(s>0?0:offset))%1;
+   if(selected==='street'&&s<0)u=(u+.06)%1;
+   if(selected==='cartoon'&&s<0)u=(u+.04)%1;
+   const f=footTarget(selected,u,stance,stride,lift,s);
+   f.x=(ss+f.x)*s;
+   if(selected==='street')f.z+=s*.025*a;
+   if(selected==='glide')f.x+=s*.065*(.5+.5*Math.cos(t+(s>0?0:Math.PI)))*a;
+   if(selected==='elegant')f.x-=s*.021*a*Math.sin(t+(s>0?0:Math.PI));
+   return f;
+ });
+ // Keep stance foot reachable and stable; when both legs lift the body can hop.
+ for(const f of targets)bodyHeight=Math.min(bodyHeight,.025+.092+f.y+Math.sqrt(Math.max(.12,.855**2-f.z*f.z-f.x*f.x)));
+ bodyHeight=lerp(bodyHeight,selected==='ninja'?.76:.87,ab);
+ body.position.y=lerp(body.position.y,bodyHeight,soft);
+ body.rotation.z=lerp(body.rotation.z,(g.roll*c*a+(1-a)*g.idle[2]*.08*b)*(1-ab),soft);
+ body.rotation.x=lerp(body.rotation.x,(selected==='power'?.07:selected==='ninja'?.09:0)*a*(1-ab),soft);
+ body.rotation.y=lerp(body.rotation.y,(selected==='street'?.11:0)+g.twist*.35*w*a*(1-ab),soft);
+ chest.rotation.x=lerp(chest.rotation.x,lerp(bodyLean,selected==='ninja'?.6:selected==='hero'?-.19:.10,ab),soft);
+ chest.rotation.y=lerp(chest.rotation.y,g.twist*w*a*(1-ab),soft);
+ chest.rotation.z=lerp(chest.rotation.z,-g.roll*c*.6*a+(selected==='street'?-.09:selected==='elegant'?.065:0),soft);
+ head.rotation.y=lerp(head.rotation.y,(selected==='robot'?0:-g.twist*w*.36*a)+(selected==='street'?.12:0),soft);
+ head.rotation.x=lerp(head.rotation.x,-chest.rotation.x*.5+(selected==='hero'?-.09:0),soft);
+ head.rotation.z=lerp(head.rotation.z,selected==='street'?.08:selected==='elegant'?-.045:0,soft);
+ for(const [i,{s,hip,knee,foot,shoulder,elbow,hand}] of rigs.entries()){
+   const f=targets[i],height=Math.max(.31,body.position.y-.025-.092-f.y);
+   let [leg,bend]=limbIK(height,f.z),sideAngle=Math.atan2(f.x,height);
+   let ap=arms(selected,s,t,r,a,b),ip=idleArms(selected,s,b);
+   ap=ap.map((v,j)=>lerp(ip[j],v,a));
+   const [jl,jr,kl,kr,al,ar,spread]=g.jump,side=s<0;
+   let jleg=side?jl:jr,jbend=side?kl:kr,jarm=side?al:ar;
+   // Airborne poses unfold from the takeoff through the fall instead of freezing.
+   const unfold=ease(clamp((airTime-.30)/.54,0,1)),stretch=1-.32*unfold;
+   jleg*=stretch;jbend*=stretch;jarm=lerp(jarm,-.46,unfold*.55);
+   leg=lerp(leg,jleg,ab);bend=lerp(bend,jbend,ab);
+   hip.rotation.x=lerp(hip.rotation.x,leg,soft);
+   hip.rotation.z=lerp(hip.rotation.z,lerp(sideAngle,s*spread*.21,ab),soft);
+   hip.rotation.y=lerp(hip.rotation.y,s*g.turn*(1-ab),soft);
+   knee.rotation.x=lerp(knee.rotation.x,bend,soft);
+   foot.rotation.x=lerp(foot.rotation.x,lerp(-leg-bend+f.tip,.12,ab),soft);
+   foot.rotation.z=lerp(foot.rotation.z,-sideAngle*(1-ab)*.8,soft);
+   shoulder.rotation.x=lerp(shoulder.rotation.x,lerp(ap[0],jarm,ab),soft);
+   shoulder.rotation.z=lerp(shoulder.rotation.z,s*lerp(ap[1],spread,ab),soft);
+   shoulder.rotation.y=lerp(shoulder.rotation.y,ap[3]*(1-ab),soft);
+   elbow.rotation.x=lerp(elbow.rotation.x,lerp(ap[2],selected==='robot'?-.88:selected==='glide'?-.22:-.62,ab),soft);
+   hand.rotation.x=lerp(hand.rotation.x,ap[4]*(1-ab),soft);
+ }
+ // Limit foot penetration on the ground, including when a style is changed mid-step.
+ if(ab<.45){
+   root.updateWorldMatrix(true,false);rootInverse.copy(root.matrixWorld).invert();let minY=Infinity;
+   for(const {foot} of rigs){
+    foot.updateWorldMatrix(true,false);
+    for(const z of [-.045,.045,.145]){
+     footProbe.set(0,-.085,z).applyMatrix4(foot.matrixWorld).applyMatrix4(rootInverse);
+     minY=Math.min(minY,footProbe.y);
+    }
+   }
+   body.position.y+=clamp(-.022-minY,0,.08)*(1-ab);
+ }
 
-return {root,rigs,pose,dress,outfit,colorways,topMat,reset(){phase=0}};
+}
+
+return {root,rigs,pose,dress,outfit,colorways,topMat,reset(){phase=0;gaitStrength=0;runBlend=0;airBlend=0;airTime=0;wasAir=false}};
 };
