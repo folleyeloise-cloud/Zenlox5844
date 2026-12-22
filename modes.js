@@ -1,5 +1,4 @@
-import { actors } from './voltige-acteurs.js?v=26';
-import { simulators } from './simulators.js?v=26';
+import { simulators } from './simulators.js?v=32';
 import { arena } from './arena.js?v=26';
 
 export function setupMode(context) {
@@ -154,6 +153,7 @@ export function setupMode(context) {
 }
 
 function freeCity({
+  avatar,
   T,
   p,
   scene,
@@ -173,7 +173,7 @@ function freeCity({
   age,
   toast,
 }) {
-  const hero = actors(T, scene).hero(0);
+
   const anchor = new T.Vector3(),
     hand = new T.Vector3(),
     delta = new T.Vector3(),
@@ -244,21 +244,10 @@ function freeCity({
     },
     tick(dt, speed, ground) {
       const skate = isSkating();
-      hero.root.visible = !(skate || play.flying);
-      p.visible = !hero.root.visible;
-      hero.root.position.copy(p.position);
-      hero.root.rotation.copy(p.rotation);
-      const airborne = p.position.y > ground + 0.16;
-      hero.pose(age(), {
-        run: airborne ? 0 : Math.min(1, speed / 6),
-        air: airborne ? 1 : 0,
-        swing: linked ? 1 : 0,
-        tilt: Math.sin(delay * 4),
-        flight: linked ? 0.35 : 0,
-      });
+      const airborne=p.position.y>ground+.16;
       wire.visible = tip.visible = linked;
       if (linked) {
-        hero.grip.getWorldPosition(hand);
+        avatar.rigs[1].shoulder.rotation.x=-2.3;avatar.rigs[1].hand.getWorldPosition(hand);
         delta.subVectors(anchor, hand);
         wire.scale.y = delta.length();
         wire.position.copy(hand).lerp(anchor, 0.5);
