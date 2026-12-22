@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101820"><title>ZENLOX · Éditeur de carte</title>
+<link rel="stylesheet" href="motion-editor.css?v=1"></head>
+<body>
+<header><a class="brand" href="motion.html?v=4"><span class="logo">Z</span><span><b>MOTION PARK</b><small>Éditeur de carte</small></span></a><div class="top-actions"><button id="edit" aria-pressed="true">Éditer</button><button id="play" class="primary">▶ Tester</button><button id="save" class="outline">Enregistrer</button></div></header>
+<main>
+<section id="view"><canvas id="canvas" aria-label="Carte 3D interactive"></canvas>
+<div class="vtop"><div class="map-label"><b id="viewName">Ma carte</b><small id="viewState">Édition · 0 objet</small></div><div class="camera-tools" id="cameraTools"><button id="camHome" title="Recentrer">⌂</button><button id="camIn" title="Zoom avant">+</button><button id="camOut" title="Zoom arrière">−</button></div><button id="backEdit" hidden>← Éditeur</button></div>
+<div id="cameraPad" class="camera-pad"><button data-pan="0,-1" aria-label="Déplacer la vue vers le haut">↑</button><div><button data-pan="-1,0" aria-label="Déplacer la vue à gauche">←</button><button data-pan="1,0" aria-label="Déplacer la vue à droite">→</button></div><button data-pan="0,1" aria-label="Déplacer la vue vers le bas">↓</button></div>
+<div id="hint">Sélectionne un objet, puis touche le terrain.</div>
+<div id="gameControls" hidden><div id="joystick" aria-label="Joystick"><div id="stick"></div></div><div class="game-buttons"><button id="respawn">↻ Départ</button><button id="run" aria-pressed="false">Courir</button><button id="jump" class="primary">Saut ↑</button></div></div>
+<div id="loading"><b>MOTION PARK</b><p id="loadText">Chargement de l’éditeur 3D…</p><button id="retry" hidden>Réessayer</button></div></section>
+<aside id="panel">
+<div class="tabs"><button data-tab="objects" aria-pressed="true">Construire</button><button data-tab="properties" aria-pressed="false">Modifier</button><button data-tab="maps" aria-pressed="false">Mes cartes</button></div>
+<div id="objects" class="pane">
+<div class="mode-row"><button id="placeMode" aria-pressed="true">＋ Placer</button><button id="selectMode" aria-pressed="false">Sélectionner</button><button id="spawnMode" aria-pressed="false">Départ</button></div>
+<label class="field">Catégorie<select id="category"><option value="all">Tous les objets</option><option value="build">Construction</option><option value="sport">Sport et parkour</option><option value="nature">Nature et décor</option><option value="city">Ville</option></select></label>
+<div id="palette"></div>
+<div class="field-row"><label class="field">Couleur<input id="newColor" type="color" value="#7cb6b5"></label><label class="field">Grille<select id="snap"><option value="1">1 m</option><option value="0.5">0,5 m</option><option value="0">Libre</option></select></label></div>
+<div class="two"><button id="undo">↶ Annuler</button><button id="redo">↷ Rétablir</button></div>
+</div>
+<div id="properties" class="pane" hidden><p id="noSelection" class="note">Choisis « Sélectionner », puis touche un objet de la carte.</p><div id="selection" hidden><div class="selection-title"><b id="selectedName"></b><button id="focus">Centrer</button></div><label class="field">Couleur<input id="objColor" type="color"></label><div class="field-label">Position (m)</div><div class="three"><label>X<input id="px" type="number" step=".5"></label><label>Y<input id="py" type="number" step=".25"></label><label>Z<input id="pz" type="number" step=".5"></label></div><div class="field-label">Taille (facteur)</div><div class="three"><label>Largeur<input id="sx" type="number" min=".25" max="8" step=".25"></label><label>Hauteur<input id="sy" type="number" min=".25" max="8" step=".25"></label><label>Longueur<input id="sz" type="number" min=".25" max="8" step=".25"></label></div><div class="field-label">Rotation</div><div class="rotation-row"><button id="rotateL">↶ 15°</button><input id="ry" aria-label="Rotation en degrés" type="number" step="15"><button id="rotateR">15° ↷</button></div><div class="two"><button id="up">Monter ↑</button><button id="down">Descendre ↓</button><button id="move">Déplacer</button><button id="duplicate">Dupliquer</button><button id="delete" class="danger">Supprimer</button></div></div><div class="two"><button id="undo2">↶ Annuler</button><button id="redo2">↷ Rétablir</button></div></div>
+<div id="maps" class="pane" hidden>
+<label class="field">Nom de la carte<input id="mapName" maxlength="36" placeholder="Ma carte"></label>
+<div class="field-row"><label class="field">Terrain<select id="ground"><option value="grass">Herbe</option><option value="sand">Sable</option><option value="concrete">Béton</option><option value="snow">Neige</option></select></label><label class="field">Dimensions<select id="size"><option value="60">60 × 60 m</option><option value="100">100 × 100 m</option><option value="160">160 × 160 m</option><option value="240">240 × 240 m</option></select></label></div>
+<label class="field">Ambiance<select id="sky"><option value="day">Journée</option><option value="sunset">Coucher de soleil</option><option value="night">Nuit</option></select></label>
+<div class="two"><button id="save2" class="primary">Enregistrer</button><button id="newMap">Nouvelle carte</button></div>
+<h2>Cartes enregistrées</h2><div id="savedMaps"></div><div class="two"><button id="shareMap">Partager</button><button id="importMap">Importer</button></div>
+<p class="note">Les cartes sont enregistrées sur cet appareil. Partage un lien pour envoyer une copie à un ami.</p>
+</div><p id="status" role="status">Ta carte est prête à construire.</p>
+</aside>
+</main>
+<dialog id="exchange"><h2 id="exchangeTitle">Partager une carte</h2><p id="exchangeHelp"></p><textarea id="mapCode" rows="5" spellcheck="false" aria-label="Lien ou code de carte"></textarea><div class="two"><button id="exchangeAction" class="primary">Copier</button><button id="closeExchange">Fermer</button></div><div class="two"><button id="downloadMap">Fichier JSON</button><label class="file-button" id="fileLabel">Ouvrir un fichier<input id="uploadMap" type="file" accept=".json,application/json"></label></div><p id="exchangeStatus" role="status"></p></dialog>
+<script src="zen-profile.js?v=28"></script><script src="athlete.js?v=32"></script><script type="module" src="motion-editor.js?v=1"></script></body></html>
