@@ -29,7 +29,7 @@ jobs:
           curl --retry 2 --connect-timeout 15 --max-time 60 -fsSL 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js' -o build/assets/game/three-local.module.js
           echo '76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495  build/assets/game/three-local.module.js' | sha256sum -c -
           cat > build/AndroidManifest.xml <<'MANIFEST'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zenlox.motionpark.power"><uses-permission android:name="android.permission.INTERNET"/><uses-feature android:glEsVersion="0x00020000" android:required="true"/><application android:label="ZENLOX Motion Power" android:icon="@drawable/icon" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar"><activity android:name="com.zenlox.mobile.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" ><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zenlox.motionpark.dynamic"><uses-permission android:name="android.permission.INTERNET"/><uses-feature android:glEsVersion="0x00020000" android:required="true"/><application android:label="ZENLOX Motion Dynamic" android:icon="@drawable/icon" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar"><activity android:name="com.zenlox.mobile.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" ><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
           MANIFEST
           cat > build/res/drawable/icon.xml <<'ICON'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#111827" android:pathData="M0,0 L108,0 L108,108 L0,108 Z"/><path android:fillColor="#9EFFC9" android:pathData="M20,27 L35,27 L54,53 L73,27 L88,27 L88,81 L74,81 L74,49 L54,73 L34,49 L34,81 L20,81 Z"/></vector>
@@ -177,18 +177,18 @@ jobs:
           BT="$SDK/build-tools/35.0.0"
           ANDROID_JAR="$SDK/platforms/android-35/android.jar"
           "$BT/aapt2" compile --dir build/res -o build/resources.zip
-          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 4 --version-name 1.3 -A build/assets -o build/unsigned.apk build/resources.zip
+          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 5 --version-name 1.4 -A build/assets -o build/unsigned.apk build/resources.zip
           javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d build/classes build/java/MainActivity.java
           jar cf build/classes.jar -C build/classes .
           "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output build/dex build/classes.jar
           zip -j build/unsigned.apk build/dex/classes.dex
           "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
           keytool -genkeypair -keystore build/test-signing.jks -storepass android -keypass android -alias zenlox-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=ZENLOX Test"
-          "$BT/apksigner" sign --ks build/test-signing.jks --ks-pass pass:android --key-pass pass:android --out "ZENLOX-Motion-Power.apk" build/aligned.apk
-          "$BT/apksigner" verify --verbose "ZENLOX-Motion-Power.apk"
-          "$BT/aapt2" dump badging "ZENLOX-Motion-Power.apk" | head -n 8
+          "$BT/apksigner" sign --ks build/test-signing.jks --ks-pass pass:android --key-pass pass:android --out "ZENLOX-Motion-Dynamic.apk" build/aligned.apk
+          "$BT/apksigner" verify --verbose "ZENLOX-Motion-Dynamic.apk"
+          "$BT/aapt2" dump badging "ZENLOX-Motion-Dynamic.apk" | head -n 8
       - uses: actions/upload-artifact@v4
         with:
-          name: Motion-Power-Android
-          path: ZENLOX-Motion-Power.apk
+          name: Motion-Dynamic-Android
+          path: ZENLOX-Motion-Dynamic.apk
           if-no-files-found: error
