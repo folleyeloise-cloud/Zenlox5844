@@ -25,8 +25,11 @@ jobs:
             esac
           done
           test -s build/assets/game/motion.html
+          test -s build/assets/game/motion-editor.js
+          curl --retry 2 --connect-timeout 15 --max-time 60 -fsSL 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js' -o build/assets/game/three-local.module.js
+          echo '76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495  build/assets/game/three-local.module.js' | sha256sum -c -
           cat > build/AndroidManifest.xml <<'MANIFEST'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zenlox.motionpark.team"><uses-permission android:name="android.permission.INTERNET"/><uses-feature android:glEsVersion="0x00020000" android:required="true"/><application android:label="ZENLOX Motion Team" android:icon="@drawable/icon" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar"><activity android:name="com.zenlox.mobile.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" ><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zenlox.motionpark.studio"><uses-permission android:name="android.permission.INTERNET"/><uses-feature android:glEsVersion="0x00020000" android:required="true"/><application android:label="ZENLOX Motion Studio" android:icon="@drawable/icon" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar"><activity android:name="com.zenlox.mobile.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" ><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
           MANIFEST
           cat > build/res/drawable/icon.xml <<'ICON'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#111827" android:pathData="M0,0 L108,0 L108,108 L0,108 Z"/><path android:fillColor="#9EFFC9" android:pathData="M20,27 L35,27 L54,53 L73,27 L88,27 L88,81 L74,81 L74,49 L54,73 L34,49 L34,81 L20,81 Z"/></vector>
@@ -48,6 +51,7 @@ jobs:
               private static final String HOST = "appassets.androidplatform.net";
               private WebView web;
               private ValueCallback<Uri[]> chooser;
+              private String pendingMap;
               @Override public void onCreate(Bundle state) {
                   super.onCreate(state);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -79,7 +83,21 @@ jobs:
                       }
                       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                           Uri uri = request.getUrl();
-                          if ("https".equals(uri.getScheme()) && HOST.equals(uri.getHost())) return false;
+                          if ("https".equals(uri.getScheme()) && HOST.equals(uri.getHost())) {
+                              if (request.isForMainFrame() && "/game/__export_map.json".equals(uri.getPath())) {
+                                  String json = uri.getFragment();
+                                  if (json != null && json.length() < 200000 && json.startsWith("{")) {
+                                      pendingMap = json;
+                                      Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                                      save.addCategory(Intent.CATEGORY_OPENABLE);
+                                      save.setType("application/json");
+                                      save.putExtra(Intent.EXTRA_TITLE, "ZENLOX-carte.json");
+                                      try { startActivityForResult(save, 20); } catch (Exception e) { pendingMap = null; }
+                                  }
+                                  return true;
+                              }
+                              return false;
+                          }
                           if (request.isForMainFrame() && ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme()))) {
                               try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
                           }
@@ -93,7 +111,9 @@ jobs:
                           try {
                               Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                               intent.addCategory(Intent.CATEGORY_OPENABLE);
-                              intent.setType("image/*");
+                              String[] types = params.getAcceptTypes();
+                              boolean map = types != null && java.util.Arrays.toString(types).contains("json");
+                              intent.setType(map ? "*/*" : "image/*");
                               startActivityForResult(intent, 19);
                               return true;
                           } catch (Exception e) {
@@ -123,6 +143,17 @@ jobs:
               }
               @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
                   super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == 20) {
+                      if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingMap != null) {
+                          try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                              if (out != null) out.write(pendingMap.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                              android.widget.Toast.makeText(this, "Carte exportée", android.widget.Toast.LENGTH_SHORT).show();
+                          } catch (IOException e) {
+                              android.widget.Toast.makeText(this, "Export impossible", android.widget.Toast.LENGTH_SHORT).show();
+                          }
+                      }
+                      pendingMap = null;
+                  }
                   if (requestCode == 19 && chooser != null) {
                       chooser.onReceiveValue(resultCode == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null);
                       chooser = null;
@@ -146,18 +177,18 @@ jobs:
           BT="$SDK/build-tools/35.0.0"
           ANDROID_JAR="$SDK/platforms/android-35/android.jar"
           "$BT/aapt2" compile --dir build/res -o build/resources.zip
-          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 2 --version-name 1.1 -A build/assets -o build/unsigned.apk build/resources.zip
+          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 3 --version-name 1.2 -A build/assets -o build/unsigned.apk build/resources.zip
           javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d build/classes build/java/MainActivity.java
           jar cf build/classes.jar -C build/classes .
           "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output build/dex build/classes.jar
           zip -j build/unsigned.apk build/dex/classes.dex
           "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
           keytool -genkeypair -keystore build/test-signing.jks -storepass android -keypass android -alias zenlox-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=ZENLOX Test"
-          "$BT/apksigner" sign --ks build/test-signing.jks --ks-pass pass:android --key-pass pass:android --out "ZENLOX-Motion-Team.apk" build/aligned.apk
-          "$BT/apksigner" verify --verbose "ZENLOX-Motion-Team.apk"
-          "$BT/aapt2" dump badging "ZENLOX-Motion-Team.apk" | head -n 8
+          "$BT/apksigner" sign --ks build/test-signing.jks --ks-pass pass:android --key-pass pass:android --out "ZENLOX-Motion-Studio.apk" build/aligned.apk
+          "$BT/apksigner" verify --verbose "ZENLOX-Motion-Studio.apk"
+          "$BT/aapt2" dump badging "ZENLOX-Motion-Studio.apk" | head -n 8
       - uses: actions/upload-artifact@v4
         with:
-          name: Motion-Park-Android
-          path: ZENLOX-Motion-Team.apk
+          name: Motion-Studio-Android
+          path: ZENLOX-Motion-Studio.apk
           if-no-files-found: error
