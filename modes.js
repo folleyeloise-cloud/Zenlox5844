@@ -1,5 +1,5 @@
-import { simulators } from './simulators.js?v=32';
-import { arena } from './arena.js?v=26';
+import { simulators } from './simulators.js?v=33';
+import { arena } from './arena.js?v=33';
 
 export function setupMode(context) {
   const { T, scene, p, play, kind, warp, getYaw, isSkating, setSkate, city } = context;
@@ -479,14 +479,16 @@ function heist({
             toast('Ta base est pleine.');
             return;
           }
-          w.eggs.push(K.eggs[a.rank]);
+          const luck=play.power.luck;
+          const rank=luck>1?Math.max(a.rank,K.eggTier(luck)):a.rank;
+          w.eggs.push(K.eggs[rank]);
           const old = w.coins;
-          w.coins = K.clamp(w.coins + rewards[a.rank]);
+          w.coins = K.clamp(w.coins + rewards[rank]);
           if (!K.put('zenEgg', w)) throw Error();
           a.rest = 9;
-          bank += 5 * (a.rank + 1);
+          bank += 5 * (rank + 1);
           showBase();
-          toast(K.eggs[a.rank] + ' · +' + (w.coins - old) + ' ZenCoins');
+          toast(K.eggs[rank] + ' · +' + (w.coins - old) + ' ZenCoins');
         } catch {
           toast('Sauvegarde impossible sur cet appareil.');
         }

@@ -78,9 +78,9 @@ $('undo').onclick = () => {
 };
 function render() {
   for (const id of ['fly', 'magnet', 'board']) $(id).checked = prefs[id];
-  for (const key of ['speed', 'jump', 'hat']) {
+  for (const key of ['speed', 'jump', 'hat', 'luck', 'strength']) {
     const labels = { none: 'Aucun', crown: 'Couronne', cap: 'Casquette', leaf: 'Pousse' };
-    const values = key === 'speed' ? [1, 1.5, 2, 3] : key === 'jump' ? [1, 1.5, 2] : Object.keys(labels);
+    const values = key === 'speed' ? [1, 1.5, 2, 3] : key === 'jump' ? [1, 1.5, 2] : key === 'hat' ? Object.keys(labels) : K.multipliers;
     $(key).replaceChildren();
     for (const value of values) {
       const b = document.createElement('button');
@@ -94,6 +94,8 @@ function render() {
       $(key).append(b);
     }
   }
+  const odds=K.luckOdds(prefs.luck);
+  $('luckOdds').textContent='Légendaire '+(odds.legend*100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' % · Rare '+(odds.rare*100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
 }
 function update() {
   const ok = K.put('zenSolo', prefs);

@@ -165,7 +165,7 @@
           padding-left: 9px;
         }
       }
-    </style>
+    #luck,#strength{display:grid;grid-template-columns:repeat(auto-fit,minmax(55px,1fr));gap:7px}#luck button,#strength button{padding:9px 5px}</style>
   </head>
   <body>
     <main class="wrap stack">
@@ -244,7 +244,7 @@
               <b>Hauteur de saut</b>
               <div class="seg" id="jump"></div>
             </div>
-            <p class="note">Les parcours avec pouvoirs ne donnent ni record ni récompense.</p>
+            <div class="stack"><b>Chance (Luck)</b><div class="seg" id="luck"></div><p class="note" id="luckOdds"></p></div><div class="stack"><b>Puissance</b><div class="seg" id="strength"></div><p class="note">Force d'entraînement et dégâts contre les bots. Accélère et améliore tes sauts dans Motion Park. Désactivée en duo.</p></div><p class="note">Les parcours avec pouvoirs ne donnent ni record ni récompense.</p>
             <h2>Exploration</h2>
             <label class="toggle"
               ><span
@@ -302,7 +302,7 @@
       <div role="status" id="feedback"></div>
     </main>
     <script src="zen-profile.js?v=25"></script>
-    <script src="zen-kit.js?v=26"></script>
-    <script src="admin.js?v=25"></script>
+    <script src="zen-kit.js?v=33"></script>
+    <script src="admin.js?v=33"></script>
   </body>
 </html>
