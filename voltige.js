@@ -1,7 +1,7 @@
 import { effects, sounds } from './voltige-fx.js?v=26';
 import { actors } from './voltige-acteurs.js?v=28';
 import { makeCity } from './voltige-ville.js?v=27';
-import { setupParty } from './voltige-party.js?v=28';
+import { setupParty } from './voltige-party.js?v=32';
 export function boot(T) {
   const $ = (id) => document.getElementById(id),
     K = window.ZenKit,
@@ -28,6 +28,10 @@ export function boot(T) {
   const city = makeCity(T, scene, camera);
   const { hero, machine } = actors(T, scene);
   const heroes = [hero(0), hero(1)];
+  const athlete=window.zenAthlete(T,scene,renderer), wardrobe=Z.get();
+  athlete.root.visible=false;
+  const appearance=[athlete.outfit,Z.skins.indexOf(wardrobe.skin),Z.colors.indexOf(wardrobe.shirt),Z.colors.indexOf(wardrobe.pants)];
+  function visitor(v){const profile={skin:Z.skins[v[9]],shirt:Z.colors[v[10]],pants:Z.colors[v[11]]};return window.zenAthlete(T,scene,renderer,profile,v[8]);}
   const names = ['Sillage', 'Orbite'];
   const shadows = heroes.map(() => {
     const shading = new T.Mesh(
@@ -46,6 +50,7 @@ export function boot(T) {
     active = 0,
     simTime = 0;
   function showcase() {
+    athlete.root.visible=false;
     const a = innerWidth / innerHeight;
     const spread = clamp(a * 0.68, 0.66, 1.04);
     const worldHeight = Math.max(innerHeight > 600 && innerHeight < 760 ? 4.26 : 3.95, 2.98 / a);
@@ -177,7 +182,7 @@ export function boot(T) {
   const walkKeys=Object.keys(Z.walkStyles);
   for(const id of walkKeys) $('walkPick').add(new Option(Z.walkStyles[id].name,id,false,id===Z.getWalk()));
   $('walkPick').onchange=()=>Z.setWalk($('walkPick').value);
-  const party = setupParty({T, scene, hero, state:()=>[p.x,p.y,p.z,heroes[active].root.rotation.y,active,air,boost,walkKeys.indexOf(Z.getWalk())], notify:(s)=>notify(s,3)});
+  const party = setupParty({T, scene, visitor, state:()=>[p.x,p.y,p.z,heroes[active].root.rotation.y,active,air,boost,walkKeys.indexOf(Z.getWalk()),...appearance], notify:(s)=>notify(s,3)});
   const pauseBox = $('menu'),
     stick = $('stick'),
     pad = $('pad');
@@ -209,7 +214,7 @@ export function boot(T) {
   }
   function switchTo(which, first = false) {
     active = which;
-    heroes.forEach((h, i) => (h.root.visible = i === active));
+    heroes.forEach((h, i) => (h.root.visible = !free && i === active));
     $('stage').style.setProperty('--accent', active ? 'var(--amber)' : 'var(--aqua)');
     $('moveText').textContent = active ? 'Vol' : 'Grappin';
     $('nextHero').textContent = names[1 - active];
@@ -299,7 +304,7 @@ export function boot(T) {
     hud();
   }
   function start(i, challenge = false, roam = false) {
-    free = roam;
+    free = roam;athlete.root.visible=false;
     if (!free) party.leave();
     relay = challenge;
     gates = relay ? relayCourse : standard;
@@ -964,6 +969,10 @@ export function boot(T) {
       shot: clamp(armTime * 10, 0, 1),
       bank: v.x / 15,
     });
+    if(free){
+      h.root.visible=false;athlete.root.visible=true;athlete.root.position.copy(h.root.position);athlete.root.rotation.copy(h.root.rotation);
+      athlete.pose(dt,moving,air>.25,speed<.1?'idle':speed>6?'run':'walk');
+    }
     h.root.updateMatrixWorld();
     shadows.forEach((m, i) => {
       m.visible = active === i;

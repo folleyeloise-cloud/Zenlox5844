@@ -106,7 +106,7 @@ export function simulators(a) {
       tick(dt) {
         cooldown = Math.max(0, cooldown - dt);
         if (held()) lift();
-        const offset = a.limbs[0].position.y - 0.4;
+        const offset = a.avatar.root.position.y;
         weights.position.y = offset + 1.02 + Math.sin((cooldown / 0.51) * Math.PI) * 1.32;
         for (const { s, arm, hand } of shoulders) {
           const start = new T.Vector3(s * 0.395, 1.49 + offset, 0);

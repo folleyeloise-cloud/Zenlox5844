@@ -1,4 +1,4 @@
-import { setupMode } from './modes.js?v=26';
+import { setupMode } from './modes.js?v=32';
 import { districts } from './quartiers.js?v=26';
 export function explore(T, isTokyo) {
   const maps = [
@@ -50,56 +50,10 @@ export function explore(T, isTokyo) {
   document.getElementById('hud').prepend(nameBadge);
   const p = new T.Group();
   scene.add(p);
-  function part(g, c, x, y, z) {
-    let m = new T.Mesh(g, new T.MeshStandardMaterial({ color: c }));
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    p.add(m);
-  }
-  if (isTokyo) {
-    part(new T.CapsuleGeometry(0.29, 0.38, 5, 12), profile.shirt, 0, 1.15, 0);
-    part(new T.SphereGeometry(0.27, 16, 12), profile.skin, 0, 1.9, 0);
-    for (let s of [-1, 1]) {
-      part(new T.CapsuleGeometry(0.12, 0.46, 4, 10), profile.pants, s * 0.18, 0.4, 0);
-      part(new T.CapsuleGeometry(0.09, 0.52, 4, 10), profile.shirt, s * 0.43, 1.15, 0);
-    }
-  } else {
-    part(new T.BoxGeometry(0.65, 0.9, 0.4), profile.shirt, 0, 1.15, 0);
-    part(new T.SphereGeometry(0.27, 16, 12), profile.skin, 0, 1.9, 0);
-    for (let s of [-1, 1]) {
-      part(new T.BoxGeometry(0.24, 0.7, 0.25), profile.pants, s * 0.18, 0.4, 0);
-      part(new T.BoxGeometry(0.18, 0.7, 0.2), profile.shirt, s * 0.43, 1.15, 0);
-    }
-  }
-  const limbs = p.children.slice(2);
-  // Keep the feet and the hands attached to each limb throughout the walk cycle.
-  for (const side of [0, 2]) {
-    const shoe = new T.Mesh(
-      new T.BoxGeometry(0.265, 0.135, 0.37),
-      new T.MeshStandardMaterial({ color: 0x182338 }),
-    );
-    shoe.position.set(0, -0.305, 0.038);
-    const sole = new T.Mesh(
-      new T.BoxGeometry(0.266, 0.042, 0.371),
-      new T.MeshStandardMaterial({ color: 0xc9d8e6 }),
-    );
-    sole.position.y = -0.056;
-    shoe.add(sole);
-    limbs[side].add(shoe);
-    const hand = new T.Mesh(
-      new T.SphereGeometry(0.1, 10, 7),
-      new T.MeshStandardMaterial({ color: profile.skin }),
-    );
-    hand.position.y = -0.355;
-    limbs[side + 1].add(hand);
-  }
-  // Trim on the jacket and a contrasting hood.
-  part(new T.BoxGeometry(0.61, 0.15, 0.225), profile.shirt, 0, 1.505, -0.187);
-  part(new T.BoxGeometry(0.05, 0.71, 0.04), 0xe3f6f7, 0, 1.13, isTokyo ? 0.29 : 0.213);
-  part(new T.BoxGeometry(0.39, 0.17, 0.08), 0x1d3654, 0, 0.91, isTokyo ? 0.239 : 0.187);
-  part(new T.SphereGeometry(0.278, 16, 8, 0, 2 * Math.PI, 0, 1.19), 0x352532, 0, 1.925, 0);
-  let stride = 0;
+  const avatar=window.zenAthlete(T,p,r,profile);
+  const limbs=avatar.rigs.flatMap(rig=>[rig.hip,rig.shoulder]);
+  profile.shirt='#'+avatar.topMat.color.getHexString();
+  
   const board = new T.Group();
   p.add(board);
   function boardPart(g, c, x, y, z) {
@@ -328,7 +282,7 @@ export function explore(T, isTokyo) {
       city,
       play,
       kind: cfg[0],
-      limbs,
+      limbs,avatar,
       profile,
       warp,
       setYaw: (v) => {
@@ -417,15 +371,8 @@ export function explore(T, isTokyo) {
       );
     } else p.rotation.z *= Math.exp(-dt * 7);
     const walkingSpeed=Math.hypot(vx,vz);
-    stride += dt * walkingSpeed * 1.8;
-    const gait=ZenProfile.walkPose(ZenProfile.getWalk(),stride,skating||play.flying||p.position.y>ground+.15?0:Math.min(1,walkingSpeed/5));
-    limbs.forEach((limb,i)=>{
-      const isLeg=i%2===0,side=i<2?1:-1;
-      const target=isLeg?gait.leg*side:-gait.arm*side;
-      const blend=1-Math.exp(-dt*17);
-      limb.rotation.x += (target-limb.rotation.x)*blend;
-      limb.rotation.z += ((isLeg?gait.sway*.45:gait.sway)*side-limb.rotation.z)*blend;
-    });
+    const effort=skating||play.flying?0:Math.min(1,walkingSpeed/5);
+    avatar.pose(dt,effort,!skating&&p.position.y>ground+.15,effort<.03?'idle':walkingSpeed>6?'run':'walk');
     for (let e of eggs) {
       if (e.visible && Math.abs(e.position.z - p.position.z) < 65) e.rotation.y += dt;
       if (e.visible && e.position.distanceTo(p.position) < (play.power.magnet ? 5 : 1)) {

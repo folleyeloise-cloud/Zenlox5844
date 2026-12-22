@@ -251,7 +251,7 @@
       <p id="result"></p>
       <button id="again">Rejouer</button><a href="index.html?v=26">Accueil</a>
     </div>
-    <script src="zen-profile.js?v=28"></script>
+    <script src="zen-profile.js?v=28"></script><script src="athlete.js?v=32"></script>
     <script src="zen-kit.js?v=28"></script>
     <script src="course.js?v=25"></script>
     <script src="play.js?v=28"></script>
@@ -434,26 +434,7 @@
       }
       const player = new T.Group();
       scene.add(player);
-      const body = new T.Group();
-      player.add(body);
-      mesh(new T.CapsuleGeometry(0.29, 0.38, 5, 12), profile.shirt, 0, 1.1, 0, body);
-      mesh(new T.SphereGeometry(0.27, 18, 14), profile.skin, 0, 1.83, 0, body);
-      for (const x of [-0.095, 0.095])
-        mesh(new T.SphereGeometry(0.036, 10, 8), '#25313d', x, 1.88, 0.25, body);
-      const limbs = [];
-      for (const side of [-1, 1]) {
-        let leg = new T.Group();
-        leg.position.set(side * 0.18, 0.75, 0);
-        body.add(leg);
-        mesh(new T.CapsuleGeometry(0.12, 0.38, 4, 10), profile.pants, 0, -0.34, 0, leg);
-        box(0.25, 0.15, 0.37, 0, -0.65, 0.035, '#26343e', leg);
-        let arm = new T.Group();
-        arm.position.set(side * 0.41, 1.4, 0);
-        body.add(arm);
-        mesh(new T.CapsuleGeometry(0.095, 0.33, 4, 10), profile.shirt, 0, -0.25, 0, arm);
-        mesh(new T.SphereGeometry(0.095, 12, 10), profile.skin, 0, -0.52, 0, arm);
-        limbs.push({ leg, arm, side });
-      }
+      const athlete=window.zenAthlete(T,player,r,profile);
       const q = $('quality'),
         levels = { low: 0.5, medium: 0.75, high: 1, ultra: 1.5 };
       try {
@@ -691,14 +672,7 @@
             player.rotation.y += delta * (1 - Math.exp(-dt * 12));
           }
           stride += dt * speed * 2.4;
-          const gait=ZenProfile.walkPose(ZenProfile.getWalk(),stride,Math.min(1,speed/6));
-          for (const l of limbs) {
-            const blend=1-Math.exp(-dt*16);
-            l.leg.rotation.x += ((grounded?gait.leg*l.side:-.22*l.side)-l.leg.rotation.x)*blend;
-            l.arm.rotation.x += ((grounded?-gait.arm*l.side:-.25)-l.arm.rotation.x)*blend;
-            l.leg.rotation.z += ((grounded?gait.sway*.4*l.side:0)-l.leg.rotation.z)*blend;
-            l.arm.rotation.z += ((grounded?gait.sway*l.side:0)-l.arm.rotation.z)*blend;
-          }
+          athlete.pose(dt,Math.min(1,speed/6),!grounded,speed<.1?'idle':speed>6?'run':'walk');
           $('timer').textContent = elapsed.toFixed(1) + ' s';
         }
         const pp = player.position;
