@@ -251,10 +251,10 @@
       <p id="result"></p>
       <button id="again">Rejouer</button><a href="index.html?v=26">Accueil</a>
     </div>
-    <script src="zen-profile.js?v=25"></script>
-    <script src="zen-kit.js?v=26"></script>
+    <script src="zen-profile.js?v=28"></script>
+    <script src="zen-kit.js?v=28"></script>
     <script src="course.js?v=25"></script>
-    <script src="play.js?v=26"></script>
+    <script src="play.js?v=28"></script>
     <script>
       window.addEventListener('error', (e) => {
         if (!document.getElementById('loading').hidden)
@@ -691,11 +691,13 @@
             player.rotation.y += delta * (1 - Math.exp(-dt * 12));
           }
           stride += dt * speed * 2.4;
+          const gait=ZenProfile.walkPose(ZenProfile.getWalk(),stride,Math.min(1,speed/6));
           for (const l of limbs) {
-            l.leg.rotation.x = grounded
-              ? Math.sin(stride) * l.side * Math.min(0.7, speed * 0.1)
-              : -0.22 * l.side;
-            l.arm.rotation.x = grounded ? -Math.sin(stride) * l.side * Math.min(0.6, speed * 0.08) : -0.25;
+            const blend=1-Math.exp(-dt*16);
+            l.leg.rotation.x += ((grounded?gait.leg*l.side:-.22*l.side)-l.leg.rotation.x)*blend;
+            l.arm.rotation.x += ((grounded?-gait.arm*l.side:-.25)-l.arm.rotation.x)*blend;
+            l.leg.rotation.z += ((grounded?gait.sway*.4*l.side:0)-l.leg.rotation.z)*blend;
+            l.arm.rotation.z += ((grounded?gait.sway*l.side:0)-l.arm.rotation.z)*blend;
           }
           $('timer').textContent = elapsed.toFixed(1) + ' s';
         }

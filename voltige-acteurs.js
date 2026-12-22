@@ -359,17 +359,17 @@ export function actors(T, scene) {
     batch(root);
     function pose(
       t,
-      { intro = false, run = 0, air = 0, swing = 0, tilt = 0, shot = 0, bank = 0, flight = 0 } = {},
+      { intro = false, run = 0, air = 0, swing = 0, tilt = 0, shot = 0, bank = 0, flight = 0, walk='classic' } = {},
     ) {
-      const step = Math.sin(t * 12),
-        breath = Math.sin(t * 2.7 + id);
-      body.position.y = 1.015 + 0.009 * breath + run * Math.abs(step) * 0.048;
+      const gait=window.ZenProfile?.walkPose(walk,t*12,run)||{leg:Math.sin(t*12)*.65*run,arm:Math.sin(t*12)*.64*run,sway:0,lean:.14*run,knee:.65,bob:.048};
+      const breath=Math.sin(t * 2.7 + id);
+      body.position.y = 1.015 + 0.009 * breath + Math.min(.09,gait.bob*.8);
       body.rotation.set(
-        air * (heavy ? -0.34 : 0.08) - flight * (heavy ? 0.56 : 0.19) + swing * tilt * 0.23 - run * 0.14,
+        air * (heavy ? -0.34 : 0.08) - flight * (heavy ? 0.56 : 0.19) + swing * tilt * 0.23 - gait.lean,
         0,
-        -bank * 0.27,
+        -bank * 0.27 + gait.sway,
       );
-      torso.rotation.set(-0.04, 0.135 * step * run + (intro ? (heavy ? 0.15 : -0.23) : 0) - shot * 0.23, 0);
+      torso.rotation.set(-0.04, gait.leg * .18 + (intro ? (heavy ? 0.15 : -0.23) : 0) - shot * 0.23, 0);
       head.rotation.set(
         -0.045 + breath * 0.017 + flight * (heavy ? 0.43 : 0.13) - swing * 0.3,
         intro ? (heavy ? 0.18 : -0.17) : bank * 0.2,
@@ -379,7 +379,7 @@ export function actors(T, scene) {
         const trigger = s === 1 ? shot : 0;
         p.rotation.set(
           -0.1 +
-            run * step * 0.64 * s -
+            gait.arm * s -
             air * 0.4 +
             flight * 0.29 +
             (s === -1 ? swing * 2.65 : 0) +
@@ -404,11 +404,11 @@ export function actors(T, scene) {
       for (const { hip, knee, foot, s } of leg) {
         const crouch = (s === 1 ? 0.83 : 0.25) * air;
         hip.rotation.set(
-          -0.11 - run * step * 0.65 * s - crouch + swing * (s < 0 ? 0.36 : -0.27) + flight * 0.34,
+          -0.11 - gait.leg * s - crouch + swing * (s < 0 ? 0.36 : -0.27) + flight * 0.34,
           0,
           s * (0.092 + 0.12 * air),
         );
-        knee.rotation.x = 0.175 + Math.max(0, run * step * 0.96 * s) + crouch * 1.29 + swing * 0.32;
+        knee.rotation.x = 0.175 + Math.max(0, gait.leg*s)*gait.knee*1.5 + crouch * 1.29 + swing * 0.32;
         foot.rotation.x = -0.06 + air * 0.38 - run * 0.16;
         if (intro) {
           hip.rotation.x = -0.13 + (heavy ? -0.12 : 0.15) * s;

@@ -8,7 +8,7 @@ window.ZenPlay = function (T, scene, player, opt) {
     local = window.ZenProfile.get();
   const ui = document.createElement('div');
   ui.innerHTML = `<div id="rack">
- <a class="rack-home" aria-label="Accueil" title="Accueil" href="index.html?v=26">←</a>
+ <a class="rack-home" aria-label="Accueil" title="Accueil" href="index.html?v=28">←</a>
  <div class="statline"><strong id="rackStat"></strong></div><div class="spacer"></div>
  <button id="dockAdmin">Admin</button><button id="partyButton">Duo</button><button id="more" aria-label="Options">•••</button></div>
  <div id="worldInfo"><div id="titleInfo" class="readout"></div></div>
@@ -162,10 +162,12 @@ window.ZenPlay = function (T, scene, player, opt) {
   $('dockAdmin').onclick = admin;
   $('more').onclick = () => {
     open(
-      '<label id="qSlot">Résolution</label><label>Changer de monde<select id="worldPick"></select></label><button id="travel">Jouer ici</button><a class="accept" href="studio.html">Créer un parcours</a><a href="index.html?v=26#avatar">Mon avatar</a><p>Glisse le doigt pour tourner la caméra. Au clavier, utilise ZQSD ou WASD et Espace pour sauter.</p>',
+      '<label id="qSlot">Résolution</label><label>Animation de marche<select id="walkPick"></select></label><label>Changer de monde<select id="worldPick"></select></label><button id="travel">Jouer ici</button><a class="accept" href="studio.html">Créer un parcours</a><a href="index.html?v=28#avatar">Mon avatar</a><p>Glisse le doigt pour tourner la caméra. Au clavier, utilise ZQSD ou WASD et Espace pour sauter.</p>',
       'Options',
     );
     $('qSlot').append(quality);
+    for(const [id,gait] of Object.entries(ZenProfile.walkStyles)) $('walkPick').add(new Option(gait.name,id,false,ZenProfile.getWalk()===id));
+    $('walkPick').onchange=()=>{local.walk=ZenProfile.setWalk($('walkPick').value);party?.style?.();toast('Animation : '+ZenProfile.walkStyles[local.walk].name);};
     for (const [name, url] of K.maps)
       $('worldPick').add(
         new Option(name, url, false, name === world || (name === 'Obby' && world.startsWith('Obby ·'))),
@@ -190,7 +192,7 @@ window.ZenPlay = function (T, scene, player, opt) {
     }
     joining = true;
     try {
-      const mod = await import('./duo.js?v=26');
+      const mod = await import('./duo.js?v=28');
       party = mod.setup({ T, scene, player, opt, open, toast, ready, dlg, local });
       party.menu();
     } catch {
