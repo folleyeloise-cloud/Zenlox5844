@@ -10,9 +10,9 @@ function walkPose(id,phase,strength=1){ const key=cleanWalk(id), g=WALK_STYLES[k
  function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
  function get(){const p=read('zenProfile',{});return {name:typeof p?.name==='string'?p.name.trim().slice(0,20)||defaults.name:defaults.name,shirt:colors.includes(p?.shirt)?p.shirt:defaults.shirt,pants:colors.includes(p?.pants)?p.pants:defaults.pants,skin:skins.includes(p?.skin)?p.skin:defaults.skin,board:colors.includes(p?.board)||p?.board===defaults.board?p.board:defaults.board,walk:cleanWalk(p?.walk)}}
  const IDLE_ACTIONS=Object.freeze({
-  auto:'Automatique (selon le style)',none:'Repos simple',watch:'Regarder sa montre',water:'Boire de l’eau',cigarette:'Cigarette (accessoire fictif)',phone:'Regarder son téléphone',orb:'Sphère d’énergie',katana:'Sortir et faire briller le katana',scan:'Scanner futuriste',dance:'Petite danse',mirror:'Regarder son miroir',bubble:'Bulle de chewing-gum',stretch:'Étirements',flex:'Pose de force'
+  auto:'Automatique (selon le style)',none:'Repos simple',watch:'Regarder sa montre',water:'Boire de l’eau',cigarette:'Cigarette (accessoire fictif)',phone:'Regarder son téléphone',orb:'Sphère d’énergie',heroFlight:'Héros · envol et chute comique',katana:'Sortir et faire briller le katana',scan:'Scanner futuriste',dance:'Petite danse',mirror:'Regarder son miroir',bubble:'Bulle de chewing-gum',stretch:'Étirements',flex:'Pose de force'
  });
- const DEFAULT_IDLES={classic:'watch',sport:'water',street:'cigarette',relaxed:'phone',hero:'orb',ninja:'katana',robot:'scan',bounce:'dance',elegant:'mirror',cartoon:'bubble',glide:'stretch',power:'flex'};
+ const DEFAULT_IDLES={classic:'watch',sport:'water',street:'cigarette',relaxed:'phone',hero:'heroFlight',ninja:'katana',robot:'scan',bounce:'dance',elegant:'mirror',cartoon:'bubble',glide:'stretch',power:'flex'};
  function idleChoice(style){let p=read('zenIdleChoices',{});let id=p?.[cleanWalk(style)];return Object.hasOwn(IDLE_ACTIONS,id)?id:'auto'}
  function setIdle(style,id){const key=cleanWalk(style);if(!Object.hasOwn(IDLE_ACTIONS,id))id='auto';let p=read('zenIdleChoices',{});if(!p||typeof p!=='object'||Array.isArray(p))p={};write('zenIdleChoices',{...p,[key]:id});return id}
  function getIdle(style){let id=idleChoice(style);return id==='auto'?DEFAULT_IDLES[cleanWalk(style)]:id}
