@@ -183,6 +183,139 @@ function idleArms(id,s,b){
   default:return[.04+.012*b,.13,-.18,0,0]
  }
 }
+// Optional cosmetic idle actions. Props have no gameplay effects.
+const propMat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.5,...extra});
+const propMetal=propMat(0xc9dce6,{metalness:.8,roughness:.23}),propBlack=propMat(0x24313b),propGold=propMat(0xe5b45f,{metalness:.5,roughness:.35});
+const glow=new T.MeshBasicMaterial({color:0xb6fff1,transparent:true,opacity:.85}),pink=propMat(0xff83c2,{roughness:.22});
+const props=group(chest);props.name='idle-props';props.visible=false;
+function item(name,parent=props){const o=group(parent);o.name='idle-'+name;o.visible=false;return o}
+function pbox(parent,w,h,d,m,x=0,y=0,z=0){return mesh(new T.BoxGeometry(w,h,d),m,parent,x,y,z,false)}
+function pcyl(parent,r1,r2,h,m,x=0,y=0,z=0){return mesh(new T.CylinderGeometry(r1,r2,h,20),m,parent,x,y,z,false)}
+const watch=item('watch'),water=item('water'),cigarette=item('cigarette'),phone=item('phone'),orb=item('orb'),katana=item('katana'),sheath=item('sheath'),scanner=item('scan'),mirror=item('mirror');
+const bubble=item('bubble',head);const bubbleMesh=form(bubble,1,1,1,pink,0,0,0);bubbleMesh.position.set(0,0,.03);
+pbox(watch,.068,.035,.075,propBlack);pbox(watch,.054,.009,.057,propMetal,0,.021,0);pbox(watch,.037,.005,.033,glow,0,.027,0);
+pcyl(water,.040,.044,.18,propMat(0x65ceef,{transparent:true,opacity:.86}),0,.081,0);
+pcyl(water,.034,.034,.035,propBlack,0,.187,0);pcyl(water,.043,.043,.063,propMat(0xbaf8f6),0,.085,0);pcyl(water,.025,.025,.025,propMat(0xc7effc),0,.212,0);
+// Unbranded, purely decorative fictional prop; no inventory consumable or reward.
+pcyl(cigarette,.008,.008,.093,propMat(0xf0f0eb),0,.034,0);pcyl(cigarette,.008,.008,.027,propMat(0xc99a62),0,-.025,0);
+pcyl(cigarette,.008,.008,.006,new T.MeshBasicMaterial({color:0xf18045}),0,.084,0);
+pbox(phone,.080,.143,.014,propBlack,0,.055,0);pbox(phone,.068,.125,.003,propMat(0x6dc7d4,{emissive:0x1b5b69,emissiveIntensity:.7}),0,.055,.009);
+pbox(phone,.018,.005,.004,propMetal,0,.001,.012);
+form(orb,.09,.09,.09,new T.MeshBasicMaterial({color:0x76fff0,transparent:true,opacity:.90}),0,.05,0);
+const orbRing=mesh(new T.TorusGeometry(.117,.006,8,36),glow,orb,0,.05,0,false);orbRing.rotation.x=1.1;
+pcyl(katana,.018,.018,.185,propBlack,0,-.025,0);
+for(let i=0;i<6;i++)pcyl(katana,.019,.019,.009,propGold,0,-.10+i*.029,0);
+pcyl(katana,.056,.056,.018,propGold,0,.073,0);
+const bladeShape=new T.Shape();bladeShape.moveTo(-.025,0);bladeShape.quadraticCurveTo(-.025,.42,.036,.74);bladeShape.lineTo(.065,.80);bladeShape.quadraticCurveTo(.066,.40,.023,0);bladeShape.closePath();
+const blade=mesh(new T.ExtrudeGeometry(bladeShape,{depth:.006,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:1,steps:1}),propMetal,katana,0,.084,-.003,false);
+const edge=tube(katana,[[.022,.09,.007],[.041,.41,.007],[.067,.82,.007]],.003,propMat(0xfaffff,{metalness:.45,roughness:.22}));
+const glint=group(katana,0,.45,.012);const sparkleMat=new T.MeshBasicMaterial({color:0xf6fff5,transparent:true,opacity:.94});
+pbox(glint,.007,.13,.007,sparkleMat);pbox(glint,.10,.007,.007,sparkleMat);glint.visible=false;
+const cloth=item('cloth');pbox(cloth,.12,.021,.078,propMat(0xd5e4d7));
+pcyl(sheath,.033,.026,.81,propBlack,0,-.385,0);pcyl(sheath,.035,.035,.022,propGold,0,.016,0);pcyl(sheath,.026,.026,.027,propGold,0,-.79,0);
+pbox(scanner,.10,.075,.075,propBlack);pbox(scanner,.072,.032,.006,glow,0,.009,.040);
+const scanRing=mesh(new T.TorusGeometry(.19,.005,6,40),glow,scanner,0,.04,.05,false);
+pcyl(mirror,.048,.048,.012,propGold,0,.1,0).rotation.x=Math.PI/2;
+pcyl(mirror,.040,.040,.014,propMetal,0,.1,.006).rotation.x=Math.PI/2;pcyl(mirror,.010,.010,.13,propGold,0,.012,0);
+const smokeGroup=group(props);smokeGroup.name='idle-smoke';
+const smokeMat=new T.MeshBasicMaterial({color:0xe9e9e9,transparent:true,opacity:.22,depthWrite:false});
+const puff=Array.from({length:5},()=>form(smokeGroup,1,1,1,smokeMat,0,0,0));
+const allPropItems=[watch,water,cigarette,phone,orb,katana,sheath,scanner,mirror,bubble,cloth,smokeGroup];
+let idleActionTime=0,idleActionKey='',idleMix=0;
+const downAxis=new T.Vector3(0,-1,0),upAxis=new T.Vector3(0,1,0);
+const armDir=new T.Vector3(),elbowDir=new T.Vector3(),bendPole=new T.Vector3(),armEnd=new T.Vector3(),upper=new T.Quaternion(),lower=new T.Quaternion(),inverseUpper=new T.Quaternion();
+const wristVec=new T.Vector3(),anchorVec=new T.Vector3(),propDir=new T.Vector3();
+const wristTarget=(x,y,z)=>new T.Vector3(x,y,z);
+function solveArm(index,xyz,mix){
+ const r=rigs[index],s=r.s,shoulder=r.shoulder.position,l1=.287,l2=.279;
+ armDir.copy(xyz).sub(shoulder);const d=T.MathUtils.clamp(armDir.length(),.07,l1+l2-.004);armDir.normalize();
+ bendPole.set(s*.8,-.86,.18);bendPole.addScaledVector(armDir,-bendPole.dot(armDir)).normalize();
+ if(bendPole.lengthSq()<.001)bendPole.set(s,0,0);
+ const along=(l1*l1-l2*l2+d*d)/(2*d),bend=Math.sqrt(Math.max(0,l1*l1-along*along));
+ elbowDir.copy(armDir).multiplyScalar(along).addScaledVector(bendPole,bend);
+ upper.setFromUnitVectors(downAxis,elbowDir.clone().normalize());
+ armEnd.copy(armDir).multiplyScalar(d).sub(elbowDir);
+ inverseUpper.copy(upper).invert();armEnd.applyQuaternion(inverseUpper).normalize();
+ lower.setFromUnitVectors(downAxis,armEnd);
+ r.shoulder.quaternion.slerp(upper,mix);r.elbow.quaternion.slerp(lower,mix);
+ r.hand.rotation.set(0,0,0);
+}
+function handPos(index){
+ const hand=rigs[index].hand;hand.getWorldPosition(wristVec);return chest.worldToLocal(wristVec);
+}
+function held(obj,index,direction,offset=.025){
+ obj.visible=true;obj.position.copy(handPos(index));obj.quaternion.setFromUnitVectors(upAxis,propDir.set(...direction).normalize());obj.position.addScaledVector(propDir,offset);
+}
+function showIdle(dt,style,active){
+ const key=Z.getIdle?Z.getIdle(style):'none';
+ if(!active||key==='none'){
+  idleActionTime=0;idleActionKey='';idleMix=0;props.visible=false;bubble.visible=false;for(const p of allPropItems)p.visible=false;return;
+ }
+ if(key!==idleActionKey){idleActionKey=key;idleActionTime=0;idleMix=0;}
+ idleActionTime+=dt;idleMix=Math.min(1,idleMix+dt*4);
+ const m=idleMix,tm=idleActionTime,loop=tm%7,q=loop/7,sn=Math.sin(tm*2.7),ease01=t=>T.MathUtils.clamp(t,0,1)**2*(3-2*T.MathUtils.clamp(t,0,1));
+ const reach=(v,a,b)=>ease01((v-a)/(b-a)),wave=(v,a,b,c,d)=>reach(v,a,b)*(1-reach(v,c,d));
+ props.visible=true;for(const p of allPropItems)p.visible=false;
+ if(tm<.18)return;
+ function left(x,y,z,mix=1){solveArm(0,wristTarget(x,y,z),m*mix)}
+ function right(x,y,z,mix=1){solveArm(1,wristTarget(x,y,z),m*mix)}
+ function headAim(x,y,z=0){head.rotation.x=T.MathUtils.lerp(head.rotation.x,x,m);head.rotation.y=T.MathUtils.lerp(head.rotation.y,y,m);head.rotation.z=T.MathUtils.lerp(head.rotation.z,z,m)}
+ switch(key){
+  case 'cigarette':{
+   const lift=wave(loop,.7,1.7,3.8,4.7);
+   right(T.MathUtils.lerp(.34,.075,lift),T.MathUtils.lerp(.13,.62,lift),T.MathUtils.lerp(.13,.19,lift));
+   held(cigarette,1,[.18,.27+.04*sn,.94],.01);
+   headAim(.03+.06*lift,-.12,.025);
+   if(loop>2.7&&loop<5.4){smokeGroup.visible=true;for(let i=0;i<puff.length;i++){const f=((loop-2.7)*.7+i*.17)%1;const p=puff[i];p.position.set(.03+f*.08+Math.sin(f*4+i)*.03,.65+f*.27,.15+f*.22);const sc=.015+f*.039;p.scale.set(sc,sc*.82,sc);p.visible=loop-2.7>i*.16}}
+   break;
+  }
+  case 'bubble':{
+   const v=wave(loop,.9,1.5,2.1,2.9);right(.34-.26*v,.12+.50*v,.10+.13*v);
+   const r=.012+.091*reach(loop,2.1,4.8);if(loop>2.1&&loop<4.96){bubble.visible=true;bubble.position.set(0,-.067,.115+r*.55);bubble.scale.setScalar(r)}
+   headAim(-.04,.05*Math.sin(tm));break;
+  }
+  case 'katana':{
+   const draw=wave(loop,.6,1.8,5.25,6.45),w=wave(loop,2.0,2.5,4.7,5.3);
+   sheath.visible=true;sheath.position.set(-.29,-.035,.13);sheath.quaternion.setFromUnitVectors(upAxis,propDir.set(.35,.91,.07).normalize());
+   right(T.MathUtils.lerp(-.21,.30,draw),T.MathUtils.lerp(.10,.39,draw),T.MathUtils.lerp(.23,.27,draw));
+   held(katana,1,[.55*(1-draw)+.05*sn,.40+.54*draw,.50],.025);
+   blade.scale.y=Math.max(.045,draw);edge.visible=draw>.95;
+   glint.visible=loop>2.6&&loop<4.5;glint.position.y=.20+.54*((loop-2.6)*1.1%1);glint.scale.setScalar(.60+.5*Math.abs(Math.sin(tm*8)));
+   if(w>.02){left(-.12+.30*w,.32+.12*Math.sin(tm*3.1),.23+.065*w,w);held(cloth,0,[.1,1,0],.01)}
+   headAim(.13,-.25*draw,.05);break;
+  }
+  case 'phone':{
+   const v=wave(loop,.4,1.15,5.6,6.6);right(.32-.16*v,.11+.27*v,.11+.25*v);left(-.35+.24*v,.10+.25*v,.05+.25*v,v*.72);held(phone,1,[.05,.99,-.10],.015);headAim(.28*v,-.12*v);break;
+  }
+  case 'water':{
+   const v=wave(loop,.7,1.6,3.8,4.8);right(.30-.215*v,.11+.48*v,.17+.035*v);
+   held(water,1,[.12,1-.80*v,.07-.84*v],.015);headAim(-.22*v,.02);break;
+  }
+  case 'watch':{
+   const v=wave(loop,1.1,1.8,3.8,4.7);left(-.32+.25*v,.11+.31*v,.10+.27*v);held(watch,0,[0,1,.10],.01);headAim(.27*v,.17*v);break;
+  }
+  case 'orb':{
+   const v=.5+.5*Math.sin(tm*1.35);right(.23,.41+.07*v,.25);left(-.23,.40-.05*v,.25);orb.visible=true;orb.position.set(0,.42+.09*v,.34);orb.rotation.y=tm*1.5;orbRing.rotation.z=tm*2.1;orb.scale.setScalar(.8+.24*v);headAim(.15,0);break;
+  }
+  case 'scan':{
+   right(.27,.40,.30);held(scanner,1,[.04,.75,.66],.02);scanRing.scale.setScalar(.45+.8*((tm*.6)%1));scanRing.rotation.z=tm;headAim(0,Math.sin(tm*1.3)*.65);break;
+  }
+  case 'mirror':{
+   const v=wave(loop,.6,1.6,5.2,6.3);right(.31-.13*v,.11+.42*v,.12+.13*v);held(mirror,1,[0,1,.08],.015);headAim(-.045,-.20*v,.04*Math.sin(tm));break;
+  }
+  case 'dance':{
+   right(.40+.04*Math.sin(tm*4),.37+.20*sn,.18);left(-.40+.04*Math.cos(tm*4),.37-.20*sn,.18);
+   chest.rotation.z+=.14*Math.sin(tm*3.4)*m;headAim(.04,.17*sn,.12*sn);break;
+  }
+  case 'stretch':{
+   const v=wave(loop,.4,1.7,4.6,6.4);left(-.35-.16*v,.13+.52*v,.02-.07*v);right(.35+.16*v,.13+.52*v,.02-.07*v);headAim(-.2*v,0);break;
+  }
+  case 'flex':{
+   const v=wave(loop,.5,1.5,5.0,6.3);left(-.33-.13*v,.14+.43*v,.06+.05*v);right(.33+.13*v,.14+.43*v,.06+.05*v);headAim(-.15*v,.08*Math.sin(tm));chest.rotation.x-=.10*v*m;break;
+  }
+ }
+}
+
 function pose(dt,speed,air,mode,style=Z.getWalk()){
  selected=Z.cleanWalk(style);dt=clamp(Number(dt)||0,0,.08);idleTime+=dt;
  const g=routines[selected],target=mode==='idle'||mode==='jump'?0:clamp(speed,0,1),soft=1-Math.exp(-dt*23);
@@ -248,6 +381,7 @@ function pose(dt,speed,air,mode,style=Z.getWalk()){
    elbow.rotation.x=lerp(elbow.rotation.x,lerp(ap[2],selected==='robot'?-.88:selected==='glide'?-.22:-.62,ab),soft);
    hand.rotation.x=lerp(hand.rotation.x,ap[4]*(1-ab),soft);
  }
+ showIdle(dt,selected,mode==='idle'&&!air&&gaitStrength<.10&&airBlend<.10);
  // Limit foot penetration on the ground, including when a style is changed mid-step.
  if(ab<.45){
    root.updateWorldMatrix(true,false);rootInverse.copy(root.matrixWorld).invert();let minY=Infinity;
@@ -263,5 +397,5 @@ function pose(dt,speed,air,mode,style=Z.getWalk()){
 
 }
 
-return {root,rigs,pose,dress,outfit,colorways,topMat,reset(){phase=0;gaitStrength=0;runBlend=0;airBlend=0;airTime=0;wasAir=false}};
+return {root,rigs,pose,dress,outfit,colorways,topMat,reset(){phase=0;gaitStrength=0;runBlend=0;airBlend=0;airTime=0;wasAir=false;idleActionTime=0;idleActionKey='';idleMix=0;props.visible=false;bubble.visible=false;for(const p of allPropItems)p.visible=false}};
 };
