@@ -236,7 +236,7 @@ async function load(){
    if(a.player){
     const v=game.vehicle;
     if(v){
-      o.g.position.y=v==='scooter'?.24:.20;o.g.rotation.y=a.yaw;avatar.pose(dt,0,false,'idle');
+      o.g.position.y=v==='scooter'?.24:.20;o.g.rotation.y=a.yaw;avatar.pose(dt,0,false,'ride');
       if(v!=='supercar'){
        const scooter=v==='scooter',body=o.g.children[0];body.position.y=scooter?.88:.81;body.rotation.set(scooter?.13:.31,0,0);
        for(const rr of avatar.rigs){rr.hip.rotation.set(scooter?-.12:-.92,0,rr.s*(scooter?.06:.32));rr.knee.rotation.x=scooter?.25:1.55;rr.foot.rotation.x=scooter?-.12:-.47;rr.shoulder.rotation.set(scooter?-.68:-.98,0,rr.s*.18);rr.elbow.rotation.x=scooter?-.45:-.60;}
