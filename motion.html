@@ -8,13 +8,20 @@
 @media(max-width:700px) and (orientation:portrait){header{gap:5px;padding-left:6px;padding-right:6px}.nav{gap:3px}.brand{min-width:0}.brand h1{font-size:12px}.brand small{letter-spacing:.5px}.brand{gap:5px}.brand small{font-size:9px}.logo{width:29px;height:29px;font-size:19px}.nav button,.home{font-size:11px;min-height:34px;padding:7px 9px}main,body.explore.show-panel main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"view" "panel"}#panel{padding:11px 13px;border-top:1px solid #34454c;border-right:0}.section{margin-bottom:13px}.styles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.styles button{min-height:40px;padding:7px 3px;font-size:12px}.overlay{top:8px;left:8px;right:8px}.tag{padding:7px 9px}.tag b{font-size:13px}.tag small{font-size:11px}body.explore main{grid-template-rows:1fr;grid-template-areas:"view"}#help{font-size:10px;bottom:7px;max-width:98%;white-space:normal;text-align:center}.pad{width:109px;height:109px}.stick{width:42px;height:42px}}
 @media(max-height:500px) and (orientation:landscape){header{padding-top:4px;padding-bottom:4px}.logo{width:29px;height:29px;font-size:20px}main{grid-template-columns:245px minmax(0,1fr)}#panel{padding:10px}.styles button{min-height:34px;padding:6px 2px;font-size:12px}.section{margin-bottom:8px}.section h2{margin-bottom:5px}.tag{padding:6px 9px;font-size:11px}body.explore.show-panel main{grid-template-columns:245px minmax(0,1fr)}.pad{width:94px;height:94px}.stick{width:40px;height:40px}.actions button{height:54px}.nav button{min-height:30px;font-size:12px;padding:5px 10px}}
 .editor-link{display:grid;place-items:center;min-height:38px;border:1px solid #a1ffc988;border-radius:12px;padding:8px 11px;color:#a1ffc9;white-space:nowrap}.nav{align-items:center}@media(max-width:700px) and (orientation:portrait){.editor-link{font-size:11px;min-height:34px;padding:7px 8px}.home{display:none}}@media(max-height:500px) and (orientation:landscape){.editor-link{font-size:12px;min-height:30px;padding:5px 10px}}.power-field{display:flex;align-items:center;justify-content:space-between;margin:9px 0 5px;gap:7px}.power-field select{border:1px solid #536a71;background:#172a31;border-radius:8px;padding:8px;min-width:76px}.gift{margin-top:12px;width:100%;border-color:#a1ffc988;color:#a1ffc9}.power-admin{display:block;color:#a1ffc9;margin-top:8px;font-size:12px}#giftResult{margin-top:5px}#heroPreview{grid-column:1/-1;border-color:#94e7d0}#fly{background:#a5ffd5!important;color:#16382d;font-weight:900}#fly.falling{background:#ffd19c!important;color:#4a3019}#fly[disabled]{opacity:.64} @media(max-width:400px){.actions{gap:4px}.actions button{min-width:51px;padding:8px 6px;font-size:12px}.pad{width:98px;height:98px}.stick{width:39px;height:39px}}
+
+.crew-nav{background:#a1ffc9;color:#10271d;border-color:#a1ffc9;font-weight:900}.crew-modal{position:fixed;inset:0;z-index:20;background:#06151bd9;display:grid;place-items:center;padding:15px;overflow:auto;backdrop-filter:blur(8px)}.crew-modal[hidden]{display:none!important}.crew-sheet{width:min(440px,100%);max-height:calc(100dvh - 30px);overflow:auto;background:#182e35;border:1px solid #6e9a96;border-radius:20px;padding:22px;box-shadow:0 12px 70px #0008}.crew-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.crew-head h2{font-size:23px;margin:0}.crew-head button{padding:7px 12px}.crew-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0}.crew-choice{display:grid;place-items:center;padding:14px 5px;background:#10252d;border:1px solid #456369;color:#eefff7;min-height:77px}.crew-choice[aria-pressed=true]{background:var(--team-dark);color:#fff;border:2px solid var(--team-color)}.crew-choice i{width:26px;height:26px;border-radius:8px;background:var(--team-color);margin-bottom:7px}.crew-main,.crew-city{display:block;width:100%;text-align:center;padding:13px 10px;border-radius:12px;border:1px solid #a1ffc9;margin:10px 0;font-weight:850}.crew-main{background:#a1ffc9;color:#10271d}.crew-city{color:#d8fff1;background:#224048}.crew-sheet .note{line-height:1.55}.crew-nav:hover{background:#d1ffe5}
 </style></head>
 <body><div id="app">
-<header><a class="brand" href="index.html?v=34" aria-label="Retour à ZENLOX"><span class="logo">Z</span><div><h1>MOTION PARK</h1><small>ZENLOX 3D · HD</small></div></a><nav class="nav" aria-label="Mode"><button id="demo" aria-pressed="true">Démo</button><button id="explore" aria-pressed="false">Jouer</button><a class="editor-link" href="motion-editor.html?v=5">Éditeur</a></nav><a class="editor-link" href="crews.html?v=2">Gangs</a><a class="home" href="index.html?v=34">Accueil</a></header>
+<header><a class="brand" href="index.html?v=34" aria-label="Retour à ZENLOX"><span class="logo">Z</span><div><h1>MOTION PARK</h1><small>ZENLOX 3D · HD</small></div></a><nav class="nav" aria-label="Mode"><button id="demo" aria-pressed="true">Démo</button><button id="explore" aria-pressed="false">Jouer</button><a class="editor-link" href="motion-editor.html?v=5">Éditeur</a></nav><a class="editor-link crew-nav" id="crewOpen" href="crews.html?v=3">Crew</a><a class="home" href="index.html?v=34">Accueil</a></header>
 <main><aside id="panel" aria-label="Animations"><section class="section"><h2>Choisis ta démarche</h2><div class="styles" id="styles"></div><p class="note" id="styleDescription" style="margin-top:8px"></p><div class="section" style="margin-top:12px;margin-bottom:0"><h2>Animation de repos</h2><select id="idleSelect" aria-label="Choisir le mouvement de repos" style="width:100%;padding:10px 8px;background:#172a31;border:1px solid #456369;border-radius:10px"></select><p class="note" id="idleHint" style="margin-top:5px"></p></div></section><section class="section"><h2>Tester le mouvement</h2><div class="modes" id="motions"><button data-motion="idle">Repos</button><button data-motion="walk" aria-pressed="true">Marche</button><button data-motion="run">Course</button><button data-motion="jump">Saut</button><button id="heroPreview" data-motion="hero" hidden>Vol + chute</button></div></section><section class="section"><h2>Tenue de sport</h2><div class="colors" id="colors"></div></section><section class="section"><h2>Pouvoirs solo</h2><label class="power-field">🍀 Chance (Luck)<select id="luckSelect"></select></label><p class="note" id="motionOdds"></p><label class="power-field">⚡ Puissance<select id="powerSelect"></select></label><p class="note" id="boostInfo"></p><button id="gift" class="gift">🎁 Cadeau gratuit</button><p class="note" id="giftResult" role="status"></p><a class="power-admin" href="admin.html?v=33">Panel admin ↗</a></section><section class="section tools"><button id="turn">Tourner ↻</button><button id="save">Équiper ✓</button></section><p id="status" role="status" class="note">Choisis un style, regarde l’avatar, puis joue avec.</p></aside>
-<div id="viewport"><canvas id="canvas" aria-label="Terrain de sport et avatar 3D"></canvas><div class="overlay"><div class="tag"><b id="activeName">Sportif</b><small id="activeMode">Marche · Démo 3D</small></div><div class="tag right" id="rightInfo"><b>Terrain libre</b><small>Sans mission</small></div><button id="changeStyle">Animations ⚙</button></div><div id="help">Glisse pour tourner la caméra · Pince pour zoomer</div><div id="controls"><div class="pad" id="pad" aria-label="Joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="fly" hidden>Voler</button><button id="run" aria-pressed="false">Courir</button><button id="jump">Saut ↑</button></div></div><div id="loading"><b class="loader-logo">MOTION PARK</b><p id="loadText">Chargement du terrain…</p><button id="retry" hidden>Réessayer</button></div></div></main></div>
+<div id="viewport"><canvas id="canvas" aria-label="Terrain de sport et avatar 3D"></canvas><div class="overlay"><div class="tag"><b id="activeName">Sportif</b><small id="activeMode">Marche · Démo 3D</small></div><div class="tag right" id="rightInfo"><b id="crewName">Terrain libre</b><small id="crewStatus">Sans mission</small></div><button id="changeStyle">Animations ⚙</button></div><div id="help">Glisse pour tourner la caméra · Pince pour zoomer</div><div id="controls"><div class="pad" id="pad" aria-label="Joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="fly" hidden>Voler</button><button id="run" aria-pressed="false">Courir</button><button id="jump">Saut ↑</button></div></div><div id="loading"><b class="loader-logo">MOTION PARK</b><p id="loadText">Chargement du terrain…</p><button id="retry" hidden>Réessayer</button></div></div></main></div>
+<section id="crewModal" class="crew-modal" hidden role="dialog" aria-modal="true" aria-labelledby="crewTitle">
+ <div class="crew-sheet"><div class="crew-head"><h2 id="crewTitle">Choisis ton crew</h2><button id="crewClose" aria-label="Fermer">✕</button></div><p class="note">Choisis ton équipe. Emmène tes deux équipiers dans Motion Park ou rejoins Crew District pour conquérir la ville.</p><div id="crewChoices" class="crew-choices"></div>
+ <button id="crewFollow" class="crew-main">Jouer avec mes équipiers</button><a id="crewJoin" class="crew-city" href="crews.html?v=3">Jouer à Crew District →</a><p class="note" id="crewSaved">Ton choix sera conservé.</p></div>
+</section>
 <script src="zen-profile.js?v=36"></script><script src="athlete.js?v=36"></script><script src="hero-flight.js?v=1"></script><script src="zen-kit.js?v=33"></script>
 <script type="module">
+import {MotionCrew,TEAM as CREW_TEAMS} from "./motion-crew.js?v=1";
 const $=id=>document.getElementById(id);
 $('retry').onclick=()=>location.reload();
 async function start(){
@@ -90,13 +97,36 @@ scene.traverse(o=>{if(o.isMesh)o.castShadow=false;});
 // Articulated athletic model: tapered clothing, modeled face, layered trainers.
 const athlete=window.zenAthlete(T,scene,renderer,profile);
 const {root,pose,colorways}=athlete;
+const companions=new MotionCrew(T,scene,root);
 let outfit=athlete.outfit;
 const styles=Z.walkStyles, styleKeys=Object.keys(styles);
 let selected=Z.getWalk();
 Z.write('zenMotionVisited',true);
 const flight=new window.ZenHeroFlight();let heroDemoTime=0,lastFlightState='ground';
-let motion='walk',playing=false,panelOpen=false,running=false,orbit=.80,pitch=.15,distance=4.8,jumpY=0,jumpV=0,jumpDemo=0,velocity=new T.Vector2(),extent=39;
+let motion='walk',playing=false,panelOpen=false,crewOpen=false,running=false,orbit=.80,pitch=.15,distance=4.8,jumpY=0,jumpV=0,jumpDemo=0,velocity=new T.Vector2(),extent=39;
 const keys=new Set();let drag=null,padId=null,jx=0,jy=0;
+let crewTeam=Z.read('zenCrewChoice',0);crewTeam=Number.isInteger(crewTeam)&&CREW_TEAMS[crewTeam]?crewTeam:0;
+let crewEnabled=Z.read('zenMotionCrewEnabled',false)===true;
+function pickCrew(id){
+ crewTeam=id;Z.write('zenCrewChoice',id);companions.setTeam(id);syncCrew();
+}
+function syncCrew(){
+ companions.setEnabled(crewEnabled);
+ for(const b of $('crewChoices').children)b.setAttribute('aria-pressed',String(Number(b.dataset.id)===crewTeam));
+ $('crewName').textContent=crewEnabled?'Crew '+CREW_TEAMS[crewTeam].name:'Terrain libre';
+ $('crewStatus').textContent=crewEnabled?'2 équipiers · Motion':'Sans mission';
+ $('crewFollow').textContent=crewEnabled?'Retirer mes équipiers':'Jouer avec mes 2 équipiers';
+ $('crewSaved').textContent='Crew '+CREW_TEAMS[crewTeam].name+' sélectionné · '+(crewEnabled?'équipiers activés':'équipiers désactivés');
+}
+for(const [i,t] of CREW_TEAMS.entries()){
+ const b=document.createElement('button');b.className='crew-choice';b.dataset.id=i;b.style.setProperty('--team-color',t.color);b.style.setProperty('--team-dark',t.dark);const x=document.createElement('i');b.append(x,t.name);b.onclick=()=>pickCrew(i);$('crewChoices').append(b);
+}
+companions.setTeam(crewTeam);syncCrew();
+function showCrew(on){crewOpen=on;neutral();$('crewModal').hidden=!on;if(on)syncCrew();}
+$('crewOpen').onclick=e=>{e.preventDefault();showCrew(true);};
+$('crewClose').onclick=()=>showCrew(false);
+$('crewFollow').onclick=()=>{crewEnabled=!crewEnabled;Z.write('zenMotionCrewEnabled',crewEnabled);syncCrew();showCrew(false);if(crewEnabled&&!playing)setMode(true);};
+$('crewJoin').onclick=()=>{Z.write('zenCrewChoice',crewTeam);};
 function selectStyle(id,save=true){selected=Z.cleanWalk(id);if(save)Z.setWalk(selected);for(const b of $('styles').children)b.setAttribute('aria-pressed',String(b.dataset.style===selected));$('activeName').textContent=styles[selected].name;$('styleDescription').textContent=styles[selected].description;refreshIdle();athlete.reset();if(selected!=='hero'){if(flight.active){flight.reset();jumpY=jumpV=0;}if(motion==='hero')setMotion('walk');}syncFlightUI();$('status').textContent=styles[selected].name+' équipé.';}
 for(const [id,p] of Object.entries(styles)){const b=document.createElement('button');b.textContent=id==='sport'?'Athlète':p.name;b.dataset.style=id;b.title=p.description;b.setAttribute('aria-pressed','false');b.onclick=()=>selectStyle(id);$('styles').append(b)}
 function refreshIdle(){$('idleSelect').value=Z.idleChoice(selected);$('idleHint').textContent='Équipé : '+Z.idleActions[Z.getIdle(selected)];}
@@ -115,7 +145,7 @@ function syncFlightUI(){
  $('fly').classList.toggle('falling',fly);$('run').textContent=fly?'Descendre ↓':running?'Marcher':'Courir';$('jump').textContent=fly?'Monter ↑':'Saut ↑';
  $('run').disabled=locked;$('jump').disabled=locked;info();
 }
-function toggleFlight(){if(!playing||panelOpen||selected!=='hero')return;if(flight.toggle(jumpY)){jumpY=jumpV=0;lastFlightState=flight.state;syncFlightUI();}}
+function toggleFlight(){if(!playing||panelOpen||crewOpen||selected!=='hero')return;if(flight.toggle(jumpY)){jumpY=jumpV=0;lastFlightState=flight.state;syncFlightUI();}}
 $('fly').onclick=toggleFlight;
 function neutral(){jx=jy=0;keys.clear();padId=null;$('stick').style.transform='none';drag=null}
 function setMode(on){if(playing===on)return;if(on){running=motion==='run';$('run').setAttribute('aria-pressed',String(running))}playing=on;panelOpen=false;neutral();$('changeStyle').textContent='Animations ⚙';document.body.classList.toggle('explore',on);document.body.classList.remove('show-panel');$('demo').setAttribute('aria-pressed',String(!on));$('explore').setAttribute('aria-pressed',String(on));root.position.set(0,.01,0);root.rotation.y=0;velocity.set(0,0);jumpY=jumpV=0;flight.reset();lastFlightState='ground';syncFlightUI();orbit=on?Math.PI+.3:.36;pitch=on?.22:.12;distance=on?4.5:4.7;resize();info()}
@@ -123,7 +153,7 @@ $('demo').onclick=()=>setMode(false);$('explore').onclick=()=>setMode(true);
 $('changeStyle').onclick=()=>{panelOpen=!panelOpen;neutral();document.body.classList.toggle('show-panel',panelOpen);$('changeStyle').textContent=panelOpen?'Fermer ✕':'Animations ⚙';resize()};
 $('save').onclick=()=>{Z.setWalk(selected);$('status').textContent='Tenue, démarche et repos équipés dans ZENLOX !';};
 $('turn').onclick=()=>{orbit+=Math.PI/2};$('run').onclick=()=>{if(flight.state==='flying'){flight.raise(-1.6);return}running=!running;$('run').setAttribute('aria-pressed',String(running));syncFlightUI()};
-function jump(){if(!playing||panelOpen)return;if(flight.state==='flying'){flight.raise(1.6);return}if(!flight.active&&jumpY<=.025){jumpV=5.8*Math.sqrt(boost);jumpY=.03}}
+function jump(){if(!playing||panelOpen||crewOpen)return;if(flight.state==='flying'){flight.raise(1.6);return}if(!flight.active&&jumpY<=.025){jumpV=5.8*Math.sqrt(boost);jumpY=.03}}
 $('jump').onclick=jump;
 function padMove(e){const rect=$('pad').getBoundingClientRect();const x=e.clientX-rect.left-rect.width*.5,y=e.clientY-rect.top-rect.height*.5,r=rect.width*.33,k=Math.max(r,Math.hypot(x,y));jx=x/k;jy=y/k;$('stick').style.transform='translate('+jx*r+'px,'+jy*r+'px)'}
 $('pad').onpointerdown=e=>{if(padId!==null)return;padId=e.pointerId;$('pad').setPointerCapture(e.pointerId);padMove(e)};
@@ -134,7 +164,7 @@ $('canvas').onpointerdown=e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY}
 $('canvas').onpointermove=e=>{const old=pointers.get(e.pointerId);if(!old)return;const next={x:e.clientX,y:e.clientY};if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)?.[1];if(other){const a=Math.hypot(old.x-other.x,old.y-other.y),b=Math.hypot(next.x-other.x,next.y-other.y);distance=T.MathUtils.clamp(distance-(b-a)*.015,3,11)}}else{orbit-=(next.x-old.x)*.009;pitch=T.MathUtils.clamp(pitch+(next.y-old.y)*.006,-.12,.95)}pointers.set(e.pointerId,next)};
 $('canvas').onpointerup=$('canvas').onpointercancel=$('canvas').onlostpointercapture=e=>pointers.delete(e.pointerId);
 $('canvas').addEventListener('wheel',e=>{e.preventDefault();distance=T.MathUtils.clamp(distance+e.deltaY*.01,3,11)},{passive:false});
-addEventListener('keydown',e=>{if(!playing||panelOpen||!['z','q','s','d','w','a','arrowleft','arrowup','arrowright','arrowdown',' ','shift','f'].includes(e.key.toLowerCase()))return;keys.add(e.key.toLowerCase());e.preventDefault();if(e.key===' '&&!e.repeat)jump();if(e.key.toLowerCase()==='f'&&!e.repeat)toggleFlight()});
+addEventListener('keydown',e=>{if(!playing||panelOpen||crewOpen||!['z','q','s','d','w','a','arrowleft','arrowup','arrowright','arrowdown',' ','shift','f'].includes(e.key.toLowerCase()))return;keys.add(e.key.toLowerCase());e.preventDefault();if(e.key===' '&&!e.repeat)jump();if(e.key.toLowerCase()==='f'&&!e.repeat)toggleFlight()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{neutral();pointers.clear()});
 function resize(){const b=$('viewport').getBoundingClientRect();if(!b.width||!b.height)return;renderer.setSize(b.width,b.height,false);camera.aspect=b.width/b.height;camera.fov=playing?56:b.width/b.height<.8?44:42;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe($('viewport'));resize();
@@ -144,7 +174,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDel
  let speed=0,air=false,m=motion,specialTime=0;
  if(playing){
   const k=(...names)=>names.some(n=>keys.has(n))?1:0;
-  let x=panelOpen?0:jx+k('d','arrowright')-k('q','a','arrowleft'),z=panelOpen?0:-jy+k('z','w','arrowup')-k('s','arrowdown');
+  let x=(panelOpen||crewOpen)?0:jx+k('d','arrowright')-k('q','a','arrowleft'),z=(panelOpen||crewOpen)?0:-jy+k('z','w','arrowup')-k('s','arrowdown');
   const mag=Math.max(1,Math.hypot(x,z));x/=mag;z/=mag;const fast=running||keys.has('shift'),cap=flight.state==='flying'?8.5*boost:flight.active?0:(fast?6.2:3.1)*boost;
   const dx=(x*Math.cos(orbit)-z*Math.sin(orbit))*cap,dz=(-x*Math.sin(orbit)-z*Math.cos(orbit))*cap;
   const b=1-Math.exp(-dt*9);velocity.x+=(dx-velocity.x)*b;velocity.y+=(dz-velocity.y)*b;
@@ -167,6 +197,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDel
   if(m==='hero'){heroDemoTime+=dt;m='heroDemo';specialTime=heroDemoTime;}
  }
  pose(dt,speed,air,m,selected,specialTime);
+ companions.update(dt,playing);
  const previewLift=!playing&&(m==='heroDemo'||(m==='idle'&&Z.getIdle(selected)==='heroFlight'))?Math.max(0,root.children[0].position.y-.91)*.85:0;
  const targetY=playing?root.position.y+1.35:1.12+root.position.y*.2+previewLift;
  desired.set(root.position.x+Math.sin(orbit)*distance*Math.cos(pitch),targetY+Math.sin(pitch)*distance+.18,root.position.z+Math.cos(orbit)*distance*Math.cos(pitch));
