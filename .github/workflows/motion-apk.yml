@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile signed Android test APK
+      - name: Compile aligned Android APK for local release signing
         shell: bash
         run: |
           set -euo pipefail
@@ -28,6 +28,10 @@ jobs:
           test -s build/assets/game/motion-editor.js
           test -s build/assets/game/crews.js
           test -s build/assets/game/crews-core.js
+          test -s build/assets/game/battle.html
+          test -s build/assets/game/battle.js
+          test -s build/assets/game/battle-core.js
+          test -s build/assets/game/motion-crew.js
           curl --retry 2 --connect-timeout 15 --max-time 60 -fsSL 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js' -o build/assets/game/three-local.module.js
           echo '76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495  build/assets/game/three-local.module.js' | sha256sum -c -
           cat > build/AndroidManifest.xml <<'MANIFEST'
@@ -179,18 +183,18 @@ jobs:
           BT="$SDK/build-tools/35.0.0"
           ANDROID_JAR="$SDK/platforms/android-35/android.jar"
           "$BT/aapt2" compile --dir build/res -o build/resources.zip
-          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 7 --version-name 1.6 -A build/assets -o build/unsigned.apk build/resources.zip
+          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 8 --version-name 1.7 -A build/assets -o build/unsigned.apk build/resources.zip
           javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d build/classes build/java/MainActivity.java
           jar cf build/classes.jar -C build/classes .
           "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output build/dex build/classes.jar
           zip -j build/unsigned.apk build/dex/classes.dex
           "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-          keytool -genkeypair -keystore build/test-signing.jks -storepass android -keypass android -alias zenlox-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=ZENLOX Test"
-          "$BT/apksigner" sign --ks build/test-signing.jks --ks-pass pass:android --key-pass pass:android --out "ZENLOX-Motion-Life.apk" build/aligned.apk
-          "$BT/apksigner" verify --verbose "ZENLOX-Motion-Life.apk"
-          "$BT/aapt2" dump badging "ZENLOX-Motion-Life.apk" | head -n 8
+          mkdir -p release-input
+          cp build/aligned.apk release-input/ZENLOX-Motion-unsigned.apk
+          cp "$BT/lib/apksigner.jar" release-input/apksigner.jar
+          "$BT/aapt2" dump badging build/aligned.apk | head -n 8
       - uses: actions/upload-artifact@v4
         with:
-          name: Motion-Life-Android
-          path: ZENLOX-Motion-Life.apk
+          name: Motion-Release-Input
+          path: release-input/
           if-no-files-found: error

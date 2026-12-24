@@ -246,8 +246,66 @@ function handPos(index){
 function held(obj,index,direction,offset=.025){
  obj.visible=true;obj.position.copy(handPos(index));obj.quaternion.setFromUnitVectors(upAxis,propDir.set(...direction).normalize());obj.position.addScaledVector(propDir,offset);
 }
+// Hero-specific airborne animation, comic fall and recovery.
+// An idle demonstration uses the same poses but stays at the avatar's location.
+const heroFX=group(root);heroFX.name='hero-fx';heroFX.visible=false;
+const liftMat=new T.MeshBasicMaterial({color:0x9bffe5,transparent:true,opacity:.65,depthWrite:false}),dustMat=new T.MeshBasicMaterial({color:0xc9f0e2,transparent:true,opacity:.52,depthWrite:false});
+const heroRing=mesh(new T.TorusGeometry(.42,.018,8,36),liftMat,heroFX,0,.06,0,false);heroRing.rotation.x=Math.PI/2;
+const heroPuffs=Array.from({length:7},(_,i)=>form(heroFX,.05,.05,.05,dustMat,0,.06,0));
+let heroIdleActive=false;
+function heroEase(v){v=clamp(v,0,1);return v*v*(3-2*v)}
+function heroChoreo(kind,time,speed=0,altitude=0,mix=1){
+ const t=Number.isFinite(time)?time:0,v=clamp(speed,0,1),e=heroEase;
+ let height=.91,lean=0,roll=0,twist=0,chestX=0,headX=0,headZ=0,legL=0,legR=0,kneeL=.10,kneeR=.10,armL=.02,armR=.02,elbowL=-.18,elbowR=-.18,spread=.14;
+ heroFX.visible=false;for(const p of heroPuffs)p.visible=false;
+ if(kind==='flight'){
+  const launch=e(t/.55),sway=Math.sin(t*5);
+  height=.90+altitude+.04*sway;lean=lerp(.12,1.12,v)*launch;roll=.08*sway;chestX=-.10;headX=-lean*.43;headZ=-roll*.30;
+  legL=.20+.22*v;legR=-.22+.12*v;kneeL=.35;kneeR=.52;
+  armL=-.65-v*1.35;armR=-2.56;elbowL=-.85+.50*v;elbowR=-.18;spread=.17;
+  heroFX.visible=true;heroRing.visible=true;heroRing.position.y=altitude+.13;heroRing.scale.setScalar(.9+.12*sway);liftMat.opacity=.46;
+ }else if(kind==='fall'){
+  const f=e(t/.9),shake=Math.sin(t*13);
+  height=.89+altitude;lean=.42+f*.88;roll=.24*shake;twist=.12*Math.sin(t*7);headX=-.19;headZ=-roll*.6;
+  legL=-.25+.35*shake;legR=.25-.35*shake;kneeL=.65+.22*shake;kneeR=.65-.20*shake;
+  armL=-1.24-.45*shake;armR=-1.36+.45*shake;elbowL=-.50;elbowR=-.52;spread=.70;
+ }else if(kind==='crash'){
+  const hit=e(t/.27),recover=e((t-.72)/1.04),down=hit*(1-recover);
+  height=lerp(.69,.24,hit);height=lerp(height,.91,recover);
+  lean=lerp(.47,1.43,hit)*(1-recover);roll=.14*Math.sin(t*8)*down;twist=.17*down;chestX=-.05*down;headX=-.25*down;headZ=.10*down;
+  legL=-.26*down;legR=.15*down;kneeL=.38+.66*Math.sin(Math.PI*recover);kneeR=.20+.53*Math.sin(Math.PI*recover);
+  armL=lerp(-1.32,-.24,recover);armR=lerp(-1.65,-.18,recover);elbowL=-.60*(1-recover)-.12;elbowR=-.58*(1-recover)-.12;spread=.40*(1-recover)+.14;
+  heroFX.visible=t<.63;heroRing.visible=t<.38;heroRing.position.y=.045;heroRing.scale.setScalar(.6+t*3);liftMat.opacity=Math.max(0,.55-t);
+  dustMat.opacity=Math.max(0,.50*(1-t/.63));
+  for(let i=0;i<heroPuffs.length;i++){const p=heroPuffs[i],a=i/heroPuffs.length*TAU;p.visible=t<.63;const d=.2+1.6*t;p.position.set(Math.cos(a)*d,.07+.11*Math.sin(Math.PI*clamp(t/.63,0,1)),Math.sin(a)*d);p.scale.setScalar(.035+.055*t)}
+ }
+ body.position.y=lerp(body.position.y,height,mix);
+ body.rotation.x=lerp(body.rotation.x,lean,mix);body.rotation.y=lerp(body.rotation.y,twist,mix);body.rotation.z=lerp(body.rotation.z,roll,mix);
+ chest.rotation.x=lerp(chest.rotation.x,chestX,mix);chest.rotation.y=lerp(chest.rotation.y,0,mix);chest.rotation.z=lerp(chest.rotation.z,0,mix);
+ head.rotation.x=lerp(head.rotation.x,headX,mix);head.rotation.z=lerp(head.rotation.z,headZ,mix);
+ for(const [i,r] of rigs.entries()){
+  const x=i===0?legL:legR,k=i===0?kneeL:kneeR,ax=i===0?armL:armR,ex=i===0?elbowL:elbowR;
+  r.hip.rotation.set(lerp(r.hip.rotation.x,x,mix),0,r.s*.08);r.knee.rotation.x=lerp(r.knee.rotation.x,k,mix);r.foot.rotation.set(-.12,0,0);
+  r.shoulder.rotation.set(lerp(r.shoulder.rotation.x,ax,mix),0,r.s*spread);r.elbow.rotation.x=lerp(r.elbow.rotation.x,ex,mix);r.hand.rotation.x=0;
+ }
+}
+function heroDemo(time,mix=1){
+ const t=time%8.5;
+ if(t<.65){
+  const n=ease(clamp(t/.65,0,1));heroChoreo('flight',t,0,0,mix*n);
+ }else if(t<2.1){
+  const p=ease(clamp((t-.65)/1.45,0,1));heroChoreo('flight',t,.16,1.65*p,mix);
+ }else if(t<3.65){
+  heroChoreo('flight',t,.22,1.65+.08*Math.sin(t*4),mix);
+ }else if(t<4.55){
+  const p=(t-3.65)/.90;heroChoreo('fall',t-3.65,.2,1.65*(1-p*p),mix);
+ }else if(t<6.35){heroChoreo('crash',t-4.55,0,0,mix)}
+ else {heroFX.visible=false;}
+}
+
 function showIdle(dt,style,active){
- const key=Z.getIdle?Z.getIdle(style):'none';
+ const key=active&&Z.getIdle?Z.getIdle(style):'none';
+ if(heroIdleActive&&key!=='heroFlight'){body.position.y=Math.min(.94,body.position.y);heroIdleActive=false;}
  if(!active||key==='none'){
   idleActionTime=0;idleActionKey='';idleMix=0;props.visible=false;bubble.visible=false;for(const p of allPropItems)p.visible=false;return;
  }
@@ -261,6 +319,7 @@ function showIdle(dt,style,active){
  function right(x,y,z,mix=1){solveArm(1,wristTarget(x,y,z),m*mix)}
  function headAim(x,y,z=0){head.rotation.x=T.MathUtils.lerp(head.rotation.x,x,m);head.rotation.y=T.MathUtils.lerp(head.rotation.y,y,m);head.rotation.z=T.MathUtils.lerp(head.rotation.z,z,m)}
  switch(key){
+  case 'heroFlight':{heroIdleActive=true;heroDemo(tm,m);break;}
   case 'cigarette':{
    const lift=wave(loop,.7,1.7,3.8,4.7);
    right(T.MathUtils.lerp(.34,.075,lift),T.MathUtils.lerp(.13,.62,lift),T.MathUtils.lerp(.13,.19,lift));
@@ -316,9 +375,10 @@ function showIdle(dt,style,active){
  }
 }
 
-function pose(dt,speed,air,mode,style=Z.getWalk()){
+function pose(dt,speed,air,mode,style=Z.getWalk(),specialTime=0){
+ heroFX.visible=false;
  selected=Z.cleanWalk(style);dt=clamp(Number(dt)||0,0,.08);idleTime+=dt;
- const g=routines[selected],target=mode==='idle'||mode==='jump'?0:clamp(speed,0,1),soft=1-Math.exp(-dt*23);
+ const g=routines[selected],target=['idle','jump','fly','fall','crash','heroDemo','ride'].includes(mode)?0:clamp(speed,0,1),soft=1-Math.exp(-dt*23);
  gaitStrength=lerp(gaitStrength,target,1-Math.exp(-dt*13));runBlend=lerp(runBlend,mode==='run'?1:0,1-Math.exp(-dt*10));
  airBlend=lerp(airBlend,air?1:0,1-Math.exp(-dt*22));if(air&&!wasAir)airTime=0;if(air)airTime+=dt;wasAir=air;
  const a=gaitStrength,r=runBlend,ab=airBlend,b=Math.sin(idleTime*2.8);
@@ -382,8 +442,11 @@ function pose(dt,speed,air,mode,style=Z.getWalk()){
    hand.rotation.x=lerp(hand.rotation.x,ap[4]*(1-ab),soft);
  }
  showIdle(dt,selected,mode==='idle'&&!air&&gaitStrength<.10&&airBlend<.10);
+ const special=['fly','fall','crash','heroDemo'].includes(mode);
+ if(mode==='heroDemo')heroDemo(specialTime,1);
+ else if(special)heroChoreo(mode==='fly'?'flight':mode,specialTime,speed,0,1);
  // Limit foot penetration on the ground, including when a style is changed mid-step.
- if(ab<.45){
+ if(ab<.45&&!special&&!heroIdleActive){
    root.updateWorldMatrix(true,false);rootInverse.copy(root.matrixWorld).invert();let minY=Infinity;
    for(const {foot} of rigs){
     foot.updateWorldMatrix(true,false);
@@ -397,5 +460,5 @@ function pose(dt,speed,air,mode,style=Z.getWalk()){
 
 }
 
-return {root,rigs,pose,dress,outfit,colorways,topMat,reset(){phase=0;gaitStrength=0;runBlend=0;airBlend=0;airTime=0;wasAir=false;idleActionTime=0;idleActionKey='';idleMix=0;props.visible=false;bubble.visible=false;for(const p of allPropItems)p.visible=false}};
+return {root,rigs,pose,dress,outfit,colorways,topMat,reset(){phase=0;gaitStrength=0;runBlend=0;airBlend=0;airTime=0;wasAir=false;idleActionTime=0;idleActionKey='';idleMix=0;heroIdleActive=false;heroFX.visible=false;props.visible=false;bubble.visible=false;for(const p of allPropItems)p.visible=false}};
 };
