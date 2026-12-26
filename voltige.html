@@ -85,7 +85,7 @@
           <h2 id="panelTitle"></h2>
           <p id="summary" hidden></p>
           <div id="details">
-            <p id="freeHelp" hidden><b>Balade libre</b> • Joystick pour avancer, glisse sur l’écran pour tourner la caméra, maintiens le pouvoir pour monter et Descendre pour revenir au sol. Ouvre Amis pour jouer ensemble.</p><div id="missionHelp"><p id="relayHelp" hidden>
+            <p id="freeHelp" hidden><b>Balade libre</b> • Joystick pour avancer, glisse sur l’écran pour tourner la caméra, maintiens le pouvoir pour monter, relâche pour tomber naturellement, ou maintiens Descendre pour tomber plus vite. Les chutes en balade libre ne retirent pas de vie. Ouvre Amis pour jouer ensemble.</p><div id="missionHelp"><p id="relayHelp" hidden>
               <b>Défi relais</b> • Traverse les anneaux turquoise avec Sillage et les orange avec Orbite. Le
               nom du héros à utiliser apparaît en haut.
             </p>
@@ -93,7 +93,7 @@
               <b>Sillage</b> • Maintiens <strong>Grappin</strong> pour te balancer. Relâche pour te
               propulser.
             </p>
-            <p><b>Orbite</b> • Maintiens <strong>Vol</strong> pour accélérer. Relâche pour planer.</p>
+            <p><b>Orbite</b> • Maintiens <strong>Vol</strong> pour accélérer. Relâche pour retomber sous l’effet de la gravité.</p>
             <p>
               Sans toucher au joystick, ton pouvoir te guide vers la cible. Déplace le joystick pour
               esquiver. Glisse sur le ciel pour regarder autour de toi.
@@ -153,7 +153,7 @@
           import('./three-local.module.js').catch(() => import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')).catch(
             () => import('https://unpkg.com/three@0.160.0/build/three.module.js'),
           ),
-          import('./voltige.js?v=34'),
+          import('./voltige.js?v=35'),
         ]);
         game.boot(T);
         clearTimeout(wait);
