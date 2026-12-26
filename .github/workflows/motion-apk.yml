@@ -34,6 +34,7 @@ jobs:
           test -s build/assets/game/motion-crew.js
           test -s build/assets/game/zen-gamepad.js
           test -s build/assets/game/voltige-gravity.js
+          test -s build/assets/game/voltige-rotor.js
           curl --retry 2 --connect-timeout 15 --max-time 60 -fsSL 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js' -o build/assets/game/three-local.module.js
           echo '76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495  build/assets/game/three-local.module.js' | sha256sum -c -
           cat > build/AndroidManifest.xml <<'MANIFEST'
@@ -253,7 +254,7 @@ jobs:
           BT="$SDK/build-tools/35.0.0"
           ANDROID_JAR="$SDK/platforms/android-35/android.jar"
           "$BT/aapt2" compile --dir build/res -o build/resources.zip
-          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 10 --version-name 1.9 -A build/assets -o build/unsigned.apk build/resources.zip
+          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 11 --version-name 2.0 -A build/assets -o build/unsigned.apk build/resources.zip
           javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d build/classes build/java/MainActivity.java
           jar cf build/classes.jar -C build/classes .
           "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output build/dex build/classes.jar
@@ -268,3 +269,13 @@ jobs:
           name: Motion-Release-Input
           path: release-input/
           if-no-files-found: error
+      - name: Check Voltige controls with mobile Chrome
+        timeout-minutes: 3
+        run: python3 tests/voltige_render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Voltige-render
+          path: voltige-render/
+          retention-days: 2
+          if-no-files-found: warn

@@ -1,3 +1,4 @@
+import { assembly, ROTOR } from './voltige-rotor.js?v=1';
 // Character rigs. Local +Z points towards the visor.
 export function actors(T, scene) {
   const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -101,11 +102,13 @@ export function actors(T, scene) {
     }
   }
   function hero(id) {
-    const heavy = id === 1;
-    const base = heavy ? cobalt : dark,
-      accent = heavy ? amber : reef,
-      trim = heavy ? ice : jade,
-      glow = heavy ? '!#ffcf6a' : '!#82fff1';
+    const heavy = id === 1, saw = id === ROTOR;
+    const jade = saw ? '#5937b1' : '#047974', reef = saw ? '#9a76ff' : '#00bca3';
+    const carbon = saw ? '#dddff9' : '#303959';
+    const base = saw ? '#211e45' : heavy ? cobalt : dark,
+      accent = saw ? '#9056ff' : heavy ? amber : reef,
+      trim = saw ? '#e6ecff' : heavy ? ice : jade,
+      glow = saw ? '!#cbff66' : heavy ? '!#ffcf6a' : '!#82fff1';
     const root = group(scene),
       body = group(root, 0, 1.015, 0),
       torso = group(body),
@@ -244,7 +247,10 @@ export function actors(T, scene) {
       oval(foot, heavy ? ice : carbon, 0, -0.02, 0.16, 0.107, 0.065, 0.108);
       leg.push({ hip, knee, foot, s });
     }
-    if (heavy) {
+    let rotorPose;
+    if (saw) {
+      rotorPose=assembly(T,{torso,head,group,part,oval,box,ring,shell,arm});
+    } else if (heavy) {
       // A sealed pilot canopy, swept stabilisers and two shoulder turbines.
       oval(head, cobalt, 0, 0.005, -0.004, 0.216, 0.247, 0.221);
       oval(head, ice, 0, 0.043, -0.021, 0.223, 0.222, 0.229);
@@ -359,7 +365,7 @@ export function actors(T, scene) {
     batch(root);
     function pose(
       t,
-      { intro = false, run = 0, air = 0, swing = 0, tilt = 0, shot = 0, bank = 0, flight = 0, walk='classic' } = {},
+      { intro = false, run = 0, air = 0, swing = 0, tilt = 0, shot = 0, bank = 0, flight = 0, walk='classic', deploy=1, storm=0, roll=0 } = {},
     ) {
       const gait=window.ZenProfile?.walkPose(walk,t*12,run)||{leg:Math.sin(t*12)*.65*run,arm:Math.sin(t*12)*.64*run,sway:0,lean:.14*run,knee:.65,bob:.048};
       const breath=Math.sin(t * 2.7 + id);
@@ -417,6 +423,7 @@ export function actors(T, scene) {
           foot.rotation.y = 0.27 * s;
         }
       }
+      if(saw)rotorPose(t,{intro,air,flight,shot,deploy,storm,roll},body);
       flames.forEach((g, i) => {
         g.visible = flight > 0.03 || air > 0.25;
         g.scale.y = (0.165 + flight * 0.68 + air * 0.23) * (0.96 + 0.09 * Math.sin(t * 36 + i * 3));
