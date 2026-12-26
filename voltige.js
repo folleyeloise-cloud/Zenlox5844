@@ -2,6 +2,7 @@ import { effects, sounds } from './voltige-fx.js?v=26';
 import { actors } from './voltige-acteurs.js?v=28';
 import { makeCity } from './voltige-ville.js?v=27';
 import { setupParty } from './voltige-party.js?v=32';
+import { fallingVelocity, verticalStep } from './voltige-gravity.js?v=1';
 export function boot(T) {
   const $ = (id) => document.getElementById(id),
     K = window.ZenKit,
@@ -193,8 +194,9 @@ export function boot(T) {
   }
   function hud() {
     if (free) {
-      $('task').textContent = 'Balade libre';
-      $('counter').textContent = Math.round(p.y - ground()) + ' m';
+      const height=Math.max(0,p.y-ground());
+      $('task').textContent = height<.15?'Au sol':v.y < -1?'Chute libre':v.y > 1?'Ascension':'Balade libre';
+      $('counter').textContent = Math.round(height) + ' m';
       return;
     }
     const n = phase === 0 ? passed : phase === 1 ? downed : Math.max(0, enemies[5].hp);
@@ -223,7 +225,7 @@ export function boot(T) {
     lastPower = false;
     armTime = 0;
     if (!first) {
-      v.y = clamp(v.y, -2, 4);
+      // Switching powers does not cancel gravity or vertical momentum.
       if (active && p.y > ground() + 0.1) hasLaunched = true;
       fx.burst(centre, 23, targetColor(), 4.3);
       fx.pulse(centre, which, 2.4);
@@ -348,7 +350,7 @@ export function boot(T) {
       phase = 0; passed = 0; health = 5; closest = threat = null;
       enemies.forEach(d=>{d.hp=0; d.root.visible=false;});
       fx.gate.visible=false; fx.aim(null); $('warning').hidden=true;
-      notify('Explore Solis à ton rythme !',5); hud();
+      notify('Maintiens le pouvoir pour monter. Relâche pour retomber.',5); hud();
     } else phaseStart(0);
     resize();
     positionCamera(0, true);
@@ -754,9 +756,9 @@ export function boot(T) {
     v.x = chase(v.x, xSpeed, dt, 7.8);
     v.z = chase(v.z, zSpeed, dt, powered ? 6.5 : active ? 4.7 : floating ? 2.1 : 9);
     const targetY = dest.y - 1;
-    if (active && hasLaunched) {
+    if (active && hasLaunched && powered) {
       const planned = targetY;
-      const rise = powered ? clamp((planned - p.y) * 3.2, -17, 17) : Math.max(0, (floor + 1.6 - p.y) * 4);
+      const rise = clamp((planned - p.y) * 3.2, -17, 17);
       v.y = chase(v.y, rise, dt, 6.6);
     } else if (tether) {
       const span = p.z - wireEnd.z;
@@ -768,7 +770,7 @@ export function boot(T) {
       const tension = clamp((dist - length) * 52, 0, 175);
       const ay = tension * Math.max(0.55, -dy / Math.max(1, dist)) - 20 - v.y * 6.2;
       v.y = clamp(v.y + ay * dt, -17, 21);
-    } else v.y = Math.max(-27, v.y - 19 * dt);
+    } else v.y = fallingVelocity(v.y,dt);
     lastPower = powered;
     p.addScaledVector(v, dt);
     p.x = clamp(p.x, -12.1, 12.1);
@@ -794,7 +796,7 @@ export function boot(T) {
       p.y = ground();
       v.y = 0;
     }
-    p.y = Math.min(24, p.y);
+    if(p.y>=24){p.y=24;v.y=Math.min(0,v.y);}
     centre.copy(p);
     centre.y += 1;
     if (phase === 0 && relay && active !== passed % 2) {
@@ -821,19 +823,24 @@ export function boot(T) {
     const cs = Math.cos(spin), sn = Math.sin(spin);
     v.x = chase(v.x,(side*cs-forward*sn)*speed,dt,7);
     v.z = chase(v.z,(-side*sn-forward*cs)*speed,dt,7);
-    v.y = chase(v.y,descending ? -15 : powered ? 19 : 0,dt,7);
-    const floor = ground();
-    p.y = clamp(p.y+v.y*dt,floor,112);
-    if(p.y<=floor || p.y>=112) v.y=0;
+    const lift=powered&&!descending;
+    const floor=ground();
+    const vertical=verticalStep(p.y,v.y,dt,floor,112,{lift,descending,launch:lift&&!lastPower});
+    p.y=vertical.y;v.y=vertical.vy;
+    if(vertical.impact>5.5){
+      // A landing is cosmetic in free exploration, not damage.
+      fx.burst(V(p.x,floor+.12,p.z),Math.min(18,Math.ceil(vertical.impact*.55)),0xd7e3db,2.1);
+      shake=Math.max(shake,Math.min(.045,vertical.impact*.0017));
+    }
     const nextX=clamp(p.x+v.x*dt,-112,112);
     const nextZ=clamp(p.z+v.z*dt,-1070,24);
     if(city.freeFloor(nextX,p.z)<=p.y+.15) p.x=nextX; else v.x=0;
     if(city.freeFloor(p.x,nextZ)<=p.y+.15) p.z=nextZ; else v.z=0;
     p.y = Math.max(p.y,ground());
-    tether=powered && !active;
+    tether=lift && !active;
     if(tether) wireEnd.set(p.x+8*cs,Math.min(126,p.y+15),p.z-12*cs);
     centre.copy(p);centre.y+=1;
-    lastPower=powered;
+    lastPower=lift;
   }
   function positionCamera(dt, snap = false) {
     const ratio = camera.aspect;
@@ -973,7 +980,7 @@ export function boot(T) {
     });
     if(free){
       h.root.visible=false;athlete.root.visible=true;athlete.root.position.copy(h.root.position);athlete.root.rotation.copy(h.root.rotation);
-      athlete.pose(dt,moving,air>.25,speed<.1?'idle':speed>6?'run':'walk');
+      athlete.pose(dt,moving,air>.25,air>.25?'jump':speed<.1?'idle':speed>6?'run':'walk');
     }
     h.root.updateMatrixWorld();
     shadows.forEach((m, i) => {
