@@ -224,10 +224,12 @@ async function load(){
  const cameraTarget=new T.Vector3(),camPos=new T.Vector3(),dir=new T.Vector3();
  function frame(now){
   requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.05);last=now;clock+=dt;
+  const gp=window.ZenGamepad.read(phase==='play'&&!give);
   if(phase==='play'&&!give){
+   orbit-=gp.rx*dt*2.35;pitch=clamp(pitch+gp.ry*dt*1.2,.19,.80);
    const held=(...k)=>k.some(x=>keys.has(x))?1:0;
-   let x=jx+held('d','arrowright')-held('q','a','arrowleft'),z=-jy+held('z','w','arrowup')-held('s','arrowdown');
-   game.step(dt,{x:x*Math.cos(orbit)-z*Math.sin(orbit),z:-x*Math.sin(orbit)-z*Math.cos(orbit),run:run||keys.has('shift'),fire:fire||keys.has(' ')});
+   let x=jx+gp.x+held('d','arrowright')-held('q','a','arrowleft'),z=-jy-gp.y+held('z','w','arrowup')-held('s','arrowdown');
+   game.step(dt,{x:x*Math.cos(orbit)-z*Math.sin(orbit),z:-x*Math.sin(orbit)-z*Math.cos(orbit),run:run||keys.has('shift')||gp.buttons[10],fire:fire||keys.has(' ')||gp.buttons[7]});
   }
   syncVehicle();
   for(let i=0;i<game.actors.length;i++){

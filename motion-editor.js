@@ -196,8 +196,9 @@ async function start(){
  const pad=$('joystick');function updatePad(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,range=r.width*.33,d=Math.max(range,Math.hypot(x,y));jx=x/d;jy=y/d;$('stick').style.transform='translate('+jx*range+'px,'+jy*range+'px)'}
  pad.onpointerdown=e=>{if(padId!==null)return;padId=e.pointerId;pad.setPointerCapture(e.pointerId);updatePad(e)};pad.onpointermove=e=>{if(e.pointerId===padId)updatePad(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===padId)clearKeys()};
  const movingKeys=['z','q','s','d','w','a','arrowleft','arrowup','arrowright','arrowdown',' ','shift'];addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(playing&&movingKeys.includes(k)){e.preventDefault();keys.add(k);if(k===' '&&!e.repeat)jump()}else if(!playing&&e.ctrlKey&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)&&k==='z'){e.preventDefault();historyStep(!e.shiftKey)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{clearKeys();pointers.clear()});
- function updatePlayer(dt){
-  const k=(...names)=>names.some(n=>keys.has(n))?1:0;let x=jx+k('d','arrowright')-k('q','a','arrowleft'),z=-jy+k('z','w','arrowup')-k('s','arrowdown'),len=Math.max(1,Math.hypot(x,z));x/=len;z/=len;const fast=running||keys.has('shift'),cap=(fast?6.6:3.3)*boost,dx=(x*Math.cos(playOrbit)-z*Math.sin(playOrbit))*cap,dz=(-x*Math.sin(playOrbit)-z*Math.cos(playOrbit))*cap;
+ function updatePlayer(dt,gp){
+  playOrbit-=gp.rx*dt*2.35;playPitch=clamp(playPitch+gp.ry*dt*1.35,-.12,.95);if(gp.pressed[0])jump();
+  const k=(...names)=>names.some(n=>keys.has(n))?1:0;let x=jx+gp.x+k('d','arrowright')-k('q','a','arrowleft'),z=-jy-gp.y+k('z','w','arrowup')-k('s','arrowdown'),len=Math.max(1,Math.hypot(x,z));x/=len;z/=len;const fast=running||keys.has('shift')||gp.buttons[10],cap=(fast?6.6:3.3)*boost,dx=(x*Math.cos(playOrbit)-z*Math.sin(playOrbit))*cap,dz=(-x*Math.sin(playOrbit)-z*Math.cos(playOrbit))*cap;
   vel.x+=(dx-vel.x)*(1-Math.exp(-dt*12));vel.y+=(dz-vel.y)*(1-Math.exp(-dt*12));const edge=map.size/2-.4;
   let nx=clamp(feet.x+vel.x*dt,-edge,edge),nz=clamp(feet.z+vel.y*dt,-edge,edge),step=grounded?.36:.06;
   if(!wallAt(nx,feet.z,feet.y,step))feet.x=nx;else vel.x=0;
@@ -211,7 +212,7 @@ async function start(){
   sun.target.position.copy(feet);sun.position.set(feet.x-25,feet.y+40,feet.z+25);
  }
  const clock=new T.Clock();let wasPlaying=false;
- function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());if(playing)updatePlayer(dt);else{look.copy(camCenter);desired.set(camCenter.x+Math.sin(orbit)*dist*Math.cos(pitch),camCenter.y+dist*Math.sin(pitch),camCenter.z+Math.cos(orbit)*dist*Math.cos(pitch));sun.target.position.copy(camCenter);sun.position.set(camCenter.x-25,40,camCenter.z+25)}if(wasPlaying!==playing||camera.position.distanceTo(desired)>map.size)camera.position.copy(desired);else camera.position.lerp(desired,1-Math.exp(-dt*15));wasPlaying=playing;camera.lookAt(look);renderer.render(scene,camera)}
+ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());const gp=window.ZenGamepad.read(playing);if(playing)updatePlayer(dt,gp);else{look.copy(camCenter);desired.set(camCenter.x+Math.sin(orbit)*dist*Math.cos(pitch),camCenter.y+dist*Math.sin(pitch),camCenter.z+Math.cos(orbit)*dist*Math.cos(pitch));sun.target.position.copy(camCenter);sun.position.set(camCenter.x-25,40,camCenter.z+25)}if(wasPlaying!==playing||camera.position.distanceTo(desired)>map.size)camera.position.copy(desired);else camera.position.lerp(desired,1-Math.exp(-dt*15));wasPlaying=playing;camera.lookAt(look);renderer.render(scene,camera)}
  palette();redraw(true);listMaps();camCenter.set(map.spawn[0],0,map.spawn[2]);camera.position.set(17,21,25);if(sharedError)status(sharedError);else if(sharedLoaded)status('Carte partagée ouverte. Enregistre-la pour la garder.');$('loading').hidden=true;frame();
 }
 start().catch(e=>{console.error(e);$('loadText').textContent='Impossible de charger la 3D. Vérifie ta connexion.';$('retry').hidden=false});

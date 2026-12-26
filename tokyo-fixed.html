@@ -150,12 +150,13 @@
   <script src="zen-kit.js?v=33"></script>
   <script src="course.js?v=25"></script>
   <script src="play.js?v=33"></script>
-  <script type="module">
+  <script src="zen-gamepad.js?v=1"></script>
+<script type="module">
     try {
       const [T, world] = await Promise.all([
         import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
           .catch(() => import('https://unpkg.com/three@0.160.0/build/three.module.js')),
-        import('./exploration.js?v=33')
+        import('./exploration.js?v=34')
       ]);
       world.explore(T, true);
     } catch (error) {

@@ -922,12 +922,14 @@ export function boot(T) {
         pan = chase(pan, 0, dt, 4);
       }
     }
-    const powered = tap.has('power') || keys.has(' '),
-      firing = tap.has('shot') || keys.has('f');
+    const gp=window.ZenGamepad.read(true);
+    if(gp.rx||gp.ry){spin=free?(spin-gp.rx*dt*2.35)%(Math.PI*2):clamp(spin-gp.rx*dt*2.35,-1.03,1.03);pan=clamp(pan+gp.ry*dt*1.2,-.28,.65);follow=1.5;}
+    const powered = tap.has('power') || keys.has(' ') || gp.buttons[0],
+      firing = tap.has('shot') || keys.has('f') || gp.buttons[7];
     $('power').classList.toggle('pressed', powered);
     $('shot').classList.toggle('pressed', firing);
-    const sx = analogX + key('d', 'arrowright') - key('a', 'q', 'arrowleft');
-    const sy = -analogY + key('w', 'z', 'arrowup') - key('s', 'arrowdown');
+    const sx = analogX + gp.x + key('d', 'arrowright') - key('a', 'q', 'arrowleft');
+    const sy = -analogY - gp.y + key('w', 'z', 'arrowup') - key('s', 'arrowdown');
     const mag = Math.max(1, Math.hypot(sx, sy));
     if(!free){enemiesUpdate(dt);getDest();}
     const loops = Math.max(1, Math.ceil(dt * 100));
@@ -991,7 +993,7 @@ export function boot(T) {
     const dt = Math.min(0.06, clock.getDelta());
     time += dt;
     if (mode === 'intro' || (mode === 'menu' && nextMode === 'intro')) showcase();
-    if (mode === 'playing' && !$('partyDialog').open) flyFrame(dt);
+    if (mode === 'playing' && !$('partyDialog').open) flyFrame(dt);else window.ZenGamepad.read(false);
     if(free) party.tick(dt,time);
     city(time);
     renderer.render(scene, camera);

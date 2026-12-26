@@ -261,7 +261,8 @@
           document.getElementById('loadText').textContent = 'Impossible de charger le monde 3D.';
       });
     </script>
-    <script type="module">
+    <script src="zen-gamepad.js?v=1"></script>
+<script type="module">
       const T = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
         .catch(() => import('https://unpkg.com/three@0.160.0/build/three.module.js'))
         .catch(error => {
@@ -620,11 +621,13 @@
       function frame() {
         requestAnimationFrame(frame);
         let dt = Math.min(0.04, clock.getDelta());
+        const gp=window.ZenGamepad.read(!play.paused&&!finished);
         if (play.paused) return;
+        if(!finished){yaw-=gp.rx*dt*2.35;pitch=T.MathUtils.clamp(pitch+gp.ry*dt*1.25,.17,1.1);if(gp.pressed[0])jump();}
         play.tick(dt, started && !finished);
         if (!finished) {
-          let x = jx + (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.q || keys.arrowleft ? 1 : 0),
-            z = jz + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.z || keys.arrowup ? 1 : 0),
+          let x = jx + gp.x + (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.q || keys.arrowleft ? 1 : 0),
+            z = jz + gp.y + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.z || keys.arrowup ? 1 : 0),
             mag = Math.max(1, Math.hypot(x, z));
           x /= mag;
           z /= mag;
