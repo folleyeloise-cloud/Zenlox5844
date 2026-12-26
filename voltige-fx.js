@@ -1,3 +1,4 @@
+import { discGeometry, LIME, VIOLET } from './voltige-rotor.js?v=1';
 export function effects(T, scene) {
   const ui = new T.Group();
   scene.add(ui);
@@ -113,7 +114,7 @@ export function effects(T, scene) {
     lock.scale.setScalar(target.boss ? 6.6 : 2.55);
   }
   // Pool all projectiles and sparks so long runs do not allocate scene objects per shot.
-  const shotMats = [basic(0xaffff6), basic(0xfffac3), basic(0xff3d6c)];
+  const shotMats = [basic(0xaffff6), basic(0xfffac3), basic(0xff3d6c),basic(LIME)];
   const shots = Array.from({ length: 32 }, () => {
     const root = new T.Group();
     ui.add(root);
@@ -135,7 +136,7 @@ export function effects(T, scene) {
       nearest: new T.Vector3(),
     };
   });
-  function launch(from, target, kind, vector) {
+  function launch(from, target, kind, vector, side=1) {
     const f = shots.find((f) => !f.root.visible);
     if (!f) return;
     const enemy = kind === 2;
@@ -143,19 +144,28 @@ export function effects(T, scene) {
     f.root.visible = true;
     f.target = target;
     f.enemy = enemy;
-    f.life = enemy ? 5 : 1.55;
+    f.side=side;
+    f.disc=kind===3;
+    if(f.disc&&!f.wheel){
+      f.wheel=mesh(f.root,discGeometry(T),shotMats[3]);
+      f.wheel.scale.setScalar(.51);
+    }
+    if(f.wheel)f.wheel.visible=f.disc;
+    f.orb.visible=!f.disc;
+    if(f.disc)f.wheel.rotation.set(-.83,side*.37,0);
+    f.life = enemy ? 5 : f.disc ? 2 : 1.55;
     f.orb.material = f.tail.material = shotMats[kind];
     f.orb.scale.setScalar(enemy ? 0.49 : 0.135);
     f.core.visible = enemy;
     f.core.scale.setScalar(0.32);
     f.core.position.z = 0.29;
-    f.light.material.color.setHex([0x33ffd9, 0xff9838, 0xff1f5a][kind]);
+    f.light.material.color.setHex([0x33ffd9, 0xff9838, 0xff1f5a,VIOLET][kind]);
     f.light.scale.setScalar(enemy ? 3.7 : 2.1);
     f.v
       .copy(vector)
       .normalize()
       .multiplyScalar(enemy ? 14 : 84);
-    const len = enemy ? 1.44 : 1.5;
+    const len = enemy ? 1.44 : f.disc ? .78 : 1.5;
     segment(
       f.tail,
       temp.set(0, 0, 0).clone(),
@@ -173,7 +183,19 @@ export function effects(T, scene) {
         continue;
       }
       const p = f.root.position;
-      if (t) f.v.subVectors(t.root.position, p).normalize().multiplyScalar(84);
+      if (t) f.v.subVectors(t.root.position, p).normalize().multiplyScalar(f.disc ? 60 : 84);
+      if(f.disc){
+        f.wheel.rotation.z+=f.side*dt*14;
+        if(t) {
+          const s=.24*f.side*Math.min(1,Math.max(0,(t.root.position.distanceTo(p)-3)/9));
+          const x=f.v.x,z=f.v.z;
+          f.v.x=x-z*s;
+          f.v.z=z+x*s;
+        }
+        // Keep the luminous trail behind each spinning disc even when it turns.
+        f.tail.position.copy(f.v).normalize().multiplyScalar(-.38);
+        f.tail.quaternion.setFromUnitVectors(up,temp.copy(f.v).normalize());
+      }
       f.a.copy(p);
       p.addScaledVector(f.v, dt);
       if (!t && !f.enemy) continue;
@@ -215,7 +237,7 @@ export function effects(T, scene) {
       point.size = energy * (0.008 + 0.017 * r());
     }
   }
-  const mats = [0x3cfee2, 0xffb83f, 0xff3963].map(
+  const mats = [0x3cfee2, 0xffb83f, 0xff3963,LIME].map(
     (c) =>
       new T.MeshBasicMaterial({
         color: c,
@@ -288,6 +310,7 @@ export function effects(T, scene) {
       speedStreaks.instanceMatrix.needsUpdate = true;
     }
   }
+  function clearBlades() { for(const f of shots)if(f.disc)f.root.visible=false; }
   function clear() {
     for (const m of shots) m.root.visible = false;
     for (const b of bits) b.life = 0;
@@ -296,7 +319,7 @@ export function effects(T, scene) {
     sparks.count = 0;
   }
   clear();
-  return { ui, gate, gateColor, rope, aim, burst, launch, bullets, update, pulse, clear, glow };
+  return { ui, gate, gateColor, rope, aim, burst, launch, bullets, update, pulse, clear, clearBlades, glow };
 }
 
 export function sounds(Z) {

@@ -1,8 +1,9 @@
-import { effects, sounds } from './voltige-fx.js?v=26';
-import { actors } from './voltige-acteurs.js?v=28';
+import { effects, sounds } from './voltige-fx.js?v=36';
+import { actors } from './voltige-acteurs.js?v=36';
 import { makeCity } from './voltige-ville.js?v=27';
-import { setupParty } from './voltige-party.js?v=32';
+import { setupParty } from './voltige-party.js?v=36';
 import { fallingVelocity, verticalStep } from './voltige-gravity.js?v=1';
+import { Drive, ROTOR, LIME, VIOLET, STORM_TIME, makeField } from './voltige-rotor.js?v=1';
 export function boot(T) {
   const $ = (id) => document.getElementById(id),
     K = window.ZenKit,
@@ -28,12 +29,14 @@ export function boot(T) {
   if (!levels[q.value]) q.value = 'high';
   const city = makeCity(T, scene, camera);
   const { hero, machine } = actors(T, scene);
-  const heroes = [hero(0), hero(1)];
+  const heroes = [hero(0), hero(1), hero(ROTOR)];
+  const drive=new Drive();
+  const palette=['var(--aqua)','var(--amber)','var(--lime)'];
   const athlete=window.zenAthlete(T,scene,renderer), wardrobe=Z.get();
   athlete.root.visible=false;
   const appearance=[athlete.outfit,Z.skins.indexOf(wardrobe.skin),Z.colors.indexOf(wardrobe.shirt),Z.colors.indexOf(wardrobe.pants)];
-  function visitor(v){const profile={skin:Z.skins[v[9]],shirt:Z.colors[v[10]],pants:Z.colors[v[11]]};return window.zenAthlete(T,scene,renderer,profile,v[8]);}
-  const names = ['Sillage', 'Orbite'];
+  function visitor(v){if(v[4]===ROTOR)return hero(ROTOR);const profile={skin:Z.skins[v[9]],shirt:Z.colors[v[10]],pants:Z.colors[v[11]]};return window.zenAthlete(T,scene,renderer,profile,v[8]);}
+  const names = ['Sillage', 'Orbite', 'Rotor'];
   const shadows = heroes.map(() => {
     const shading = new T.Mesh(
       new T.CircleGeometry(0.52, 26),
@@ -50,27 +53,42 @@ export function boot(T) {
     time = 0,
     active = 0,
     simTime = 0;
+  let introLayout=null;
+  function fitLineup(){
+    const a=innerWidth/innerHeight, portrait=a<.84&&innerHeight>=490;
+    const spread=portrait?1.12:clamp(a*1.35,1.58,2.0);
+    const top=$('introTitle').getBoundingClientRect().bottom+8;
+    const bottom=$('pick').getBoundingClientRect().top-10;
+    const gap=Math.max(80,bottom-top);
+    const worldHeight=Math.max((portrait?4.56:2.55)*innerHeight/gap,(2*spread+2.26)/a);
+    const distance=worldHeight/(2*Math.tan(Math.PI/10));
+    const offset=(innerHeight-top-bottom)/2;
+    return {portrait,spread,distance,offset};
+  }
   function showcase() {
     athlete.root.visible=false;
-    const a = innerWidth / innerHeight;
-    const spread = clamp(a * 0.68, 0.66, 1.04);
-    const worldHeight = Math.max(innerHeight > 600 && innerHeight < 760 ? 4.26 : 3.95, 2.98 / a);
-    const distance = worldHeight / (2 * Math.tan((36 * Math.PI) / 360));
-    camera.fov = 36;
-    camera.updateProjectionMatrix();
-    camera.position.set(Math.sin(time * 0.36) * 0.3, 1.12 + 0.05 * Math.sin(time * 0.5), distance);
-    camera.lookAt(0, 1.05, 0);
-    for (const i of [0, 1]) {
+    if(!introLayout)introLayout=fitLineup();
+    const {spread,portrait,distance,offset}=introLayout;
+    const y=portrait?2.04:1.16;
+    camera.fov=36;
+    camera.setViewOffset(innerWidth,innerHeight,0,offset,innerWidth,innerHeight);
+    camera.position.set(Math.sin(time*.36)*.17, y+.05*Math.sin(time*.5),distance);
+    camera.lookAt(0,y,0);
+    for (const i of [0, 1, ROTOR]) {
       const h = heroes[i];
       h.root.visible = true;
-      h.root.position.set(i ? spread : -spread, 0.033, 0);
-      h.root.rotation.set(0, i ? -0.19 : 0.22, 0);
-      h.pose(time, { intro: true });
+      const floating=i===ROTOR&&portrait;
+      h.root.position.set(i===ROTOR?0:i?spread:-spread,floating?1.68+.086*Math.sin(time*2.7):.033,i===ROTOR?.23:0);
+      h.root.rotation.set(0,i===ROTOR?.10*Math.sin(time*.85):i?-.19:.22,0);
+      h.pose(time, { intro:true,air:floating?.63:0,flight:floating?.26:0 });
       shadows[i].visible = true;
-      shadows[i].position.set(h.root.position.x, 0.032, 0.01);
+      shadows[i].position.set(h.root.position.x, 0.032, h.root.position.z);
+      shadows[i].scale.set(1,.74,1);
+      shadows[i].material.opacity=floating?.12:.46;
     }
   }
   function resize() {
+    introLayout=null;camera.clearViewOffset();
     camera.aspect = innerWidth / innerHeight;
     const cap = Math.sqrt((q.value === 'ultra' ? 4600000 : 2500000) / (innerWidth * innerHeight));
     renderer.setPixelRatio(Math.min(2.6, cap, Math.max(0.7, devicePixelRatio * levels[q.value])));
@@ -92,6 +110,9 @@ export function boot(T) {
   // Course, patrol and battle share the same uninterrupted flight corridor.
   const fx = effects(T, scene),
     audio = sounds(Z);
+  const field=makeField(T,scene,fx);
+  let collected=0,displayKey='';
+  const nextId=()=>relay?1-active:(active+1)%3;
   const p = V(),
     v = V(),
     look = V(),
@@ -187,7 +208,97 @@ export function boot(T) {
   const pauseBox = $('menu'),
     stick = $('stick'),
     pad = $('pad');
-  const targetColor = () => (active ? 0xffab42 : 0x45ffdb);
+  const targetColor = () => active===ROTOR?LIME:active?0xffab42:0x45ffdb;
+  function rotorHUD(){
+    if(active!==ROTOR)return;
+    const dash=drive.cooldown>0?drive.cooldown.toFixed(1)+' s':'Prêt';
+    const ready=drive.energy>=100;
+    const temp=drive.storm>0?Math.ceil(drive.storm)+' s':ready?'Prête':Math.floor(drive.energy)+' %';
+    const state=dash+'|'+temp+'|'+collected;
+    if(state!==displayKey){
+      displayKey=state;
+      $('dashState').textContent=dash;
+      $('stormState').textContent=temp;
+      $('storm').classList.toggle('ready',ready);
+      $('storm').classList.toggle('active',drive.storm>0);
+      $('storm').setAttribute('aria-disabled',String(!ready));
+      $('dash').setAttribute('aria-disabled',String(drive.cooldown>0));
+      $('cellCount').textContent=collected+' / '+field.cells.length;
+    }
+    $('stormTrack').style.transform='scaleX('+(drive.storm>0?drive.storm/STORM_TIME:drive.energy/100)+')';
+  }
+  function canUseRotor(){
+    return active===ROTOR&&mode==='playing'&&!ending&&!$('partyDialog').open;
+  }
+  function rush(){
+    if(!canUseRotor()||!drive.dash())return;
+    field.pulse(centre);
+    fx.burst(centre,18,LIME,6);
+    audio.beep(180,760,.17,.035,'triangle');
+    if(free&&p.y<=ground()+.2)v.y=4.8;
+  }
+  function storm(){
+    if(!canUseRotor()||drive.storm>0)return;
+    if(!drive.ignite()){notify('Vole pour recharger la tempête.',1.4);return}
+    field.pulse(centre);fx.burst(centre,42,VIOLET,8);fx.pulse(centre,3,4);
+    audio.beep(195,1120,.44,.036,'triangle');
+    notify('Tempête · bouclier et salves automatiques',1.8);
+    rotorHUD();
+  }
+  function cellTarget(){
+    let result=null,range=66;
+    for(const c of field.cells){
+      if(!c.hp)continue;
+      const pos=c.root.position;
+      const d=pos.distanceTo(centre);
+      const forward=-(pos.x-p.x)*Math.sin(spin)-(pos.z-p.z)*Math.cos(spin);
+      if(d<range&&(forward>d*.3||d<5)){result=c;range=d}
+    }
+    return result;
+  }
+  function collect(cell){
+    if(!cell?.hp||!free||active!==ROTOR)return;
+    cell.hp=0;cell.root.visible=false;collected++;
+    drive.charge(25);const gained=K.reward(5);
+    fx.burst(cell.root.position,24,LIME,5);fx.pulse(cell.root.position,3,3);
+    audio.beep(420,1090,.21,.03,'triangle');
+    notify((collected===field.cells.length?'Les 12 cristaux sont à toi !':'Cristal récupéré')+(gained>0?' · +'+gained+' ZenCoins':''),1.6);
+    rotorHUD();
+  }
+  function launchDiscs(automatic=false){
+    if(!canUseRotor())return;
+    const h=heroes[ROTOR];
+    const t=free?cellTarget():(target(closest)&&closest.root.position.distanceTo(centre)<70?closest:null);
+    const z=free?Math.cos(spin):1,x=free?Math.sin(spin):0;
+    for(const s of [-1,1]){
+      const palm=(s<0?h.grip:h.gun).getWorldPosition(V());
+      if(palm.distanceTo(p)>4)palm.copy(centre).add(V(s*.52,.24,0));
+      const dir=t?V().subVectors(t.root.position,palm):V(-x+s*.065*z,.035,-z-s*.065*x);
+      fx.launch(palm,t,3,dir,s);
+      fx.burst(palm,3,LIME,2.4);
+    }
+    armTime=.28;
+    if(!automatic)shootTime=.47;
+    audio.beep(570,130,.13,.021,'triangle');
+  }
+  function rotorActions(dt){
+    field.animate(dt,time,centre,drive.storm,free);
+    const targets=free?field.cells:enemies;
+    for(const e of targets){
+      if(e.hp<=0)continue;
+      const d=e.root.position.distanceTo(centre);
+      const cutting=drive.rush>0&&d<(free?5:e.boss?27:18)&&!drive.struck.has(e);
+      if(free&&(d<2.1||cutting||drive.storm>0&&d<5))collect(e);
+      else if(!free&&cutting){
+        drive.struck.add(e);
+        hitEnemy(e,e.root.position,3);
+        if(ending)return;
+      }
+    }
+    if(free)fx.aim(cellTarget());
+    if(drive.storm>0&&drive.salvo===0){launchDiscs(true);drive.salvo=.48}
+    rotorHUD();
+  }
   function notify(s, duration = 3) {
     $('message').textContent = s;
     toastUntil = simTime + duration;
@@ -215,12 +326,28 @@ export function boot(T) {
     $('shield').setAttribute('aria-label', 'Bouclier ' + health + ' sur 5');
   }
   function switchTo(which, first = false) {
-    active = which;
-    heroes.forEach((h, i) => (h.root.visible = !free && i === active));
-    $('stage').style.setProperty('--accent', active ? 'var(--amber)' : 'var(--aqua)');
-    $('moveText').textContent = active ? 'Vol' : 'Grappin';
-    $('nextHero').textContent = names[1 - active];
-    $('nextHero').style.color = active ? 'var(--aqua)' : 'var(--amber)';
+    if(active===ROTOR||which===ROTOR){
+      drive.cancel();field.hide();fx.clearBlades();
+      if(free)fx.aim(null);
+    }
+    active=which;
+    const saw=active===ROTOR;
+    if(saw)drive.enter();
+    heroes.forEach((h,i)=>(h.root.visible=(!free||saw)&&i===active));
+    athlete.root.visible=free&&!saw;
+    $('stage').style.setProperty('--accent',palette[active]);
+    $('stage').classList.toggle('rotorOn',saw);
+    $('moveText').textContent=active?'Vol':'Grappin';
+    $('shot').textContent=saw?'Lames':free?'Descendre':'Tir';
+    $('nextHero').textContent=names[nextId()];
+    $('nextHero').style.color=palette[nextId()];
+    $('switch').setAttribute('aria-label','Changer de héros · '+names[nextId()]);
+    $('dash').hidden=$('storm').hidden=!saw;
+    $('dive').hidden=$('crystals').hidden=!(saw&&free);
+    $('pc').textContent=saw?'Espace · Vol   F · Lames   R · Rush   X · Tempête   E · Changer'+(free?'   C · Plonger':''):
+      free?'ZQSD / WASD · Espace pour monter · F pour descendre · E pour changer':'ZQSD / WASD · Espace pour le pouvoir · F pour tirer · E pour changer';
+    displayKey='';rotorHUD();
+    tap.delete('dive');$('dive').classList.remove('pressed');
     tether = false;
     lastPower = false;
     armTime = 0;
@@ -228,13 +355,13 @@ export function boot(T) {
       // Switching powers does not cancel gravity or vertical momentum.
       if (active && p.y > ground() + 0.1) hasLaunched = true;
       fx.burst(centre, 23, targetColor(), 4.3);
-      fx.pulse(centre, which, 2.4);
+      fx.pulse(centre, saw?3:which, 2.4);
       audio.beep(active ? 300 : 620, active ? 930 : 240, 0.26);
-      notify(names[active] + ' · ' + (active ? 'Vol activé' : 'Grappin prêt'), 1.45);
+      notify(names[active] + ' · ' + (saw?'Mode Scie':active ? 'Vol activé' : 'Grappin prêt'), 1.45);
     }
   }
   function swap() {
-    if (mode === 'playing' && !ending) switchTo(1 - active);
+    if (mode === 'playing' && !ending) switchTo(nextId());
   }
   function resetStick() {
     padId = null;
@@ -248,6 +375,7 @@ export function boot(T) {
     drag = null;
     $('power').classList.remove('pressed');
     $('shot').classList.remove('pressed');
+    $('dive').classList.remove('pressed');
   }
   function ground() {
     return free ? city.freeFloor(p.x,p.z) : p.z >= -6.7 ? 0 : -11.89;
@@ -286,7 +414,7 @@ export function boot(T) {
     if (retry) {
       p.set(0, stage === 1 ? 9 : 10, stage === 1 ? gates.at(-1).z + 4 : drones.at(-2)[2] + 8);
       v.set(0, 0, 0);
-      fx.clear();
+      fx.clear();drive.reset();field.hide();
       hasLaunched = true;
       tether = false;
       lastPower = false;
@@ -301,12 +429,13 @@ export function boot(T) {
     }
     if (stage === 0 && !relay)
       notify('Maintiens ' + (active ? 'Vol' : 'Grappin') + ' pour traverser les anneaux.', 7);
-    if (stage === 1) notify('Maintiens Tir pour neutraliser les drones.', 5.5);
+    if (stage === 1) notify(active===ROTOR?'Maintiens Lames pour viser les drones.':'Maintiens Tir pour neutraliser les drones.', 5.5);
     if (stage === 2) notify('Cyclone arrive ! Esquive avec le joystick.', 4.5);
     hud();
   }
   function start(i, challenge = false, roam = false) {
     free = roam;athlete.root.visible=false;
+    field.reset();drive.reset();collected=0;
     if (!free) party.leave();
     relay = challenge;
     gates = relay ? relayCourse : standard;
@@ -319,7 +448,7 @@ export function boot(T) {
     ending = 0;
     completed = false;
     won = 0;
-    p.set(0, 0.035, 0);
+    p.set(0, 0.035, 0);centre.copy(p);centre.y+=1;
     v.set(0, 0, 0);
     spin = pan = 0;
     follow = 0;
@@ -350,7 +479,7 @@ export function boot(T) {
       phase = 0; passed = 0; health = 5; closest = threat = null;
       enemies.forEach(d=>{d.hp=0; d.root.visible=false;});
       fx.gate.visible=false; fx.aim(null); $('warning').hidden=true;
-      notify('Maintiens le pouvoir pour monter. Relâche pour retomber.',5); hud();
+      notify(active===ROTOR?'Vise les cristaux et maintiens Lames !':'Maintiens le pouvoir pour monter. Relâche pour retomber.',4); hud();
     } else phaseStart(0);
     resize();
     positionCamera(0, true);
@@ -359,7 +488,7 @@ export function boot(T) {
       Z.write('zenRecent', ['voltige', ...history.filter((id) => id !== 'voltige')].slice(0, 9));
   }
   function backToIntro() {
-    party.leave();
+    party.leave();field.hide();drive.cancel();
     clearInput();
     mode = 'intro';
     pauseBox.close();
@@ -439,7 +568,7 @@ export function boot(T) {
   function win() {
     if (completed) return;
     completed = true;
-    ending = 2.45;
+    ending = 2.45;drive.cancel();field.hide();fx.clearBlades();
     tether = false;
     fx.rope(false, tip, wireEnd);
     fx.gate.visible = true;
@@ -494,7 +623,7 @@ export function boot(T) {
       tap.set(id, e.pointerId);
       b.classList.add('pressed');
       audio.unlock();
-      if (id === 'shot' && !free && shootTime <= 0 && !ending) fire();
+      if (id === 'shot' && (!free||active===ROTOR) && shootTime <= 0 && !ending) fire();
       if (id === 'power' && !free && !active && !tether && !ending) catchLine();
     };
     b.onpointerup =
@@ -509,6 +638,9 @@ export function boot(T) {
   }
   hold('power');
   hold('shot');
+  hold('dive');
+  $('storm').onclick=storm;
+  $('dash').onclick=rush;
   canvas.onpointerdown = (e) => {
     if (mode !== 'playing' || drag) return;
     canvas.setPointerCapture(e.pointerId);
@@ -565,7 +697,7 @@ export function boot(T) {
       ![
         ' ',
         'e',
-        'f',
+        'f','r','x','c',
         'z',
         'q',
         's',
@@ -585,9 +717,11 @@ export function boot(T) {
     if (e.repeat) return;
     if (key === 'escape' || key === 'p') panel('pause');
     else if (key === 'e') swap();
+    else if (key === 'r') rush();
+    else if (key === 'x') storm();
     else {
       keys.add(key);
-      if (!free && key === 'f' && shootTime <= 0) fire();
+      if ((!free||active===ROTOR) && key === 'f' && shootTime <= 0) fire();
     }
   });
   addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
@@ -634,6 +768,7 @@ export function boot(T) {
     fx.aim(closest);
   }
   function fire() {
+    if(active===ROTOR){launchDiscs();return}
     if (ending || free) return;
     // Fast guided shots from the right gauntlet.
     const t = target(closest) && closest.root.position.distanceTo(p) < 65 ? closest : null;
@@ -680,7 +815,8 @@ export function boot(T) {
     }
   }
   function hurtPlayer() {
-    if (hurt > 0 || ending || mode !== 'playing') return;
+    if (hurt > 0 || ending || mode !== 'playing'||free) return;
+    if(active===ROTOR&&drive.protected){fx.pulse(centre,3,1.9);fx.burst(centre,8,LIME,3);return}
     health--;
     hurt = 1.24;
     shake = 0.19;
@@ -690,9 +826,11 @@ export function boot(T) {
     hud();
     if (!health) panel('defeat');
   }
-  function hitEnemy(e, where) {
+  function hitEnemy(e, where, damage=1) {
     if (!target(e) || ending || mode !== 'playing') return;
-    e.hp--;
+    if(e.cell){collect(e);return}
+    if(active===ROTOR)drive.charge(8);
+    e.hp=Math.max(0,e.hp-damage);
     e.core.scale.setScalar(1.13);
     fx.burst(where, 8, 0xffae50, 6);
     if (e.hp === 0) {
@@ -710,7 +848,7 @@ export function boot(T) {
       else {
         downed++;
         if (downed === 5) phaseStart(2);
-        else if (downed === 1) notify('Continue à avancer et maintiens Tir.', 2.6);
+        else if (downed === 1) notify('Continue à avancer et maintiens '+(active===ROTOR?'Lames.':'Tir.'), 2.6);
       }
     }
     hud();
@@ -735,11 +873,16 @@ export function boot(T) {
     const auto = powered && Math.hypot(side, forward) < 0.09;
     const dz = p.z - aimZ,
       steer = powered ? 20 : 13.6;
-    const cruise = active ? 30 : 24;
+    const cruise = drive.rush>0?62:active===ROTOR?32:active?30:24;
     let xSpeed = side * steer;
     if (powered && Math.abs(side) < 0.07) xSpeed = clamp((dest.x - p.x) * 2.65, -14.5, 14.5);
     let zSpeed = powered ? -Math.min(cruise, Math.max(0, dz * (phase === 0 ? 4 : 1.65))) : 0;
     if (!auto && Math.abs(forward) > 0.07) zSpeed = -forward * (powered ? cruise : 13.8);
+    if(active===ROTOR&&drive.rush>0){
+      const manual=Math.hypot(side,forward)>.1;
+      xSpeed=manual?side*39:clamp((dest.x-p.x)*4,-16,16);
+      zSpeed=manual?-forward*cruise:-Math.min(cruise,Math.max(0,dz*5));
+    }
     const floor = ground(),
       floating = p.y > floor + 0.09;
     if (!powered && floating && !active && Math.abs(forward) < 0.07) zSpeed = v.z * 0.75;
@@ -805,6 +948,7 @@ export function boot(T) {
     }
     if (phase === 0 && centre.distanceTo(dest) < 5.05) {
       const pos = gates[passed++];
+      if(active===ROTOR)drive.charge(15);
       fx.burst(pos, 44, relay ? targetColor() : 0x4effd4, 9);
       fx.pulse(pos, relay ? active : 0, 7.8);
       audio.beep(410 + passed * 80, 960 + passed * 98, 0.37, 0.09);
@@ -812,14 +956,15 @@ export function boot(T) {
       else {
         nextRing();
         hud();
-        if (!relay && passed === 1) notify('Essaie aussi ' + names[1 - active] + ' avec Changer !', 2.45);
+        if (!relay && passed === 1) notify('Essaie aussi ' + names[nextId()] + ' avec Changer !', 2.45);
         if (!relay && passed === 4) notify('Cap sur les tours du parc !', 2);
         if (!relay && passed === gates.length - 2) notify('Plus que deux anneaux !', 1.72);
       }
     }
   }
   function roamPhysics(dt, forward, side, powered, descending) {
-    const speed = powered ? (active ? 32 : 27) : 14;
+    if(drive.rush>0&&Math.hypot(side,forward)<.1)forward=1;
+    const speed = drive.rush>0?58:powered ? (active ? 32 : 27) : 14;
     const cs = Math.cos(spin), sn = Math.sin(spin);
     v.x = chase(v.x,(side*cs-forward*sn)*speed,dt,7);
     v.z = chase(v.z,(-side*sn-forward*cs)*speed,dt,7);
@@ -930,9 +1075,16 @@ export function boot(T) {
       }
     }
     const gp=window.ZenGamepad.read(true);
+    if(gp.pressed[3])swap();
+    if(gp.pressed[1])rush();
+    if(gp.pressed[2])storm();
     if(gp.rx||gp.ry){spin=free?(spin-gp.rx*dt*2.35)%(Math.PI*2):clamp(spin-gp.rx*dt*2.35,-1.03,1.03);pan=clamp(pan+gp.ry*dt*1.2,-.28,.65);follow=1.5;}
     const powered = tap.has('power') || keys.has(' ') || gp.buttons[0],
       firing = tap.has('shot') || keys.has('f') || gp.buttons[7];
+    const saw=active===ROTOR;
+    const plunge=saw?(tap.has('dive')||keys.has('c')||gp.buttons[6]):firing;
+    drive.tick(dt,powered,saw);
+    $('dive').classList.toggle('pressed',saw&&free&&plunge);
     $('power').classList.toggle('pressed', powered);
     $('shot').classList.toggle('pressed', firing);
     const sx = analogX + gp.x + key('d', 'arrowright') - key('a', 'q', 'arrowleft');
@@ -941,17 +1093,19 @@ export function boot(T) {
     if(!free){enemiesUpdate(dt);getDest();}
     const loops = Math.max(1, Math.ceil(dt * 100));
     for (let i = 0; i < loops; i++) {
-      if(free) roamPhysics(dt/loops,sy/mag,sx/mag,powered,firing);
+      if(free) roamPhysics(dt/loops,sy/mag,sx/mag,powered,plunge);
       else {getDest(); physics(dt / loops, sy / mag, sx / mag, powered);}
     }
+    if(saw)rotorActions(dt);
+    if(ending)return;
+    if(firing&&shootTime<=0&&(!free||saw))fire();
     if (!free) {
     getDest();
-    if (firing && shootTime <= 0) fire();
     enemyFire(dt);
     for (const enemy of enemies)
       if (enemy.hp > 0) enemy.core.scale.setScalar(chase(enemy.core.scale.x, 1, dt, 14));
-    fx.bullets(dt, centre, hurtPlayer, hitEnemy);
     } else hud();
+    fx.bullets(dt, centre, hurtPlayer, hitEnemy);
     if (mode !== 'playing') return;
     const h = heroes[active],
       speed = Math.hypot(v.x, v.z);
@@ -976,9 +1130,10 @@ export function boot(T) {
       tilt: clamp((p.z - wireEnd.z) / 15, -1, 1),
       flight: boost,
       shot: clamp(armTime * 10, 0, 1),
-      bank: v.x / 15,
+      bank: clamp(v.x / 15,-1.3,1.3),
+      deploy:drive.deploy,storm:drive.storm,roll:drive.roll,
     });
-    if(free){
+    if(free&&!saw){
       h.root.visible=false;athlete.root.visible=true;athlete.root.position.copy(h.root.position);athlete.root.rotation.copy(h.root.rotation);
       athlete.pose(dt,moving,air>.25,air>.25?'jump':speed<.1?'idle':speed>6?'run':'walk');
     }
@@ -1009,4 +1164,5 @@ export function boot(T) {
   frame();
   $('loader').hidden = true;
   $('intro').hidden = false;
+  introLayout=null;showcase();
 }

@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#10172e" />
     <meta name="referrer" content="no-referrer" />
     <title>Voltige · ZENLOX 3D WORLD</title>
-    <link rel="stylesheet" href="voltige.css?v=28" />
+    <link rel="stylesheet" href="voltige.css?v=36" />
   <style>#partyDialog{max-height:90dvh;overflow:auto}#roomPanel{margin:12px 0;text-align:left}#roomPanel .member{display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-top:1px solid #ffffff30;padding:8px 0}#roomPanel span{flex:1;font-size:14px;min-width:100px}#roomPanel button{font-size:13px;width:auto;padding:8px;min-height:40px;margin:0}#roomPanel h3{margin:10px 0;color:#a6ffd9}</style></head>
   <body>
     <main id="stage">
@@ -19,11 +19,11 @@
         <strong>VOLTIGE</strong>
         <p id="loadText">Décollage en préparation…</p>
         <button id="retry" hidden>Réessayer</button>
-        <a href="index.html?v=26">Retour à ZENLOX</a>
+        <a href="index.html?v=37">Retour à ZENLOX</a>
       </div>
       <div id="intro" hidden>
         <header class="top">
-          <a class="glass home" href="index.html?v=26" aria-label="Retour à ZENLOX"
+          <a class="glass home" href="index.html?v=37" aria-label="Retour à ZENLOX"
             ><span class="arr">‹</span> ZENLOX</a
           >
           <button id="how" class="glass">Commandes</button>
@@ -36,13 +36,16 @@
           <div class="gameModes" role="group" aria-label="Mode de jeu"><button id="missionMode" class="glass" aria-pressed="true">Mission</button><button id="freeMode" class="glass" aria-pressed="false">Balade libre</button></div><p>Choisis ton héros</p>
           <div class="choices">
             <button data-start="0" id="sillage" class="mint">
-              <b>Sillage</b><span>Grappin magnétique</span>
+              <b>Sillage</b><span>Grappin</span>
+            </button>
+            <button data-start="2" id="rotor" class="rotor">
+              <b>Rotor</b><span>Mode Scie</span>
             </button>
             <button data-start="1" id="orbite" class="gold">
-              <b>Orbite</b><span>Armure volante</span>
+              <b>Orbite</b><span>Vol</span>
             </button>
           </div>
-          <span class="small">Tu peux changer de héros en plein vol.</span>
+          <span class="small">Appuie sur un héros pour commencer.</span>
         </div>
       </div>
       <div id="playing" hidden>
@@ -62,14 +65,18 @@
           <span id="distance"></span>
         </div>
         <div id="message" aria-live="polite"></div>
+        <div id="crystals" class="glass" hidden><i></i><b id="cellCount">0 / 12</b></div>
         <div id="warning" hidden>Évite le tir !</div>
         <div id="impact"></div>
         <div id="dock">
+          <button id="storm" class="glass" hidden><span>Tempête</span><strong id="stormState">Prête</strong><i id="stormTrack"></i></button>
           <div id="pad" aria-label="Joystick">
             <div class="padRing"></div>
             <div id="stick"></div>
           </div>
           <div id="rig">
+            <button class="glass" id="dash" hidden><b>Rush</b><span id="dashState">Prêt</span></button>
+            <button class="glass" id="dive" hidden>↓ Plonger</button>
             <button class="glass" id="switch" aria-label="Changer de héros">
               <b id="nextHero"></b><span>⇄ Changer</span>
             </button>
@@ -85,7 +92,7 @@
           <h2 id="panelTitle"></h2>
           <p id="summary" hidden></p>
           <div id="details">
-            <p id="freeHelp" hidden><b>Balade libre</b> • Joystick pour avancer, glisse sur l’écran pour tourner la caméra, maintiens le pouvoir pour monter, relâche pour tomber naturellement, ou maintiens Descendre pour tomber plus vite. Les chutes en balade libre ne retirent pas de vie. Ouvre Amis pour jouer ensemble.</p><div id="missionHelp"><p id="relayHelp" hidden>
+            <p id="freeHelp" hidden><b>Balade libre</b> • Joystick pour avancer, glisse sur l’écran pour tourner la caméra, maintiens le pouvoir pour monter, relâche pour tomber naturellement, ou accélère ta chute avec Descendre ou Plonger. Les chutes en balade libre ne retirent pas de vie. Ouvre Amis pour jouer ensemble.</p><div id="missionHelp"><p id="relayHelp" hidden>
               <b>Défi relais</b> • Traverse les anneaux turquoise avec Sillage et les orange avec Orbite. Le
               nom du héros à utiliser apparaît en haut.
             </p>
@@ -100,9 +107,18 @@
             </p>
             <p>
               Maintiens <strong>Tir</strong> pour viser les drones automatiquement. Touche
-              <strong>Changer</strong> pour passer d’un héros à l’autre.
+              <strong>Changer</strong> pour changer de héros en vol.
             </p>
-            </div><p class="keyboard" id="missionKeys">
+            </div>
+            <section class="rotorHelp">
+              <b>Rotor · Mode Scie</b>
+              <p>Maintiens <b>Vol</b> pour décoller et <b>Lames</b> pour lancer deux scies guidées. <b>Rush</b> te propulse en avant et bloque les tirs.</p>
+              <p><b>Tempête</b> lance des salves et te protège 4 secondes. Vole, traverse les anneaux ou touche une cible pour la recharger.</p>
+              <p>En balade libre, touche les 12 cristaux avec tes lames ou en les traversant. Chacun rapporte 5 ZenCoins. Utilise <b>Plonger</b> pour descendre plus vite.</p>
+              <p><b>Manette</b> · A pour le pouvoir, R2 pour tirer, B pour le rush, X pour la tempête, Y pour changer, L2 pour plonger.</p>
+              <p class="keyboard">Clavier · R pour le rush, X pour la tempête, C pour plonger.</p>
+            </section>
+            <p class="keyboard" id="missionKeys">
               Clavier • ZQSD ou WASD, Espace pour le pouvoir, F pour tirer, E pour changer, Échap pour la
               pause.
             </p>
@@ -121,7 +137,7 @@
           <button class="gold" id="relay" hidden>Défi relais · 120 ZenCoins</button>
           <button class="mint" id="resume">Continuer</button>
           <button class="glass" id="again">Choisir un héros</button>
-          <a href="index.html?v=26">Retour à ZENLOX</a>
+          <a href="index.html?v=37">Retour à ZENLOX</a>
         </div>
       </dialog>
       <dialog id="partyDialog">
@@ -153,7 +169,7 @@
           import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(
             () => import('https://unpkg.com/three@0.160.0/build/three.module.js'),
           ),
-          import('./voltige.js?v=35'),
+          import('./voltige.js?v=36'),
         ]);
         game.boot(T);
         clearTimeout(wait);

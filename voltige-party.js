@@ -99,10 +99,14 @@ export function setupParty({T,scene,visitor,state,notify}){
     v[3]=Math.atan2(Math.sin(v[3]),Math.cos(v[3]));
     return v;
   }
+  // Keep the original twelve numbers for peers on 1.9. The optional form travels separately.
+  function legacy(v){if(v[4]!==2)return v;let data=v.slice();data[4]=1;return data}
   function relay(now){
     const entries=[['host',localState()]];
     for(const [id,e] of links)if(e.ready && e.v && now-e.seen<10000)entries.push([id,e.v]);
-    for(const [id,e] of links)if(e.ready)send(e.c,{k:'snapshot',locked,admin:!!e.admin,members:e.admin?[...links].filter(([pid,x])=>pid!==id&&x.ready).map(([pid,x])=>[pid,x.seat,!!x.admin]):[],players:entries.filter(row=>row[0]!==id)});
+    const rotors=entries.filter(([,v])=>v[4]===2).map(([id])=>id);
+    const rows=entries.map(([key,v])=>[key,legacy(v)]);
+    for(const [id,e] of links)if(e.ready)send(e.c,{k:'snapshot',rotors,locked,admin:!!e.admin,members:e.admin?[...links].filter(([pid,x])=>pid!==id&&x.ready).map(([pid,x])=>[pid,x.seat,!!x.admin]):[],players:rows.filter(row=>row[0]!==id)});
   }
   function receiveSnapshot(m){
     if(!Array.isArray(m.players)||m.players.length>5)return;
@@ -112,7 +116,9 @@ export function setupParty({T,scene,visitor,state,notify}){
     const updated=new Map();
     for(const row of m.players){
       if(!Array.isArray(row)||row.length!==2||!validId(row[0])||!validState(row[1])||updated.has(row[0]))return;
-      updated.set(row[0],row[1]);
+      const v=row[1].slice();
+      if(Array.isArray(m.rotors)&&m.rotors.length<=6&&m.rotors.includes(row[0]))v[4]=2;
+      updated.set(row[0],v);
     }
     roster.clear(); for(const [id,v] of updated)roster.set(id,v);
     lastPacket=performance.now();
@@ -136,7 +142,7 @@ export function setupParty({T,scene,visitor,state,notify}){
       }else if(e.ready&&e.admin&&m.k==='manage'){manage(e,m.action,m.id);
       }else if(e.ready&&m.k==='state'&&validState(m.v)){
         const now=performance.now();if(now-e.last<45)return;
-        e.v=m.v;e.last=e.seen=now;
+        e.v=m.v.slice();if(m.rotor===true)e.v[4]=2;e.last=e.seen=now;
       }
     });
     c.on('close',cleanup);c.on('error',cleanup);
@@ -189,14 +195,18 @@ export function setupParty({T,scene,visitor,state,notify}){
       e={rigs:[null,null],marker,pos:new T.Vector3(v[0],v[1],v[2]),yaw:v[3]};
       visuals.set(id,e);
     }
-    if(!e.rigs[0])e.rigs[0]=visitor(v);
-    const rig=e.rigs[0];
+    const form=v[4]===2?1:0;
+    if(!e.rigs[form])e.rigs[form]=visitor(v);
+    const rig=e.rigs[form];
+    for(const a of e.rigs)if(a)a.root.visible=a===rig;
     const dest=new T.Vector3(v[0],v[1],v[2]);
     const speed=e.pos.distanceTo(dest);
     if(speed>120)e.pos.copy(dest);else e.pos.lerp(dest,1-Math.exp(-dt*12));
     e.yaw+=Math.atan2(Math.sin(v[3]-e.yaw),Math.cos(v[3]-e.yaw))*(1-Math.exp(-dt*12));
     rig.root.position.copy(e.pos);rig.root.rotation.y=e.yaw;
-    rig.pose(dt,Math.min(1,speed*2),v[5]>.25,speed<.01?'idle':speed>.5?'run':'walk',Object.keys(window.ZenProfile.walkStyles)[v[7]]);
+    const walk=Object.keys(window.ZenProfile.walkStyles)[v[7]];
+    if(form)rig.pose(time,{air:v[5],flight:v[6],run:(1-v[5])*Math.min(1,speed*2),walk});
+    else rig.pose(dt,Math.min(1,speed*2),v[5]>.25,speed<.01?'idle':speed>.5?'run':'walk',walk);
     e.marker.position.copy(e.pos);e.marker.position.y+=2.6;e.marker.rotation.y=time*2;
   }
   function tick(dt,time){
@@ -211,7 +221,7 @@ export function setupParty({T,scene,visitor,state,notify}){
     }else if(now-lastPacket>18000){leave('Connexion interrompue.');return;}
     if(now-snapshotAt>=100){
       snapshotAt=now;
-      if(isHost)relay(now);else send(upstream,{k:'state',v:localState()});
+      if(isHost)relay(now);else {const v=localState();send(upstream,{k:'state',v:legacy(v),rotor:v[4]===2});}
       renderPanel();
     }
     for(const [id,v] of roster)visual(id,v,dt,time);
