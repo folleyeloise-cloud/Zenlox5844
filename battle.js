@@ -71,7 +71,8 @@ async function load(){
  const buttons=new Map();
  function buildPowers(){$('powers').replaceChildren();buttons.clear();CLASSES[game.family].skills.forEach((s,i)=>{const b=document.createElement('button');b.className='power';b.style.setProperty('--skill',s.color);b.title=s.desc;b.setAttribute('aria-label',s.name+' : '+s.desc);const name=document.createElement('b'),sub=document.createElement('span');name.textContent=s.name;sub.textContent=s.cost+' énergie';b.append(name,sub);b.onclick=()=>cast(s.id);$('powers').append(b);buttons.set(s.id,{b,sub,s})})}
  function cast(id){if(menu||!started||game.state!=='playing')return;if(!game.cast(id)){const s=game.skill(id);if(s&&game.p.energy<s.cost)notify('Énergie insuffisante');}}
- function input(){let x=jx+(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('q')||keys.has('a')||keys.has('arrowleft')?1:0),z=jz+(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('z')||keys.has('w')||keys.has('arrowup')?1:0);return{x:x*Math.cos(orbit)+z*Math.sin(orbit),z:z*Math.cos(orbit)-x*Math.sin(orbit),guard:guard||keys.has('shift')}}
+ let gp=window.ZenGamepad.read(false);
+ function input(){let x=jx+gp.x+(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('q')||keys.has('a')||keys.has('arrowleft')?1:0),z=jz+gp.y+(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('z')||keys.has('w')||keys.has('arrowup')?1:0);return{x:x*Math.cos(orbit)+z*Math.sin(orbit),z:z*Math.cos(orbit)-x*Math.sin(orbit),guard:guard||keys.has('shift')||gp.buttons[6]}}
  function dodge(){if(!menu&&started){const i=input();game.dodge(i.x,i.z)}}
  const pad=$('pad');function movePad(e){const r=pad.getBoundingClientRect(),rx=(e.clientX-r.left-r.width/2)/(r.width*.37),rz=(e.clientY-r.top-r.height/2)/(r.height*.37),l=Math.max(1,Math.hypot(rx,rz));jx=rx/l;jz=rz/l;$('stick').style.transform='translate('+jx*r.width*.29+'px,'+jz*r.height*.29+'px)'}
  pad.onpointerdown=e=>{if(menu||padId!==null)return;padId=e.pointerId;pad.setPointerCapture(e.pointerId);movePad(e)};pad.onpointermove=e=>{if(e.pointerId===padId)movePad(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===padId){padId=null;jx=jz=0;$('stick').style.transform='none'}};
@@ -100,6 +101,6 @@ async function load(){
  }
  function resize(){const w=canvas.clientWidth||1,h=canvas.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  new ResizeObserver(resize).observe($('stage'));resize();camera.position.set(0,8,13);
- const clock=new T.Clock();function frame(){requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta());if(!menu&&started){game.step(dt,input());if(held||keys.has(' '))cast('basic');uiTime+=dt;if(uiTime>.075){uiTime=0;updateUI()}}updateVisual(dt);if(performance.now()>lastToast)toast.textContent='';renderer.render(scene,camera)}$('loading').hidden=true;buildPowers();showMenu();frame();
+ const clock=new T.Clock();function frame(){requestAnimationFrame(frame);let dt=Math.min(.05,clock.getDelta());gp=window.ZenGamepad.read(!menu&&started&&game.state==='playing');if(!menu&&started){orbit-=gp.rx*dt*2.35;if(gp.pressed[1])dodge();game.step(dt,input());if(held||keys.has(' ')||gp.buttons[0]||gp.buttons[7])cast('basic');uiTime+=dt;if(uiTime>.075){uiTime=0;updateUI()}}updateVisual(dt);if(performance.now()>lastToast)toast.textContent='';renderer.render(scene,camera)}$('loading').hidden=true;buildPowers();showMenu();frame();
 }
 load().catch(e=>{console.error(e);$('loadText').textContent='La 3D n’a pas pu se charger. Vérifie ta connexion et réessaie.';$('retry').hidden=false});

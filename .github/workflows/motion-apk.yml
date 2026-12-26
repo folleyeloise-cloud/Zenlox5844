@@ -32,6 +32,7 @@ jobs:
           test -s build/assets/game/battle.js
           test -s build/assets/game/battle-core.js
           test -s build/assets/game/motion-crew.js
+          test -s build/assets/game/zen-gamepad.js
           curl --retry 2 --connect-timeout 15 --max-time 60 -fsSL 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js' -o build/assets/game/three-local.module.js
           echo '76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495  build/assets/game/three-local.module.js' | sha256sum -c -
           cat > build/AndroidManifest.xml <<'MANIFEST'
@@ -48,20 +49,28 @@ jobs:
           import android.net.Uri;
           import android.webkit.*;
           import android.view.View;
+          import android.view.MotionEvent;
+          import android.view.InputDevice;
+          import android.view.KeyEvent;
+          import android.hardware.input.InputManager;
           import android.view.WindowManager;
           import android.graphics.Color;
           import java.io.*;
           import java.util.Locale;
           
-          public class MainActivity extends Activity {
+          public class MainActivity extends Activity implements InputManager.InputDeviceListener {
               private static final String HOST = "appassets.androidplatform.net";
               private WebView web;
+              private InputManager inputManager;
+              private int padDevice = -1;
               private ValueCallback<Uri[]> chooser;
               private String pendingMap;
               @Override public void onCreate(Bundle state) {
                   super.onCreate(state);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   immersive();
+                  inputManager = (InputManager)getSystemService(INPUT_SERVICE);
+                  if (inputManager != null) inputManager.registerInputDeviceListener(this, null);
                   web = new WebView(this);
                   web.setBackgroundColor(Color.rgb(16, 24, 39));
                   setContentView(web);
@@ -129,6 +138,66 @@ jobs:
                   });
                   if (state == null || web.restoreState(state) == null) web.loadUrl("https://" + HOST + "/game/motion.html");
               }
+              private void padJs(String call) {
+                  if (web == null || web.getUrl() == null) return;
+                  Uri uri = Uri.parse(web.getUrl());
+                  if ("https".equals(uri.getScheme()) && HOST.equals(uri.getHost())) {
+                      web.evaluateJavascript("if(window.ZenGamepad){window.ZenGamepad." + call + "}", null);
+                  }
+              }
+              private static float axis(MotionEvent e, int axis) {
+                  float a = e.getAxisValue(axis);
+                  return Float.isNaN(a) || Float.isInfinite(a) ? 0f : Math.max(-1f, Math.min(1f, a));
+              }
+              private static boolean hasAxis(MotionEvent e, int axis) {
+                  InputDevice d = e.getDevice();
+                  return d != null && (d.getMotionRange(axis, e.getSource()) != null || d.getMotionRange(axis) != null);
+              }
+              @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+                  if ((e.getSource() & InputDevice.SOURCE_CLASS_JOYSTICK) != 0 && e.getAction() == MotionEvent.ACTION_MOVE) {
+                      padDevice = e.getDeviceId();
+                      boolean zr = hasAxis(e, MotionEvent.AXIS_Z) && hasAxis(e, MotionEvent.AXIS_RZ);
+                      float rx = axis(e, zr ? MotionEvent.AXIS_Z : MotionEvent.AXIS_RX);
+                      float ry = axis(e, zr ? MotionEvent.AXIS_RZ : MotionEvent.AXIS_RY);
+                      float lt = Math.max(0f, Math.max(axis(e, MotionEvent.AXIS_LTRIGGER), axis(e, MotionEvent.AXIS_BRAKE)));
+                      float rt = Math.max(0f, Math.max(axis(e, MotionEvent.AXIS_RTRIGGER), axis(e, MotionEvent.AXIS_GAS)));
+                      padJs("nativeAxes(" + axis(e, MotionEvent.AXIS_X) + "," + axis(e, MotionEvent.AXIS_Y) + "," + rx + "," + ry + "," + lt + "," + rt + ")");
+                      return true;
+                  }
+                  return super.dispatchGenericMotionEvent(e);
+              }
+              private static int buttonIndex(int key) {
+                  switch(key) {
+                      case KeyEvent.KEYCODE_BUTTON_A: return 0;
+                      case KeyEvent.KEYCODE_BUTTON_B: return 1;
+                      case KeyEvent.KEYCODE_BUTTON_X: return 2;
+                      case KeyEvent.KEYCODE_BUTTON_Y: return 3;
+                      case KeyEvent.KEYCODE_BUTTON_L1: return 4;
+                      case KeyEvent.KEYCODE_BUTTON_R1: return 5;
+                      case KeyEvent.KEYCODE_BUTTON_L2: return 6;
+                      case KeyEvent.KEYCODE_BUTTON_R2: return 7;
+                      case KeyEvent.KEYCODE_BUTTON_SELECT: return 8;
+                      case KeyEvent.KEYCODE_BUTTON_START: return 9;
+                      case KeyEvent.KEYCODE_BUTTON_THUMBL: return 10;
+                      case KeyEvent.KEYCODE_BUTTON_THUMBR: return 11;
+                      default: return -1;
+                  }
+              }
+              @Override public boolean dispatchKeyEvent(KeyEvent e) {
+                  int i = buttonIndex(e.getKeyCode());
+                  if (i >= 0 && (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)) {
+                      padDevice = e.getDeviceId();
+                      padJs("nativeButton(" + i + "," + (e.getAction() == KeyEvent.ACTION_DOWN) + ")");
+                      return true;
+                  }
+                  return super.dispatchKeyEvent(e);
+              }
+              private void clearPad() { padDevice = -1; padJs("clear()"); }
+              @Override public void onInputDeviceAdded(int id) {}
+              @Override public void onInputDeviceChanged(int id) { if (id == padDevice) clearPad(); }
+              @Override public void onInputDeviceRemoved(int id) { if (id == padDevice) clearPad(); }
+              @Override protected void onPause() { clearPad(); super.onPause(); }
+              @Override protected void onDestroy() { if (inputManager != null) inputManager.unregisterInputDeviceListener(this); super.onDestroy(); }
               private WebResourceResponse missing() {
                   return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", java.util.Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
               }
@@ -172,7 +241,7 @@ jobs:
                       View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
                       View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
               }
-              @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) immersive(); }
+              @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) immersive(); else clearPad(); }
               @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
           }
           JAVA
@@ -183,7 +252,7 @@ jobs:
           BT="$SDK/build-tools/35.0.0"
           ANDROID_JAR="$SDK/platforms/android-35/android.jar"
           "$BT/aapt2" compile --dir build/res -o build/resources.zip
-          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 8 --version-name 1.7 -A build/assets -o build/unsigned.apk build/resources.zip
+          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code 9 --version-name 1.8 -A build/assets -o build/unsigned.apk build/resources.zip
           javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d build/classes build/java/MainActivity.java
           jar cf build/classes.jar -C build/classes .
           "$BT/d8" --lib "$ANDROID_JAR" --min-api 24 --output build/dex build/classes.jar

@@ -300,18 +300,20 @@ export function explore(T, isTokyo) {
   let clock = new T.Clock();
   function frame() {
     requestAnimationFrame(frame);
+    const gp=window.ZenGamepad.read(!play.paused);
     let dt = Math.min(clock.getDelta(), 0.05),
       x = T.MathUtils.clamp(
-        jx + (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.q || keys.arrowleft ? 1 : 0),
+        jx + gp.x + (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.q || keys.arrowleft ? 1 : 0),
         -1,
         1,
       ),
       z = T.MathUtils.clamp(
-        jz + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.z || keys.arrowup ? 1 : 0),
+        jz + gp.y + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.z || keys.arrowup ? 1 : 0),
         -1,
         1,
       );
     if (play.paused) return;
+    yaw-=gp.rx*dt*2.35;pitch=T.MathUtils.clamp(pitch+gp.ry*dt*1.25,.08,1.15);if(gp.pressed[0])jump();
     play.tick(dt, false, skating);
     mountTime += dt;
     let targetOffset = skating ? 0.22 : 0;

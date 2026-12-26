@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101820"><title>ZENLOX · Éditeur de carte</title>
 <link rel="stylesheet" href="motion-editor.css?v=1"></head>
 <body>
-<header><a class="brand" href="motion.html?v=11"><span class="logo">Z</span><span><b>MOTION PARK</b><small>Éditeur de carte</small></span></a><div class="top-actions"><button id="edit" aria-pressed="true">Éditer</button><button id="play" class="primary">▶ Tester</button><button id="save" class="outline">Enregistrer</button></div></header>
+<header><a class="brand" href="motion.html?v=12"><span class="logo">Z</span><span><b>MOTION PARK</b><small>Éditeur de carte</small></span></a><div class="top-actions"><button id="edit" aria-pressed="true">Éditer</button><button id="play" class="primary">▶ Tester</button><button id="save" class="outline">Enregistrer</button></div></header>
 <main>
 <section id="view"><canvas id="canvas" aria-label="Carte 3D interactive"></canvas>
 <div class="vtop"><div class="map-label"><b id="viewName">Ma carte</b><small id="viewState">Édition · 0 objet</small></div><div class="camera-tools" id="cameraTools"><button id="camHome" title="Recentrer">⌂</button><button id="camIn" title="Zoom avant">+</button><button id="camOut" title="Zoom arrière">−</button></div><button id="backEdit" hidden>← Éditeur</button></div>
@@ -31,4 +31,5 @@
 </aside>
 </main>
 <dialog id="exchange"><h2 id="exchangeTitle">Partager une carte</h2><p id="exchangeHelp"></p><textarea id="mapCode" rows="5" spellcheck="false" aria-label="Lien ou code de carte"></textarea><div class="two"><button id="exchangeAction" class="primary">Copier</button><button id="closeExchange">Fermer</button></div><div class="two"><button id="downloadMap">Fichier JSON</button><label class="file-button" id="fileLabel">Ouvrir un fichier<input id="uploadMap" type="file" accept=".json,application/json"></label></div><p id="exchangeStatus" role="status"></p></dialog>
-<script src="zen-profile.js?v=36"></script><script src="athlete.js?v=36"></script><script src="zen-kit.js?v=33"></script><script type="module" src="motion-editor.js?v=3"></script></body></html>
+<script src="zen-profile.js?v=36"></script><script src="athlete.js?v=36"></script><script src="zen-kit.js?v=33"></script><script src="zen-gamepad.js?v=1"></script>
+<script type="module" src="motion-editor.js?v=4"></script></body></html>
